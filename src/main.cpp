@@ -12,6 +12,9 @@
 #include <MiLightRemoteConfig.h>
 #include <MiLightHttpServer.h>
 #include <Settings.h>
+#ifdef ESP32
+#include <esp_task_wdt.h>
+#endif
 #include <MiLightUdpServer.h>
 #include <MqttClient.h>
 #include <MiLightDiscoveryServer.h>
@@ -864,6 +867,10 @@ void setup() {
   Serial.begin(9600);
 #ifdef ESP32
   WiFi.mode(WIFI_STA); // init LwIP mbox before any Settings/HTTP/MQTT/WiFi calls
+  WiFi.setSleep(false);
+  WiFi.setAutoReconnect(true);
+  esp_task_wdt_init(15, true);
+  esp_task_wdt_add(NULL);
 #endif
   String ssid = "ESP" + String(getESPId());
 
@@ -964,6 +971,32 @@ void setup() {
 }
 
 void loop() {
+#ifdef ESP32
+  esp_task_wdt_reset();
+  if (ESP.getFreeHeap() < 24000) {
+    Serial.println(F("[SELF-HEAL] Critical low heap (<24KB) — restarting cleanly..."));
+    ESP.restart();
+  }
+  static unsigned long wifiLostSince = 0;
+  static unsigned long lastWifiRetry = 0;
+  if (WiFi.getMode() == WIFI_STA) {
+    if (WiFi.isConnected()) {
+      wifiLostSince = 0;
+    } else if (initialized) {
+      unsigned long nowMs = millis();
+      if (wifiLostSince == 0) wifiLostSince = nowMs;
+      if (nowMs - lastWifiRetry >= 15000UL) {
+        lastWifiRetry = nowMs;
+        Serial.println(F("[SELF-HEAL] WiFi link dropped — triggering WiFi.reconnect()"));
+        WiFi.reconnect();
+      }
+      if (nowMs - wifiLostSince >= 90000UL) {
+        Serial.println(F("[SELF-HEAL] WiFi offline >90s — rebooting hub cleanly..."));
+        ESP.restart();
+      }
+    }
+  }
+#endif
   ledStatus->handle();
 
   if (shouldRestart()) {
@@ -978,14 +1011,15 @@ void loop() {
   if (WiFi.getMode() == WIFI_STA && WiFi.isConnected()) {
     postConnectSetup();
 
+    for (auto & udpServer : udpServers) {
+      udpServer->handleClient();
+    }
     httpServer->handleClient();
     if (mqttClient) {
       mqttClient->handleClient();
-      bulbStateUpdater->loop();
-    }
-
-    for (auto & udpServer : udpServers) {
-      udpServer->handleClient();
+      if (mqttClient->isConnected() && bulbStateUpdater) {
+        bulbStateUpdater->loop();
+      }
     }
 
     RemoteRegistry::instance().tick();
