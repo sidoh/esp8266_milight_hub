@@ -621,36 +621,51 @@
       </svg>`;
     }
 
-    // ---------------- 9. FUT089 (8-Zone, White & Black) & FUT089S (6-Zone + 4 Scenes) — Matched to FUT089/089S_EN_V1.0.pdf ----------------
+    // ---------------- 9. FUT089 (8-Zone, White & Black) & FUT089S (6-Zone + 4 Scenes) — Physical Handheld Layout ----------------
     if(m.layout === 'fut089'){
-      let zGrid = '';
-      const maxPairs = m.sixZone ? 3 : 4;
-      for(let r=0; r<maxPairs; r++){
-        const zL = r*2 + 1, zR = r*2 + 2;
-        zGrid += hZoneRocker(22, 178 + r*17, 38, 14, zL, String(zL), az===zL, p);
-        zGrid += hZoneRocker(64, 178 + r*17, 38, 14, zR, String(zR), az===zR, p);
+      const maxZones = m.sixZone ? 6 : 8;
+      let zoneRows = '';
+      for(let z=1; z<=maxZones; z++){
+        const zx = 18 + (z-1)*11.5;
+        const onActive = (az===z) ? ' stroke="#f59e0b" stroke-width="1.6"' : '';
+        zoneRows += `<g class="mbx-hit" data-zone="${z}" data-act="zone_on" style="cursor:pointer">
+          <rect x="${zx.toFixed(1)}" y="178" width="9.5" height="14" rx="2" fill="${p.keyFill}" stroke="${p.keyStr}" stroke-width="0.8"${onActive}/>
+          <text x="${(zx+4.75).toFixed(1)}" y="184.5" text-anchor="middle" fill="${p.txt}" font-size="4.6" font-weight="700">${z}</text>
+          <line x1="${(zx+4.75).toFixed(1)}" y1="186.5" x2="${(zx+4.75).toFixed(1)}" y2="190" stroke="${p.txt}" stroke-width="0.9" stroke-linecap="round"/>
+        </g>`;
+        zoneRows += `<g class="mbx-hit" data-zone="${z}" data-act="zone_off" style="cursor:pointer">
+          <rect x="${zx.toFixed(1)}" y="196" width="9.5" height="14" rx="2" fill="${p.keyFill}" stroke="${p.keyStr}" stroke-width="0.8"/>
+          <text x="${(zx+4.75).toFixed(1)}" y="202.5" text-anchor="middle" fill="${p.txt}" font-size="4.6" font-weight="700">${z}</text>
+          <circle cx="${(zx+4.75).toFixed(1)}" cy="206.5" r="1.8" fill="none" stroke="${p.txt}" stroke-width="0.85"/>
+        </g>`;
       }
-      if(m.sixZone){
-        zGrid += sceneSlotPair(22, 178 + 3*17, 38, 14, '1', '2', p);
-        zGrid += sceneSlotPair(64, 178 + 3*17, 38, 14, '3', '4', p);
-      }
-      return `<svg viewBox="0 0 124 288" width="${Math.round(124*sc)}" height="${Math.round(288*sc)}">
+      const extraRow = m.sixZone
+        ? `${sceneSlotPair(20, 216, 42, 14, '1', '2', p)}${sceneSlotPair(66, 216, 42, 14, '3', '4', p)}`
+        : '';
+      return `<svg viewBox="0 0 128 292" width="${Math.round(128*sc)}" height="${Math.round(292*sc)}">
         ${sharedDefs(u)}
-        <!-- 47x153mm slim rectangular body with authentic corner radius -->
-        <rect x="12" y="4" width="100" height="280" rx="15" fill="${p.body}" stroke="${p.bezel}" stroke-width="2"/>
-        ${colorRing(62, 50, 27, 11.5)}
-        <circle cx="62" cy="50" r="15.5" fill="${p.body}"/>
-        <circle cx="62" cy="50" r="4.2" fill="none" stroke="${p.keyStr}" stroke-width="0.9"/>
-        ${dualCctSatPillH(22, 95, 80, 9.5, u)}
-        ${blueBriPillH(22, 115, 80, 9.5)}
-        ${keyBox(22, 136, 24, 15, 'ON', 'zone_on', p, {zone:0, fs:7, rx:2.5})}
-        ${keyBox(50, 136, 24, 15, 'W', 'set_white', p, {fs:7, rx:2.5})}
-        ${keyBox(78, 136, 24, 15, 'OFF', 'zone_off', p, {zone:0, fs:7, rx:2.5})}
-        ${keyBox(22, 154, 24, 15, 'S-', 'mode_speed_down', p, {fs:7, rx:2.5})}
-        ${keyBox(50, 154, 24, 15, 'M', 'mode', p, {fs:7, rx:2.5})}
-        ${keyBox(78, 154, 24, 15, 'S+', 'mode_speed_up', p, {fs:7, rx:2.5})}
-        ${zGrid}
-        <text x="62" y="266" text-anchor="middle" fill="${p.txt}" font-size="8.2" font-family="serif" font-weight="700">Mi•Light®</text>
+        <path d="M 24 4 L 104 4 L 114 26 L 114 266 L 102 286 L 26 286 L 14 266 L 14 26 Z" fill="${p.body}" stroke="${p.bezel}" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="64" cy="13" r="3" fill="#ef4444"/>
+        <g class="mbx-hit" data-zone="0" data-act="zone_on" style="cursor:pointer">
+          <circle cx="34" cy="30" r="10" fill="#ef4444" stroke="${p.keyStr}" stroke-width="1"/>
+          <text x="34" y="32.5" text-anchor="middle" fill="#ffffff" font-size="6.8" font-weight="700">ON</text>
+        </g>
+        <g class="mbx-hit" data-zone="0" data-act="zone_off" style="cursor:pointer">
+          <circle cx="94" cy="30" r="10" fill="${p.keyFill}" stroke="${p.keyStr}" stroke-width="1"/>
+          <text x="94" y="32.5" text-anchor="middle" fill="${p.txt}" font-size="6.8" font-weight="700">OFF</text>
+        </g>
+        ${colorRing(64, 74, 28, 11)}
+        ${blueBriPillH(20, 112, 88, 9)}
+        ${dualCctSatPillH(20, 127, 88, 9, u)}
+        ${keyBox(20, 143, 19, 14, 'W', 'set_white', p, {fs:6.8, rx:2.5})}
+        ${keyBox(43, 143, 19, 14, 'M', 'mode', p, {fs:6.8, rx:2.5})}
+        ${keyBox(66, 143, 19, 14, 'S-', 'mode_speed_down', p, {fs:6.8, rx:2.5})}
+        ${keyBox(89, 143, 19, 14, 'S+', 'mode_speed_up', p, {fs:6.8, rx:2.5})}
+        <text x="14.5" y="187" text-anchor="end" fill="${p.muted}" font-size="5.2" font-weight="700">|</text>
+        <text x="14.5" y="205" text-anchor="end" fill="${p.muted}" font-size="5.2" font-weight="700">O</text>
+        ${zoneRows}
+        ${extraRow}
+        <text x="64" y="276" text-anchor="middle" fill="${p.txt}" font-size="8" font-family="serif" font-weight="700">Mi•Light®</text>
       </svg>`;
     }
 
@@ -687,7 +702,7 @@
         <path d="M 64 4 C 99 4, 115 26, 116 134 C 115 242, 99 264, 64 264 C 29 264, 13 242, 12 134 C 13 26, 29 4, 64 4 Z" fill="${p.body}" stroke="${rimCol}" stroke-width="1.8"/>
         <path d="M 64 6 C 97 6, 113 28, 114 134 C 113 240, 97 262, 64 262 C 31 262, 15 240, 14 134 C 15 28, 31 6, 64 6 Z" fill="none" stroke="${p.bezel}" stroke-width="0.9"/>
         ${masterOn}${masterOff}
-        <!-- Color Ring + Center Cap with Indicator -->
+        <!-- Colour Ring + Center Cap with Indicator -->
         ${colorRing(64, 71, 29, 13)}
         <circle cx="64" cy="71" r="16" fill="${p.body}" stroke="${p.bezel}" stroke-width="0.7"/>
         <circle cx="64" cy="71" r="3.8" fill="none" stroke="${p.keyStr}" stroke-width="0.85"/>
@@ -1071,6 +1086,79 @@
 
 
 // === MIBOXER_FACIA_EXTENSION_START ===
+  // [PATCH_STUDIO_5_FIXES_V2_CATALOG]
+  function mlrsCatalogAutoContrastInk(bgColor, fallbackDark, fallbackLight) {
+    const darkInk = fallbackDark || '#0f172a';
+    const lightInk = fallbackLight || '#ffffff';
+    if (!bgColor || typeof bgColor !== 'string') return lightInk;
+    const s = bgColor.trim().toLowerCase();
+    if (!s || s === 'auto' || s === 'transparent' || s === 'none') return lightInk;
+    let r = 0, g = 0, b = 0;
+    const hex3 = /^#([0-9a-f]{3})$/i.exec(s);
+    const hex6 = /^#([0-9a-f]{6})$/i.exec(s);
+    const rgb = /^rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)/i.exec(s);
+    if (hex3) {
+      r = parseInt(hex3[1][0] + hex3[1][0], 16);
+      g = parseInt(hex3[1][1] + hex3[1][1], 16);
+      b = parseInt(hex3[1][2] + hex3[1][2], 16);
+    } else if (hex6) {
+      r = parseInt(hex6[1].slice(0, 2), 16);
+      g = parseInt(hex6[1].slice(2, 4), 16);
+      b = parseInt(hex6[1].slice(4, 6), 16);
+    } else if (rgb) {
+      r = Math.min(255, Math.max(0, parseFloat(rgb[1])));
+      g = Math.min(255, Math.max(0, parseFloat(rgb[2])));
+      b = Math.min(255, Math.max(0, parseFloat(rgb[3])));
+    } else {
+      return lightInk;
+    }
+    const lin = (c) => {
+      const v = c / 255;
+      return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    };
+    const lum = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+    return lum > 0.185 ? darkInk : lightInk;
+  }
+
+  function mlrsResolveSliderTrackAutoColor(o) {
+    const cfg = (o && o.cfg) || {};
+    const facia = (o && o.facia) || {};
+    const pc = (o && o.pc) || {};
+    const col = (o && o.col) || {};
+    const bgImg = o && o.bgImg;
+    if (cfg.sliderTrackColor && cfg.sliderTrackColor !== 'auto') return cfg.sliderTrackColor;
+    if (facia.sliderTrackColor && facia.sliderTrackColor !== 'auto') return facia.sliderTrackColor;
+    if (o && o.hasGfx) return '#ffffff';
+    const effStyle = cfg.style || pc.st || facia.defaultPadStyle || 'keycap';
+    if (effStyle === 'dark_pill') return '#ffffff';
+    if (effStyle === 'light_pill') return '#0f172a';
+    if (bgImg) {
+      const pid = String(bgImg.presetId || '');
+      const idx = Number((o && o.segIdx) || 0);
+      if (/^sunflower/.test(pid)) {
+        if (o && o.isRing) return '#ffffff';
+        if (o && o.isSegBar) return '#0f172a';
+        return '#ffffff';
+      }
+      if (/^perkins/.test(pid)) {
+        return (idx % 2 === 0) ? '#09090b' : '#ffffff';
+      }
+      if (/^(env_zones|quad_accessible)/.test(pid)) {
+        if (o && o.isRing) return (idx % 4 === 2) ? '#ffffff' : '#0f172a';
+        return (idx % 4 === 2) ? '#ffffff' : '#0f172a';
+      }
+      if (/^(brass_inlay|walnut)/.test(pid)) return '#ffffff';
+      const surf = (effStyle === 'keycap' && Number(bgImg.padAlpha ?? 72) >= 65)
+        ? (cfg.fill || col.padFill || facia.bgColor || col.glass || col.bg || '#111827')
+        : (facia.bgColor || col.glass || col.bg || '#111827');
+      return mlrsCatalogAutoContrastInk(surf, '#0f172a', '#ffffff');
+    }
+    const surf = (effStyle === 'outline' || effStyle === 'minimal')
+      ? (facia.bgColor || col.glass || col.bg || '#ffffff')
+      : (cfg.fill || (facia.bgColor ? facia.bgColor : (col.padFill || col.glass || col.bg || '#ffffff')));
+    return mlrsCatalogAutoContrastInk(surf, '#0f172a', '#ffffff');
+  }
+  // [/PATCH_STUDIO_5_FIXES_V2_CATALOG]
   const CAPACITIVE_LAYOUTS = new Set([
     'b8', 'b_strip', 'b0', 'b5', 'u_panel', 'm4',
     'k_display', 's_puck', 'fut087',
@@ -1146,10 +1234,10 @@
     return { width_mm: 86, height_mm: 86, glass_w_mm: 80, glass_h_mm: 80, corner_mm: 4.0, mount: 'Standard Panel', form_factor: 'Standard Remote / Wall Panel' };
   }
 
-  // Standardized 24x24 Architectural Vector Icons: Rooms (Group A) + Devices & Controls (Group B)
+  // Standardised 24x24 Architectural Vector Icons: Rooms (Group A) + Devices & Controls (Group B)
   const FACIA_ICONS = {
     none:       { group: 'basic',  name: 'No Icon (Text Only)', svg: '' },
-    // --- Standardized Room Icons (for Multi-Zone Remotes) ---
+    // --- Standardised Room Icons (for Multi-Zone Remotes) ---
     home_all:   { group: 'room',   name: 'Whole Home / All', svg: '<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>' },
     sofa:       { group: 'room',   name: 'Living / Lounge', svg: '<path d="M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3m-16 0h18v5H3v-5zm2 5v2.5m14-2.5v2.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>' },
     kitchen:    { group: 'room',   name: 'Kitchen', svg: '<rect x="4" y="4" width="16" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><line x1="4" y1="10" x2="20" y2="10" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="7" r="1" fill="currentColor"/><circle cx="12" cy="7" r="1" fill="currentColor"/><line x1="9" y1="13" x2="15" y2="13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' },
@@ -1184,7 +1272,19 @@
     coffee:     { group: 'device', name: 'Morning Scene', svg: '<path d="M17 8h1a3 3 0 0 1 0 6h-1M5 8h12v6a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5V8zm-1 13h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>' },
     timer:      { group: 'device', name: 'Delay Off / Timer', svg: '<circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 9v4l2.5 2M9.5 2h5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>' },
     lock:       { group: 'device', name: 'Away / Lock', svg: '<rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>' },
-    warm_cool:  { group: 'device', name: 'Warm / Cool CCT', svg: '<path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm0 0v16" fill="none" stroke="currentColor" stroke-width="1.9"/>' }
+    warm_cool:  { group: 'device', name: 'Warm / Cool CCT', svg: '<path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm0 0v16" fill="none" stroke="currentColor" stroke-width="1.9"/>' },
+    garage_door:{ group: 'device', name: 'Garage Roller Door', svg: '<path d="M3 9.5L12 4l9 5.5V20h-2v-8H5v8H3V9.5zm4 2.5h10m-10 3h10m-10 3h10" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>' },
+    gate:       { group: 'device', name: 'Driveway Gate', svg: '<path d="M3 7v12M21 7v12M3 10h18M3 16h18M7 7v12M12 5v14M17 7v12" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>' },
+    robot_vac:  { group: 'device', name: 'Robot Vacuum', svg: '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="9" r="1.6" fill="currentColor"/><path d="M7.5 15.5h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' },
+    cctv:       { group: 'device', name: 'Cameras / Intercom', svg: '<path d="M3 9l11-4 5 4-9 4-7-4zm9 4v4h6M18 9l3 2.5-2 2.5" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>' },
+    kettle:     { group: 'device', name: 'Morning Kettle / Coffee', svg: '<path d="M6 19h10l-1-10H7L6 19zm10-8h2.5a2 2 0 0 1 0 4H15.5M5 9l-2-2m6-3v2m4-2v2" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>' },
+    sprinkler:  { group: 'device', name: 'Garden Irrigation', svg: '<path d="M9 20h6m-3-4v4m-5-7c1.5-2 3-3 5-3s3.5 1 5 3M6 8c1-1.5 2-2 3-2m9 2c-1-1.5-2-2-3-2M12 4v3" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>' },
+    ev_car:     { group: 'device', name: 'EV Charger', svg: '<path d="M5 16l1.5-5h9L17 16M4 16h14v3H4v-3zm2.5 3v1.5m9-1.5v1.5M19 7l-2 3h3l-2 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' },
+    fireplace:  { group: 'device', name: 'Fireplace', svg: '<path d="M4 5h16v15H4V5zm8 15c-2.5 0-4-1.8-4-4 0-2.5 2.5-4.2 4-6.5 1.5 2.3 4 4 4 6.5 0 2.2-1.5 4-4 4z" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round"/>' },
+    awning:     { group: 'device', name: 'Patio Awning / Pergola', svg: '<path d="M4 5v15M4 6h16l-2 5H4M8 11v3m5-3v3m5-3v3" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>' },
+    shield_home:{ group: 'device', name: 'Home Alarm / Security', svg: '<path d="M12 3l7 3v5.5c0 4.5-3 7.8-7 9.5-4-1.7-7-5-7-9.5V6l7-3zm-2.5 9l2 2 3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>' },
+    sos_help:   { group: 'device', name: 'Care Alert / Call Help', svg: '<path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10zm0-10v4m-2-2h4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>' },
+    bell:       { group: 'device', name: 'Chime / Doorbell', svg: '<path d="M18 15V10a6 6 0 1 0-12 0v5l-2 2h16l-2-2zm-7.5 4a2 2 0 0 0 3 0" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>' }
   };
 
   const FACIA_FONTS = {
@@ -1194,6 +1294,362 @@
     rounded:   { name: 'Soft Rounded',              stack: '"SF Pro Rounded","Nunito","Segoe UI",sans-serif', charFactor: 0.56 },
     mono:      { name: 'Technical Mono',            stack: 'ui-monospace,SFMono-Regular,Consolas,monospace', charFactor: 0.60 },
     serif:     { name: 'Architectural Serif',       stack: 'Georgia,"Times New Roman",serif', charFactor: 0.54 }
+  };
+
+  function svgToDataUri(svgStr) {
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent(svgStr.trim().replace(/\s+/g, ' '));
+  }
+
+  // Generate a single botanical petal from hub (hx, hy) at rStart out to tip at (tx, ty)
+  function radialPetalPath(hx, hy, rStart, angleDeg, rTip, halfWidthDeg, bellyFrac) {
+    const pL = polarPt(hx, hy, rStart, angleDeg - halfWidthDeg * 0.85);
+    const pR = polarPt(hx, hy, rStart, angleDeg + halfWidthDeg * 0.85);
+    const r1 = rStart + (rTip - rStart) * 0.42;
+    const r2 = rStart + (rTip - rStart) * (bellyFrac || 0.86);
+    const c1L = polarPt(hx, hy, r1, angleDeg - halfWidthDeg * 1.04);
+    const c2L = polarPt(hx, hy, r2, angleDeg - halfWidthDeg * 0.92);
+    const tip = polarPt(hx, hy, rTip, angleDeg);
+    const c2R = polarPt(hx, hy, r2, angleDeg + halfWidthDeg * 0.92);
+    const c1R = polarPt(hx, hy, r1, angleDeg + halfWidthDeg * 1.04);
+    return `M ${pL.x.toFixed(2)} ${pL.y.toFixed(2)} C ${c1L.x.toFixed(2)} ${c1L.y.toFixed(2)} ${c2L.x.toFixed(2)} ${c2L.y.toFixed(2)} ${tip.x.toFixed(2)} ${tip.y.toFixed(2)} C ${c2R.x.toFixed(2)} ${c2R.y.toFixed(2)} ${c1R.x.toFixed(2)} ${c1R.y.toFixed(2)} ${pR.x.toFixed(2)} ${pR.y.toFixed(2)} Z`;
+  }
+
+  // Build exact 1:1 hardware-aligned SVG background artwork for ANY MiBoxer model & segment count!
+  function buildDynamicFaciaArtwork(modelOrId, touchZones, presetId) {
+    const m = typeof modelOrId === 'string' ? (MODELS.find(x => x.id === modelOrId) || MODELS[0]) : (modelOrId || MODELS[0]);
+    const bp = getPanelBlueprint(m);
+    const gx = bp.glass.x, gy = bp.glass.y, gw = bp.glass.w, gh = bp.glass.h;
+    const tz = touchZones || {};
+
+    const ringSlot = bp.slots.find(s => s.type === 'ring');
+    const barSlots = bp.slots.filter(s => s.type === 'vbar' || s.type === 'hbar');
+    const discreteSlots = bp.slots.filter(s => s.type === 'circle' || s.type === 'rect' || s.type === 'rocker');
+
+    const getSegInfo = (slot) => {
+      if (!slot || !slot.surf) return { enabled: false, n: 1, off: 0 };
+      const sc = tz[slot.surf];
+      if (sc && sc.enabled && Number(sc.segments) >= 2) {
+        return { enabled: true, n: Number(sc.segments), off: Number(sc.offset_deg ?? sc.offsetDeg ?? 0) };
+      }
+      return { enabled: false, n: 1, off: 0 };
+    };
+
+    // -------------------------------------------------------------------------
+    // PRESET 1: DUAL-COROLLA BOTANICAL SUNFLOWER (Shifted Hub + Inner & Outer Petals!)
+    // -------------------------------------------------------------------------
+    if (presetId === 'sunflower_auto' || presetId === 'sunflower_6' || presetId === 'sunflower_8') {
+      let out = `<rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" fill="#071936"/>`;
+      // Subtle botanical radial glow
+      const glowCx = ringSlot ? ringSlot.cx : (gx + gw / 2);
+      const glowCy = (m.layout === 'k_display') ? 103 : (ringSlot ? ringSlot.cy : (gy + gh * 0.42));
+      out += `<defs>
+        <radialGradient id="sfGlow" cx="50%" cy="50%" r="55%">
+          <stop offset="0%" stop-color="#1e3a5f" stop-opacity="0.65"/>
+          <stop offset="100%" stop-color="#071936" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="sfOuterPet" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0%" stop-color="#eab308"/><stop offset="55%" stop-color="#facc15"/><stop offset="100%" stop-color="#fef08a"/>
+        </linearGradient>
+        <linearGradient id="sfInnerPet" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0%" stop-color="#b45309"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#fbbf24"/>
+        </linearGradient>
+      </defs>`;
+      out += `<circle cx="${glowCx}" cy="${glowCy}" r="${Math.max(gw, gh) * 0.52}" fill="url(#sfGlow)"/>`;
+
+      if (ringSlot) {
+        const seg = getSegInfo(ringSlot);
+        const nOuter = seg.enabled ? seg.n : (presetId === 'sunflower_8' ? 8 : 6);
+        const offDeg = seg.enabled ? seg.off : (nOuter === 4 ? -45 : -180 / nOuter);
+        const span = 360 / nOuter;
+
+        // 1) OUTER COROLLA PETALS: Locked to outer ring center (ringSlot.cx, ringSlot.cy) & exact user segment angles!
+        for (let i = 0; i < nOuter; i++) {
+          const midA = offDeg + (i + 0.5) * span;
+          const hw = Math.min(41, span * 0.46);
+          const rStart = Math.max(10, ringSlot.rIn - 1.2);
+          const rTip = ringSlot.rOut - 0.2;
+          const dPet = radialPetalPath(ringSlot.cx, ringSlot.cy, rStart, midA, rTip, hw, 0.62);
+          const veinP1 = polarPt(ringSlot.cx, ringSlot.cy, ringSlot.rIn + 2, midA);
+          const veinP2 = polarPt(ringSlot.cx, ringSlot.cy, rTip - 3.2, midA);
+          out += `<path d="${dPet}" fill="url(#sfOuterPet)" stroke="#ca8a04" stroke-width="1.15"/>`;
+          out += `<line x1="${veinP1.x.toFixed(1)}" y1="${veinP1.y.toFixed(1)}" x2="${veinP2.x.toFixed(1)}" y2="${veinP2.y.toFixed(1)}" stroke="#ca8a04" stroke-width="1.1" stroke-linecap="round" opacity="0.65"/>`;
+        }
+        // Clean dark botanical ring separator between inner disc and outer ring
+        out += `<circle cx="${ringSlot.cx}" cy="${ringSlot.cy}" r="${ringSlot.rIn.toFixed(1)}" fill="#081d3d" stroke="#ca8a04" stroke-width="1.1"/>`;
+
+        // 2) INNER COROLLA & SHIFTED SEED CENTER:
+        if (m.layout === 'k_display') {
+          // K6 SPECIAL: Center button `btn_on` is LOWER at (95, 103), LED display is at (75..115, 57..75)!
+          const hubX = 95, hubY = 103, hubR = 16.2;
+          const innerBtns = discreteSlots.filter(s => s.key !== 'btn_on' && s.cx !== undefined);
+          innerBtns.forEach(bs => {
+            const dx = bs.cx - hubX, dy = bs.cy - hubY;
+            const dist = Math.hypot(dx, dy);
+            const ang = (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360;
+            // Petal swells out around the exact physical button center (bs.cx, bs.cy) and tapers past it!
+            const dIn = radialPetalPath(hubX, hubY, hubR - 2, ang, dist + bs.r + 3.2, 18.5, 0.66);
+            out += `<path d="${dIn}" fill="url(#sfInnerPet)" stroke="#d97706" stroke-width="1.0"/>`;
+            out += `<circle cx="${bs.cx}" cy="${bs.cy}" r="${(bs.r + 1.4).toFixed(1)}" fill="rgba(15,23,42,0.22)" stroke="#fef08a" stroke-width="0.7" opacity="0.8"/>`;
+          });
+          // Frame the 100% LED cutout window cleanly so no petal looks chopped!
+          if (bp.cutout) {
+            out += `<rect x="${bp.cutout.x - 2}" y="${bp.cutout.y - 2}" width="${bp.cutout.w + 4}" height="${bp.cutout.h + 4}" rx="${bp.cutout.rx + 1.5}" fill="#1e1b18" stroke="#eab308" stroke-width="1.3"/>`;
+          }
+          // Shifted dark brown sunflower seed disc centered right on `btn_on` (95, 103)!
+          out += `<circle cx="${hubX}" cy="${hubY}" r="${hubR}" fill="#3b1d0a" stroke="#eab308" stroke-width="1.8"/>`;
+          out += `<circle cx="${hubX}" cy="${hubY}" r="${(hubR - 3.2).toFixed(1)}" fill="none" stroke="#92400e" stroke-width="1.1" stroke-dasharray="2.2 2.8"/>`;
+        } else {
+          // B0, B8, S1/S2, FUT087, FUT089, FUT092: Center seed hub at center button / ring center
+          const centerBtn = discreteSlots.find(s => s.cx === ringSlot.cx && s.cy === ringSlot.cy);
+          const hubR = centerBtn ? (centerBtn.r + 3.0) : Math.max(12, ringSlot.rIn * 0.72);
+          // For S-puck (4 inner buttons around center), draw 4 inner petals too!
+          const innerAround = discreteSlots.filter(s => s !== centerBtn && s.cx !== undefined && Math.hypot(s.cx - ringSlot.cx, s.cy - ringSlot.cy) < ringSlot.rIn);
+          innerAround.forEach(bs => {
+            const dx = bs.cx - ringSlot.cx, dy = bs.cy - ringSlot.cy;
+            const dist = Math.hypot(dx, dy);
+            const ang = (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360;
+            out += `<path d="${radialPetalPath(ringSlot.cx, ringSlot.cy, 6, ang, dist + bs.r + 2.2, 24, 0.65)}" fill="url(#sfInnerPet)" stroke="#d97706" stroke-width="0.9"/>`;
+          });
+          if (!innerAround.length) {
+            out += `<circle cx="${ringSlot.cx}" cy="${ringSlot.cy}" r="${hubR.toFixed(1)}" fill="#3b1d0a" stroke="#eab308" stroke-width="1.8"/>`;
+            out += `<circle cx="${ringSlot.cx}" cy="${ringSlot.cy}" r="${Math.max(4, hubR - 3.5).toFixed(1)}" fill="none" stroke="#92400e" stroke-width="1.1" stroke-dasharray="2.2 2.8"/>`;
+          }
+        }
+      }
+
+      // 3) LINEAR BARS & DISCRETE BUTTONS (B8, B0, B1..B4, U1..U3, M4, B5, Handhelds):
+      //    Draw golden petal capsules for segmented/unsplit bars & warm leaf/petal frames for lower buttons!
+      barSlots.forEach(bs => {
+        const seg = getSegInfo(bs);
+        const vert = bs.type === 'vbar';
+        if (seg.enabled) {
+          const gap = 2.0;
+          for (let i = 0; i < seg.n; i++) {
+            const idx = vert ? (seg.n - 1 - i) : i;
+            const rx = vert ? bs.x : bs.x + idx * ((bs.w + gap) / seg.n);
+            const ry = vert ? bs.y + idx * ((bs.h + gap) / seg.n) : bs.y;
+            const rw = vert ? bs.w : (bs.w - gap * (seg.n - 1)) / seg.n;
+            const rh = vert ? (bs.h - gap * (seg.n - 1)) / seg.n : bs.h;
+            out += `<rect x="${(rx - 0.6).toFixed(1)}" y="${(ry - 0.6).toFixed(1)}" width="${(rw + 1.2).toFixed(1)}" height="${(rh + 1.2).toFixed(1)}" rx="${Math.min(7, Math.min(rw, rh) / 2).toFixed(1)}" fill="url(#sfOuterPet)" stroke="#ca8a04" stroke-width="1.0"/>`;
+          }
+        } else {
+          out += `<rect x="${(bs.x - 0.8).toFixed(1)}" y="${(bs.y - 0.8).toFixed(1)}" width="${(bs.w + 1.6).toFixed(1)}" height="${(bs.h + 1.6).toFixed(1)}" rx="${Math.min(8, Math.min(bs.w, bs.h) / 2).toFixed(1)}" fill="#102a4c" stroke="#eab308" stroke-width="1.0"/>`;
+        }
+      });
+
+      // Lower / non-ring buttons get subtle golden-rimmed botanical pods so every physical button belongs to the artwork!
+      discreteSlots.forEach(ds => {
+        if (ringSlot && ds.cx !== undefined && Math.hypot(ds.cx - ringSlot.cx, ds.cy - ringSlot.cy) <= ringSlot.rIn + 2) return;
+        if (ds.type === 'circle') {
+          out += `<circle cx="${ds.cx}" cy="${ds.cy}" r="${(ds.r + 1.5).toFixed(1)}" fill="#12312b" stroke="#eab308" stroke-width="1.0"/>`;
+        } else {
+          out += `<rect x="${(ds.x - 1.2).toFixed(1)}" y="${(ds.y - 1.2).toFixed(1)}" width="${(ds.w + 2.4).toFixed(1)}" height="${(ds.h + 2.4).toFixed(1)}" rx="${(ds.rx || 4) + 1}" fill="${ds.type === 'rocker' ? '#12312b' : '#162d4c'}" stroke="#eab308" stroke-width="0.95"/>`;
+        }
+      });
+
+      return svgToDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${gx} ${gy} ${gw} ${gh}">${out}</svg>`);
+    }
+
+    // -------------------------------------------------------------------------
+    // PRESET 2: SCENIC ENVIRONMENTAL ZONES (Daylight Sun / Sky Breeze / Starry Night / Lush Garden)
+    // -------------------------------------------------------------------------
+    if (presetId === 'env_zones_auto' || presetId === 'quad_accessible' || presetId === 'b8_banded_rows') {
+      const zonePalette = ['#f59e0b', '#38bdf8', '#1e293b', '#10b981', '#fb7185', '#8b5cf6', '#eab308', '#14b8a6'];
+      const innerPalette = ['#d97706', '#0284c7', '#0f172a', '#059669', '#e11d48', '#6d28d9', '#ca8a04', '#0d9488'];
+      let out = `<rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" fill="#0f172a"/>`;
+
+      if (ringSlot) {
+        const seg = getSegInfo(ringSlot);
+        const nSeg = seg.enabled ? seg.n : 4;
+        const offDeg = seg.enabled ? seg.off : -45;
+        const span = 360 / nSeg;
+        const rOuter = ringSlot.rOut + 2.0;
+        const rInner = ringSlot.rIn;
+        const cx = ringSlot.cx, cy = ringSlot.cy;
+        const hubR = (m.layout === 'k_display') ? 18.0 : Math.max(13, rInner * 0.36);
+        const hubCy = (m.layout === 'k_display') ? 103 : cy;
+
+        for (let i = 0; i < nSeg; i++) {
+          const sA = offDeg + i * span, eA = offDeg + (i + 1) * span;
+          out += `<path d="${ringWedgePath(cx, cy, 4, rInner, sA, eA)}" fill="${innerPalette[i % innerPalette.length]}" opacity="0.88"/>`;
+        }
+        if (nSeg === 4) {
+          const sunY = (m.layout === 'k_display') ? (cy - rInner + 12) : (cy - rInner * 0.56);
+          out += `<circle cx="${cx}" cy="${sunY.toFixed(1)}" r="15" fill="#fef08a" opacity="0.85"/>`;
+          out += `<circle cx="${cx}" cy="${sunY.toFixed(1)}" r="21" fill="#fde047" opacity="0.32"/>`;
+          out += `<path d="M ${(cx + 18).toFixed(1)} ${(cy - 16).toFixed(1)} Q ${(cx + 34).toFixed(1)} ${(cy - 22).toFixed(1)} ${(cx + 50).toFixed(1)} ${(cy - 13).toFixed(1)}" fill="none" stroke="#e0f2fe" stroke-width="2.4" stroke-linecap="round" opacity="0.72"/>`;
+          out += `<path d="M ${(cx + 22).toFixed(1)} ${(cy + 16).toFixed(1)} Q ${(cx + 38).toFixed(1)} ${(cy + 10).toFixed(1)} ${(cx + 52).toFixed(1)} ${(cy + 19).toFixed(1)}" fill="none" stroke="#bae6fd" stroke-width="2.0" stroke-linecap="round" opacity="0.68"/>`;
+          const mX = cx + 4, mY = cy + rInner - 14;
+          out += `<path d="M ${(mX - 6).toFixed(1)} ${(mY - 9).toFixed(1)} A 10.5 10.5 0 1 0 ${(mX + 8).toFixed(1)} ${(mY + 5).toFixed(1)} A 8.2 8.2 0 1 1 ${(mX - 6).toFixed(1)} ${(mY - 9).toFixed(1)} Z" fill="#fde047" opacity="0.92"/>`;
+          out += `<circle cx="${(cx - 14).toFixed(1)}" cy="${(mY - 4).toFixed(1)}" r="1.5" fill="#fef9c3" opacity="0.9"/>`;
+          out += `<circle cx="${(cx + 17).toFixed(1)}" cy="${(mY - 7).toFixed(1)}" r="1.2" fill="#fef9c3" opacity="0.8"/>`;
+          const lX = cx - rInner + 15, lY = cy - 18;
+          out += `<path d="M ${lX.toFixed(1)} ${(lY + 12).toFixed(1)} Q ${(lX - 8).toFixed(1)} ${lY.toFixed(1)} ${(lX + 5).toFixed(1)} ${(lY - 5).toFixed(1)} Q ${(lX + 9).toFixed(1)} ${(lY + 6).toFixed(1)} ${lX.toFixed(1)} ${(lY + 12).toFixed(1)} Z" fill="#6ee7b7" opacity="0.65"/>`;
+          out += `<path d="M ${(lX + 4).toFixed(1)} ${(lY + 42).toFixed(1)} Q ${(lX - 6).toFixed(1)} ${(lY + 34).toFixed(1)} ${(lX + 8).toFixed(1)} ${(lY + 28).toFixed(1)} Q ${(lX + 11).toFixed(1)} ${(lY + 38).toFixed(1)} ${(lX + 4).toFixed(1)} ${(lY + 42).toFixed(1)} Z" fill="#a7f3d0" opacity="0.58"/>`;
+        }
+        for (let i = 0; i < nSeg; i++) {
+          const sA = offDeg + i * span, eA = offDeg + (i + 1) * span;
+          out += `<path d="${ringWedgePath(cx, cy, rInner, rOuter, sA, eA)}" fill="${zonePalette[i % zonePalette.length]}" stroke="#ffffff" stroke-width="2.0"/>`;
+        }
+        out += `<circle cx="${cx}" cy="${cy}" r="${rInner.toFixed(1)}" fill="none" stroke="#ffffff" stroke-width="2.2"/>`;
+        out += `<circle cx="${cx}" cy="${hubCy}" r="${hubR.toFixed(1)}" fill="#0f172a" stroke="#f8fafc" stroke-width="1.6"/>`;
+      }
+
+      barSlots.forEach((bs, bIdx) => {
+        const seg = getSegInfo(bs);
+        const vert = bs.type === 'vbar';
+        if (seg.enabled) {
+          const gap = 2.0;
+          for (let i = 0; i < seg.n; i++) {
+            const idx = vert ? (seg.n - 1 - i) : i;
+            const rx = vert ? bs.x : bs.x + idx * ((bs.w + gap) / seg.n);
+            const ry = vert ? bs.y + idx * ((bs.h + gap) / seg.n) : bs.y;
+            const rw = vert ? bs.w : (bs.w - gap * (seg.n - 1)) / seg.n;
+            const rh = vert ? (bs.h - gap * (seg.n - 1)) / seg.n : bs.h;
+            out += `<rect x="${(rx - 1.2).toFixed(1)}" y="${(ry - 1.2).toFixed(1)}" width="${(rw + 2.4).toFixed(1)}" height="${(rh + 2.4).toFixed(1)}" rx="4" fill="${zonePalette[(i + bIdx * 2) % zonePalette.length]}" stroke="#ffffff" stroke-width="1.3"/>`;
+          }
+        } else {
+          out += `<rect x="${(bs.x - 1.2).toFixed(1)}" y="${(bs.y - 1.2).toFixed(1)}" width="${(bs.w + 2.4).toFixed(1)}" height="${(bs.h + 2.4).toFixed(1)}" rx="5" fill="${bIdx === 0 ? '#0284c7' : '#f59e0b'}" opacity="0.90" stroke="#ffffff" stroke-width="1.2"/>`;
+        }
+      });
+
+      if (m.layout === 'b8') {
+        out += `<rect x="15" y="142" width="160" height="27" rx="6" fill="#f59e0b" opacity="0.92"/>`;
+        out += `<rect x="15" y="170.5" width="160" height="29" rx="7" fill="#10b981" opacity="0.90"/>`;
+        out += `<rect x="15" y="202" width="160" height="29" rx="7" fill="#38bdf8" opacity="0.90"/>`;
+      } else {
+        discreteSlots.forEach((ds, dIdx) => {
+          if (ds.type === 'circle') {
+            out += `<circle cx="${ds.cx}" cy="${ds.cy}" r="${(ds.r + 1.8).toFixed(1)}" fill="rgba(15,23,42,0.55)" stroke="#ffffff" stroke-width="1.25"/>`;
+          } else {
+            const hc = zonePalette[dIdx % zonePalette.length];
+            out += `<rect x="${(ds.x - 1.5).toFixed(1)}" y="${(ds.y - 1.5).toFixed(1)}" width="${(ds.w + 3.0).toFixed(1)}" height="${(ds.h + 3.0).toFixed(1)}" rx="${(ds.rx || 4) + 1.5}" fill="${ds.type === 'rocker' ? hc : '#1e293b'}" fill-opacity="${ds.type === 'rocker' ? '0.86' : '0.92'}" stroke="#ffffff" stroke-width="1.2"/>`;
+          }
+        });
+      }
+      if (bp.cutout) {
+        out += `<rect x="${bp.cutout.x - 2}" y="${bp.cutout.y - 2}" width="${bp.cutout.w + 4}" height="${bp.cutout.h + 4}" rx="${bp.cutout.rx + 1.5}" fill="#090d16" stroke="#f8fafc" stroke-width="1.3"/>`;
+      }
+      return svgToDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${gx} ${gy} ${gw} ${gh}">${out}</svg>`);
+    }
+
+    // -------------------------------------------------------------------------
+    // PRESET 3: PERKINS LOW-VISION HIGH-CONTRAST YELLOW & BLACK (>80% LRV)
+    // -------------------------------------------------------------------------
+    if (presetId === 'perkins_auto' || presetId === 'perkins_hc') {
+      let out = `<rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" fill="#09090b"/>`;
+      if (ringSlot) {
+        const seg = getSegInfo(ringSlot);
+        const nSeg = seg.enabled ? seg.n : 4;
+        const offDeg = seg.enabled ? seg.off : -45;
+        const span = 360 / nSeg;
+        for (let i = 0; i < nSeg; i++) {
+          const isYellow = (i % 2 === 0);
+          out += `<path d="${ringWedgePath(ringSlot.cx, ringSlot.cy, ringSlot.rIn, ringSlot.rOut + 4, offDeg + i * span, offDeg + (i + 1) * span)}" fill="${isYellow ? '#facc15' : '#18181b'}" stroke="#ffffff" stroke-width="2.0"/>`;
+        }
+        out += `<circle cx="${ringSlot.cx}" cy="${ringSlot.cy}" r="${ringSlot.rIn.toFixed(1)}" fill="#09090b" stroke="#facc15" stroke-width="2.2"/>`;
+      }
+      barSlots.forEach(bs => {
+        const seg = getSegInfo(bs);
+        const vert = bs.type === 'vbar';
+        if (seg.enabled) {
+          const gap = 2.0;
+          for (let i = 0; i < seg.n; i++) {
+            const idx = vert ? (seg.n - 1 - i) : i;
+            const rx = vert ? bs.x : bs.x + idx * ((bs.w + gap) / seg.n);
+            const ry = vert ? bs.y + idx * ((bs.h + gap) / seg.n) : bs.y;
+            const rw = vert ? bs.w : (bs.w - gap * (seg.n - 1)) / seg.n;
+            const rh = vert ? (bs.h - gap * (seg.n - 1)) / seg.n : bs.h;
+            out += `<rect x="${(rx - 1).toFixed(1)}" y="${(ry - 1).toFixed(1)}" width="${(rw + 2).toFixed(1)}" height="${(rh + 2).toFixed(1)}" rx="4" fill="${i % 2 === 0 ? '#facc15' : '#18181b'}" stroke="#ffffff" stroke-width="1.5"/>`;
+          }
+        } else {
+          out += `<rect x="${(bs.x - 1).toFixed(1)}" y="${(bs.y - 1).toFixed(1)}" width="${(bs.w + 2).toFixed(1)}" height="${(bs.h + 2).toFixed(1)}" rx="4" fill="#facc15" stroke="#ffffff" stroke-width="1.5"/>`;
+        }
+      });
+      discreteSlots.forEach(ds => {
+        if (ds.type === 'circle') {
+          out += `<circle cx="${ds.cx}" cy="${ds.cy}" r="${(ds.r + 1.8).toFixed(1)}" fill="#09090b" stroke="#facc15" stroke-width="1.8"/>`;
+        } else {
+          out += `<rect x="${(ds.x - 1.4).toFixed(1)}" y="${(ds.y - 1.4).toFixed(1)}" width="${(ds.w + 2.8).toFixed(1)}" height="${(ds.h + 2.8).toFixed(1)}" rx="${(ds.rx || 4) + 1}" fill="#09090b" stroke="#facc15" stroke-width="1.6"/>`;
+        }
+      });
+      return svgToDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${gx} ${gy} ${gw} ${gh}">${out}</svg>`);
+    }
+
+    // -------------------------------------------------------------------------
+    // PRESET 4: ARCHITECTURAL WALNUT & BRUSHED BRASS INLAY (All Remotes)
+    // -------------------------------------------------------------------------
+    let out = `<defs>
+      <linearGradient id="walnutBg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#3b2112"/><stop offset="50%" stop-color="#56321d"/><stop offset="100%" stop-color="#29150a"/>
+      </linearGradient>
+    </defs>
+    <rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" fill="url(#walnutBg)"/>`;
+    for (let k = 1; k <= 7; k++) {
+      const yLine = gy + (gh * k) / 8;
+      out += `<path d="M ${gx} ${yLine.toFixed(1)} Q ${(gx + gw * 0.35).toFixed(1)} ${(yLine - 5).toFixed(1)} ${(gx + gw * 0.68).toFixed(1)} ${(yLine + 4).toFixed(1)} T ${gx + gw} ${yLine.toFixed(1)}" fill="none" stroke="#221006" stroke-width="1.8" opacity="0.5"/>`;
+    }
+    if (ringSlot) {
+      out += `<circle cx="${ringSlot.cx}" cy="${ringSlot.cy}" r="${(ringSlot.rOut + 1.4).toFixed(1)}" fill="none" stroke="#d4af37" stroke-width="1.3"/>`;
+      out += `<circle cx="${ringSlot.cx}" cy="${ringSlot.cy}" r="${(ringSlot.rIn - 1.2).toFixed(1)}" fill="#231208" stroke="#d4af37" stroke-width="1.2"/>`;
+    }
+    discreteSlots.forEach(ds => {
+      if (ds.type === 'circle') {
+        out += `<circle cx="${ds.cx}" cy="${ds.cy}" r="${(ds.r + 1.4).toFixed(1)}" fill="#1c0f07" stroke="#d4af37" stroke-width="1.0"/>`;
+      } else {
+        out += `<rect x="${(ds.x - 1.2).toFixed(1)}" y="${(ds.y - 1.2).toFixed(1)}" width="${(ds.w + 2.4).toFixed(1)}" height="${(ds.h + 2.4).toFixed(1)}" rx="${(ds.rx || 4) + 1}" fill="#1c0f07" stroke="#d4af37" stroke-width="0.95"/>`;
+      }
+    });
+    return svgToDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${gx} ${gy} ${gw} ${gh}">${out}</svg>`);
+  }
+
+  const FACIA_BG_GALLERY = [
+    {
+      id: 'sunflower_auto',
+      name: '\uD83C\uDF3B Dual-Petal Sunflower (Auto-Aligned to Inner Buttons & Outer Segments)',
+      dynamic: true, fit: 'stretch', opacity: 96, padAlpha: 18, prefTheme: 'matte_black', prefInnerStyle: 'dark_pill'
+    },
+    {
+      id: 'env_zones_auto',
+      name: '\uD83E\uDDED Environmental Day / Breeze / Night / Garden (Hardware-Aligned Zones)',
+      dynamic: true, fit: 'stretch', opacity: 95, padAlpha: 20, prefTheme: 'pure_white', prefInnerStyle: 'dark_pill'
+    },
+    {
+      id: 'perkins_auto',
+      name: '\uD83D\uDC41\uFE0F Perkins Low-Vision Yellow & Black (>80% LRV Hardware-Aligned)',
+      dynamic: true, fit: 'stretch', opacity: 98, padAlpha: 15, prefTheme: 'ink_bw', prefInnerStyle: 'dark_pill'
+    },
+    {
+      id: 'brass_inlay_auto',
+      name: '\uD83E\uDEB5 Walnut & Brushed Brass Inlay (Custom-Fit to Every Button)',
+      dynamic: true, fit: 'stretch', opacity: 94, padAlpha: 35, prefTheme: 'charcoal_brass', prefInnerStyle: 'dark_pill'
+    }
+  ];
+
+  const SLIDER_GRAPHICS = {
+    none:        { name: 'None (Clean Track & Arrows Only)' },
+    brightness:  { name: '\u2600\uFE0F Brightness / Dimmer (Graduated Glow + Dots)' },
+    cct:         { name: '\uD83C\uDF21\uFE0F Colour Temp CCT (2700K Warm \u2194 6500K Cool)' },
+    hue:         { name: '\uD83C\uDF08 Rainbow Hue Spectrum (RGB Colour Sweep)' },
+    saturation:  { name: '\uD83D\uDCA7 Colour Saturation (Pure White \u2194 Vivid Rich)' },
+    temperature: { name: '\u2744\uFE0F\uD83D\uDD25 Climate Temperature (Cool Blue \u2194 Warm Red + Ticks)' },
+    speed:       { name: '\uD83C\uDF00 Fan / Motor Speed (Progressive Velocity Bars)' },
+    height:      { name: '\uD83E\uDE9F Blind / Curtain / Door Height (Louvre Slat Lines)' },
+    volume:      { name: '\uD83D\uDD0A Audio Volume / dB Gain (Rising Level Bars)' },
+    angle:       { name: '\uD83D\uDCD0 Louvre / Awning / Tilt Angle (Protractor Degree Ticks)' },
+    beam_pool:   { name: '\uD83D\uDD26 Spotlight Beam / Pool Width (Spot \u2194 Flood Cone)' },
+    water_flow:  { name: '\uD83D\uDCA6 Irrigation / Water Flow (Aqua Pressure Droplets)' },
+    timer:       { name: '\u23F3 Sleep / Timer Countdown (Tapering Sand Segments)' },
+    tempo_beat:  { name: '\uD83C\uDFB5 Music / Beat FX Speed (Pulse Waveform Density)' }
+  };
+
+
+  const ROOM_PANEL_THEMES = {
+    none: { name: 'Standard / Gallery Only' },
+    kids_room: { name: '🧸 Children\'s Room (Playful Pastel & Starlight)' },
+    corporate_office: { name: '🏢 Corporate Office (Crisp Slate & Architectural Grid)' },
+    garage_workshop: { name: '🔧 Garage & Workshop (High-Vis Amber & Blueprint)' },
+    outdoor_patio: { name: '🌿 Outdoor & Garden (Sunlit Terracotta & Botanical)' }
   };
 
   const FACIA_THEMES = {
@@ -1538,7 +1994,7 @@
     const pads = facia.pads || {};
     const defStyle = facia.defaultPadStyle || 'keycap';
     const selKey = o.selectedPadKey || null;
-    const showStencilSlots = Boolean(o.editorMode);
+    const showStencilSlots = Boolean(o.editorMode && (facia.showUnusedSlots !== false));
     const tz = o.touchZones || {};
     const u = m.id.replace(/[^a-zA-Z0-9]/g, '') + '_' + (o.uid || 'st');
 
@@ -1565,20 +2021,286 @@
       defs += `<pattern id="pat_${u}" width="8" height="3" patternUnits="userSpaceOnUse"><line x1="0" y1="1" x2="8" y2="1" stroke="${col.padStroke}" stroke-width="0.35" opacity="0.3"/></pattern>`;
     }
     const lumCfg = facia.luminous || {};
-    const anyLum = Boolean(lumCfg.enabled || lumCfg.border || lumCfg.header || lumCfg.slots || Object.values(pads).some(p => p && p.luminous));
+    const darkPreview = Boolean(o.luminousPreview && !o.stencilMode);
+    const LUM_INK = '#6ee7b7';      // Strontium aluminate yellow-green/aqua emission
+    const LUM_CORE = '#ecfdf5';     // Bright phosphor core
+    const DIM_NIGHT_INK = '#334155'; // Unlit ink in dark room
+    const anyLum = Boolean(darkPreview || lumCfg.enabled || lumCfg.border || lumCfg.header || lumCfg.slots || Object.values(pads).some(p => p && p.luminous));
     if (anyLum) {
-      defs += `<filter id="glow_${u}" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="2.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+      defs += `<filter id="glow_${u}" x="-45%" y="-45%" width="190%" height="190%">
+        <feGaussianBlur stdDeviation="${darkPreview ? '3.4' : '1.9'}" result="blur1"/>
+        <feGaussianBlur stdDeviation="${darkPreview ? '1.3' : '0.7'}" result="blur2"/>
+        <feMerge><feMergeNode in="blur1"/><feMergeNode in="blur2"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>`;
     }
     defs += `</defs>`;
 
-    const bgCol = facia.bgColor || col.bg;
-    const glassCol = facia.bgColor || col.glass;
-    const bdrCol = facia.boundaryColor || col.padStroke || col.bezel;
-    const borderGlow = (lumCfg.enabled && lumCfg.border) ? ` filter="url(#glow_${u})"` : '';
+    const isSlotLum = (cfg) => Boolean((lumCfg.enabled && lumCfg.slots) || (cfg && cfg.luminous));
+    const isBdrLum = Boolean(lumCfg.enabled && lumCfg.border);
+    const isHdrLum = Boolean(lumCfg.enabled && lumCfg.header);
+
+    const bgCol = darkPreview ? '#070b14' : (facia.bgColor || col.bg);
+    const glassCol = darkPreview ? '#0b1220' : (facia.bgColor || col.glass);
+    const bdrCol = darkPreview ? (isBdrLum ? LUM_INK : '#1e293b') : (facia.boundaryColor || col.padStroke || col.bezel);
+    const borderGlow = isBdrLum ? ` filter="url(#glow_${u})"` : '';
+
+    // Helper: draw configurable slider track (pitch + end arrows: 'chevron' | 'triangle' | 'ticks' | 'dots' | 'none')
+    // Wordless Graphical Slider Overlays (14 functional metaphors for both curved ring slices & straight bar segments!)
+    function renderSliderGraphicOverlay(gOpts) {
+      const kind = gOpts.graphic || 'none';
+      if (!kind || kind === 'none' || !SLIDER_GRAPHICS[kind] || darkPreview) return '';
+      const inv = Number(gOpts.sMin ?? 0) > Number(gOpts.sMax ?? 100);
+      const uidG = gOpts.uid;
+      const stopsMap = {
+        brightness:  ['#1e293b', '#475569', '#38bdf8', '#bae6fd', '#fef08a'],
+        cct:         ['#f59e0b', '#fbbf24', '#fef9c3', '#bae6fd', '#38bdf8'],
+        hue:         ['#ef4444', '#eab308', '#22c55e', '#06b6d4', '#3b82f6', '#ec4899'],
+        saturation:  ['#f8fafc', '#e2e8f0', '#93c5fd', '#3b82f6', '#1d4ed8'],
+        temperature: ['#0284c7', '#38bdf8', '#10b981', '#f59e0b', '#ef4444'],
+        speed:       ['#0f172a', '#0369a1', '#0ea5e9', '#22d3ee', '#67e8f9'],
+        height:      ['#334155', '#475569', '#64748b', '#94a3b8', '#e2e8f0'],
+        volume:      ['#064e3b', '#059669', '#10b981', '#eab308', '#ef4444'],
+        angle:       ['#1e293b', '#334155', '#0284c7', '#38bdf8', '#7dd3fc'],
+        beam_pool:   ['#1e1b4b', '#312e81', '#6366f1', '#fde047', '#fef9c3'],
+        water_flow:  ['#0c4a6e', '#0369a1', '#0284c7', '#06b6d4', '#67e8f9'],
+        timer:       ['#78350f', '#b45309', '#d97706', '#f59e0b', '#fef3c7'],
+        tempo_beat:  ['#3b0764', '#7e22ce', '#d946ef', '#ec4899', '#22d3ee']
+      };
+      const baseCols = (stopsMap[kind] || stopsMap.brightness).slice();
+      if (inv) baseCols.reverse();
+
+      const lerpHex = (c1, c2, t) => {
+        const p = (h) => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
+        const a = p(c1), b = p(c2);
+        return `rgb(${Math.round(a[0]+(b[0]-a[0])*t)},${Math.round(a[1]+(b[1]-a[1])*t)},${Math.round(a[2]+(b[2]-a[2])*t)})`;
+      };
+      const sampleGrad = (uFrac) => {
+        const f = Math.max(0, Math.min(1, uFrac)) * (baseCols.length - 1);
+        const i0 = Math.floor(f), i1 = Math.min(baseCols.length - 1, i0 + 1);
+        return lerpHex(baseCols[i0], baseCols[i1], f - i0);
+      };
+
+      // --- A) CURVED RING WEDGE OVERLAY ---
+      if (gOpts.shape === 'wedge') {
+        const { cx, cy, rIn, rOut, sDeg, eDeg } = gOpts;
+        const span = Math.max(8, eDeg - sDeg);
+        const steps = Math.max(10, Math.min(24, Math.round(span / 4)));
+        const clipId = `sgclip_${uidG}`;
+        let out = `<defs><clipPath id="${clipId}"><path d="${ringWedgePath(cx, cy, rIn + 0.5, rOut - 0.5, sDeg, eDeg)}"/></clipPath></defs>`;
+        out += `<g clip-path="url(#${clipId})" pointer-events="none">`;
+        // Smooth multi-band angular colour wash across the slice
+        for (let k = 0; k < steps; k++) {
+          const a0 = sDeg + (k / steps) * span;
+          const a1 = sDeg + ((k + 1.08) / steps) * span;
+          out += `<path d="${ringWedgePath(cx, cy, rIn, rOut, a0, Math.min(eDeg, a1))}" fill="${sampleGrad(k / (steps - 1))}" opacity="0.76"/>`;
+        }
+        // Functional vector motifs along the arc!
+        const nMarks = Math.max(5, Math.min(9, Math.round(span / 10)));
+        const thick = rOut - rIn;
+        for (let mIdx = 0; mIdx < nMarks; mIdx++) {
+          const frac = (mIdx + 0.65) / (nMarks + 0.3);
+          const prog = inv ? (1 - frac) : frac;
+          const ang = sDeg + frac * span;
+          if (kind === 'brightness' || kind === 'water_flow') {
+            const pt = polarPt(cx, cy, rIn + thick * 0.24, ang);
+            const rPip = 0.65 + prog * 1.35;
+            out += `<circle cx="${pt.x.toFixed(2)}" cy="${pt.y.toFixed(2)}" r="${rPip.toFixed(2)}" fill="${kind === 'water_flow' ? '#e0f2fe' : '#ffffff'}" opacity="0.88"/>`;
+          } else if (kind === 'speed' || kind === 'volume' || kind === 'timer') {
+            const barH = Math.max(2.0, thick * (0.16 + prog * 0.42));
+            const p1 = polarPt(cx, cy, rIn + 1.4, ang);
+            const p2 = polarPt(cx, cy, rIn + 1.4 + barH, ang);
+            out += `<line x1="${p1.x.toFixed(2)}" y1="${p1.y.toFixed(2)}" x2="${p2.x.toFixed(2)}" y2="${p2.y.toFixed(2)}" stroke="#ffffff" stroke-width="${(1.0 + prog * 1.1).toFixed(2)}" stroke-linecap="round" opacity="0.72"/>`;
+          } else if (kind === 'height') {
+            // Blind slat arcs stacked near outer/inner rim showing open vs closed density
+            if (mIdx < 4) {
+              const rSlat = rIn + 1.8 + mIdx * (thick * 0.16);
+              const sp1 = polarPt(cx, cy, rSlat, sDeg + 3), sp2 = polarPt(cx, cy, rSlat, sDeg + span * 0.45);
+              out += `<path d="M ${sp1.x.toFixed(2)} ${sp1.y.toFixed(2)} A ${rSlat.toFixed(2)} ${rSlat.toFixed(2)} 0 0 1 ${sp2.x.toFixed(2)} ${sp2.y.toFixed(2)}" fill="none" stroke="#ffffff" stroke-width="0.95" opacity="0.65"/>`;
+            }
+          } else if (kind === 'angle' || kind === 'temperature') {
+            const isMaj = (mIdx % 2 === 0);
+            const p1 = polarPt(cx, cy, rIn + 1.0, ang);
+            const p2 = polarPt(cx, cy, rIn + (isMaj ? 4.4 : 2.6), ang);
+            out += `<line x1="${p1.x.toFixed(2)}" y1="${p1.y.toFixed(2)}" x2="${p2.x.toFixed(2)}" y2="${p2.y.toFixed(2)}" stroke="#ffffff" stroke-width="${isMaj ? '1.2' : '0.85'}" opacity="0.82"/>`;
+          } else if (kind === 'beam_pool') {
+            const halfW = 1.0 + prog * (thick * 0.34);
+            const midR = (rIn + rOut) / 2;
+            const p1 = polarPt(cx, cy, midR - halfW, ang), p2 = polarPt(cx, cy, midR + halfW, ang);
+            out += `<line x1="${p1.x.toFixed(2)}" y1="${p1.y.toFixed(2)}" x2="${p2.x.toFixed(2)}" y2="${p2.y.toFixed(2)}" stroke="#fef9c3" stroke-width="1.15" stroke-linecap="round" opacity="0.62"/>`;
+          } else if (kind === 'tempo_beat') {
+            const amp = (mIdx % 2 === 0 ? 1 : -1) * (1.2 + prog * (thick * 0.24));
+            const pt = polarPt(cx, cy, (rIn + rOut) / 2 + amp, ang);
+            out += `<circle cx="${pt.x.toFixed(2)}" cy="${pt.y.toFixed(2)}" r="1.15" fill="#fdf4ff" opacity="0.82"/>`;
+          }
+        }
+        out += `</g>`;
+        return out;
+      }
+
+      // --- B) RECTANGULAR BAR / LINEAR SEGMENT OVERLAY ---
+      const { x, y, w, h, vert } = gOpts;
+      const gradId = `sggrad_${uidG}`;
+      const clipId = `sgclip_${uidG}`;
+      // Vertical bars run bottom (min) -> top (max); horizontal bars run left (min) -> right (max)
+      const gx1 = vert ? '0%' : '0%', gy1 = vert ? '100%' : '0%';
+      const gx2 = vert ? '0%' : '100%', gy2 = vert ? '0%' : '0%';
+      const stopsXml = baseCols.map((c, idx) => `<stop offset="${Math.round((idx / (baseCols.length - 1)) * 100)}%" stop-color="${c}"/>`).join('');
+      let out = `<defs>
+        <linearGradient id="${gradId}" x1="${gx1}" y1="${gy1}" x2="${gx2}" y2="${gy2}">${stopsXml}</linearGradient>
+        <clipPath id="${clipId}"><rect x="${(x + 0.5).toFixed(2)}" y="${(y + 0.5).toFixed(2)}" width="${Math.max(1, w - 1).toFixed(2)}" height="${Math.max(1, h - 1).toFixed(2)}" rx="${Math.min(5, Math.min(w, h) / 2).toFixed(1)}"/></clipPath>
+      </defs>`;
+      out += `<g clip-path="url(#${clipId})" pointer-events="none">`;
+      out += `<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" fill="url(#${gradId})" opacity="0.78"/>`;
+
+      const len = vert ? h : w;
+      const cross = vert ? w : h;
+      const nPips = Math.max(5, Math.min(10, Math.round(len / 9)));
+      for (let k = 0; k < nPips; k++) {
+        const frac = (k + 0.65) / (nPips + 0.3); // 0 = bottom/left, 1 = top/right
+        const prog = inv ? (1 - frac) : frac;
+        const posAlong = vert ? (y + h - frac * h) : (x + frac * w);
+        if (kind === 'brightness' || kind === 'water_flow') {
+          const rDot = 0.6 + prog * Math.min(1.6, cross * 0.14);
+          const cxP = vert ? (x + 3.2) : posAlong;
+          const cyP = vert ? posAlong : (y + 3.2);
+          out += `<circle cx="${cxP.toFixed(2)}" cy="${cyP.toFixed(2)}" r="${rDot.toFixed(2)}" fill="#ffffff" opacity="0.86"/>`;
+        } else if (kind === 'speed' || kind === 'volume' || kind === 'timer') {
+          const barLen = Math.max(2.2, cross * (0.18 + prog * 0.48));
+          if (vert) {
+            out += `<line x1="${(x + 1.5).toFixed(2)}" y1="${posAlong.toFixed(2)}" x2="${(x + 1.5 + barLen).toFixed(2)}" y2="${posAlong.toFixed(2)}" stroke="#ffffff" stroke-width="1.25" stroke-linecap="round" opacity="0.74"/>`;
+          } else {
+            out += `<line x1="${posAlong.toFixed(2)}" y1="${(y + h - 1.5).toFixed(2)}" x2="${posAlong.toFixed(2)}" y2="${(y + h - 1.5 - barLen).toFixed(2)}" stroke="#ffffff" stroke-width="1.25" stroke-linecap="round" opacity="0.74"/>`;
+          }
+        } else if (kind === 'height') {
+          // Blind slats denser near top (closed) and wider apart toward bottom
+          const slatY = y + 2.2 + Math.pow(k / Math.max(1, nPips - 1), 1.45) * (h - 4.4);
+          if (vert) {
+            out += `<line x1="${(x + 2).toFixed(2)}" y1="${slatY.toFixed(2)}" x2="${(x + w - 4.5).toFixed(2)}" y2="${slatY.toFixed(2)}" stroke="#ffffff" stroke-width="1.0" opacity="0.68"/>`;
+          } else {
+            out += `<line x1="${posAlong.toFixed(2)}" y1="${(y + 2).toFixed(2)}" x2="${posAlong.toFixed(2)}" y2="${(y + h - 4).toFixed(2)}" stroke="#ffffff" stroke-width="1.0" opacity="0.68"/>`;
+          }
+        } else if (kind === 'angle' || kind === 'temperature') {
+          const tickL = (k % 2 === 0) ? Math.min(4.8, cross * 0.34) : Math.min(2.8, cross * 0.20);
+          if (vert) {
+            out += `<line x1="${(x + 1.2).toFixed(2)}" y1="${posAlong.toFixed(2)}" x2="${(x + 1.2 + tickL).toFixed(2)}" y2="${posAlong.toFixed(2)}" stroke="#ffffff" stroke-width="${k % 2 === 0 ? '1.2' : '0.85'}" opacity="0.82"/>`;
+          } else {
+            out += `<line x1="${posAlong.toFixed(2)}" y1="${(y + 1.2).toFixed(2)}" x2="${posAlong.toFixed(2)}" y2="${(y + 1.2 + tickL).toFixed(2)}" stroke="#ffffff" stroke-width="${k % 2 === 0 ? '1.2' : '0.85'}" opacity="0.82"/>`;
+          }
+        } else if (kind === 'beam_pool') {
+          const spread = 1.0 + prog * (cross * 0.36);
+          if (vert) {
+            const midX = x + w * 0.42;
+            out += `<line x1="${(midX - spread).toFixed(2)}" y1="${posAlong.toFixed(2)}" x2="${(midX + spread).toFixed(2)}" y2="${posAlong.toFixed(2)}" stroke="#fef9c3" stroke-width="1.15" stroke-linecap="round" opacity="0.65"/>`;
+          } else {
+            const midY = y + h * 0.45;
+            out += `<line x1="${posAlong.toFixed(2)}" y1="${(midY - spread).toFixed(2)}" x2="${posAlong.toFixed(2)}" y2="${(midY + spread).toFixed(2)}" stroke="#fef9c3" stroke-width="1.15" stroke-linecap="round" opacity="0.65"/>`;
+          }
+        }
+      }
+      out += `</g>`;
+      return out;
+    }
+
+    function renderSliderTrackMarkup(optsTrk) {
+      const pitch = Number(optsTrk.pitch ?? 2.2);
+      const arrowStyle = optsTrk.arrows || 'chevron';
+      const strokeCol = optsTrk.color || col.ink;
+      const dashAttr = pitch <= 0.1 ? '' : ` stroke-dasharray="${(pitch * 0.95).toFixed(2)},${(pitch * 0.85).toFixed(2)}" stroke-linecap="round"`;
+      const sw = 1.4;
+      let mOut = '';
+
+      // Emit an arrowhead or cap at (px, py) pointing in unit direction (ux, uy)
+      const emitCap = (px, py, ux, uy, isMaxEnd) => {
+        const nx = -uy, ny = ux; // perpendicular normal
+        if (arrowStyle === 'none') return '';
+        if (arrowStyle === 'ticks') {
+          const hw = 2.1;
+          return `<line x1="${(px + nx * hw).toFixed(2)}" y1="${(py + ny * hw).toFixed(2)}" x2="${(px - nx * hw).toFixed(2)}" y2="${(py - ny * hw).toFixed(2)}" stroke="${strokeCol}" stroke-width="1.35" stroke-linecap="round" pointer-events="none"/>`;
+        }
+        if (arrowStyle === 'dots') {
+          const rDot = isMaxEnd ? 1.65 : 1.05;
+          return `<circle cx="${px.toFixed(2)}" cy="${py.toFixed(2)}" r="${rDot.toFixed(2)}" fill="${strokeCol}" pointer-events="none"/>`;
+        }
+        const tipX = px + ux * 0.9, tipY = py + uy * 0.9;
+        const bx = tipX - ux * 2.7, by = tipY - uy * 2.7;
+        const hw = 1.75;
+        if (arrowStyle === 'triangle') {
+          return `<polygon points="${tipX.toFixed(2)},${tipY.toFixed(2)} ${(bx + nx * hw).toFixed(2)},${(by + ny * hw).toFixed(2)} ${(bx - nx * hw).toFixed(2)},${(by - ny * hw).toFixed(2)}" fill="${strokeCol}" pointer-events="none"/>`;
+        }
+        // Default: 'chevron'
+        return `<polyline points="${(bx + nx * hw).toFixed(2)},${(by + ny * hw).toFixed(2)} ${tipX.toFixed(2)},${tipY.toFixed(2)} ${(bx - nx * hw).toFixed(2)},${(by - ny * hw).toFixed(2)}" fill="none" stroke="${strokeCol}" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`;
+      };
+
+      const sMin = Number(optsTrk.sMin ?? 0), sMax = Number(optsTrk.sMax ?? 100);
+      const startIsMax = sMin > sMax;
+
+      if (optsTrk.kind === 'arc') {
+        const { cx, cy, r, sDeg, eDeg } = optsTrk;
+        const insetDeg = arrowStyle === 'none' ? 3.2 : 5.4;
+        const a1 = sDeg + insetDeg, a2 = eDeg - insetDeg;
+        if (a2 > a1 + 2) {
+          const p1 = polarPt(cx, cy, r, a1);
+          const p2 = polarPt(cx, cy, r, a2);
+          const lg = Math.abs(a2 - a1) > 180 ? '1' : '0';
+          mOut += `<path d="M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${r.toFixed(2)} ${r.toFixed(2)} 0 ${lg} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}" fill="none" stroke="${strokeCol}" stroke-width="${sw}"${dashAttr} opacity="0.88" pointer-events="none"/>`;
+          // Tangent at angle deg (0=12 o'clock CW): CW unit tangent = (cos(rad), sin(rad)); CCW outward at a1 = (-cos(rad1), -sin(rad1))
+          const rad1 = (a1 * Math.PI) / 180, rad2 = (a2 * Math.PI) / 180;
+          mOut += emitCap(p1.x, p1.y, -Math.cos(rad1), -Math.sin(rad1), startIsMax);
+          mOut += emitCap(p2.x, p2.y,  Math.cos(rad2),  Math.sin(rad2), !startIsMax);
+        }
+      } else {
+        const { x1, y1, x2, y2 } = optsTrk;
+        const dx = x2 - x1, dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len > 5) {
+          const ux = dx / len, uy = dy / len;
+          const inset = arrowStyle === 'none' ? 0.5 : 2.2;
+          const sx = x1 + ux * inset, sy = y1 + uy * inset;
+          const ex = x2 - ux * inset, ey = y2 - uy * inset;
+          mOut += `<line x1="${sx.toFixed(2)}" y1="${sy.toFixed(2)}" x2="${ex.toFixed(2)}" y2="${ey.toFixed(2)}" stroke="${strokeCol}" stroke-width="${sw}"${dashAttr} opacity="0.88" pointer-events="none"/>`;
+          mOut += emitCap(sx, sy, -ux, -uy, startIsMax);
+          mOut += emitCap(ex, ey,  ux,  uy, !startIsMax);
+        }
+      }
+      if (optsTrk.withHalo && mOut && !o.stencilMode) {
+        const hCol = mlrsCatalogAutoContrastInk(strokeCol, 'rgba(15,23,42,0.82)', 'rgba(255,255,255,0.85)');
+        return `<g pointer-events="none" style="filter:drop-shadow(0 0 1.1px ${hCol})">${mOut}</g>`;
+      }
+      return mOut;
+    }
+
+    function hexToRgba(hexStr, alphaVal) {
+      const a = Math.max(0, Math.min(1, Number(alphaVal)));
+      const mHex = String(hexStr || '').trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+      if (!mHex) return hexStr || `rgba(255,255,255,${a.toFixed(2)})`;
+      let h = mHex[1];
+      if (h.length === 3) h = h.split('').map(c => c + c).join('');
+      const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+      return `rgba(${r},${g},${b},${a.toFixed(2)})`;
+    }
+    const bgImg = (facia.bgImage && facia.bgImage.dataUrl) ? facia.bgImage : null;
+    let bgImgMarkup = '';
+    if (bgImg) {
+      const clipId = `bgclip_${u}`;
+      const zScale = Math.max(0.3, Math.min(3.0, Number(bgImg.scale ?? 100) / 100));
+      const panX = Number(bgImg.x ?? 0), panY = Number(bgImg.y ?? 0);
+      const fitMode = bgImg.fit || 'cover';
+      const par = fitMode === 'contain' ? 'xMidYMid meet' : (fitMode === 'stretch' ? 'none' : 'xMidYMid slice');
+      const iw = bp.glass.w * zScale, ih = bp.glass.h * zScale;
+      const ix = bp.glass.x + (bp.glass.w - iw) / 2 + (panX / 100) * bp.glass.w;
+      const iy = bp.glass.y + (bp.glass.h - ih) / 2 + (panY / 100) * bp.glass.h;
+      const rawOp = Math.max(0.05, Math.min(1, Number(bgImg.opacity ?? 88) / 100));
+      const effOp = darkPreview ? (rawOp * 0.18) : rawOp;
+      const liveBgHref = (bgImg.presetId && /^(sunflower|env_zones|quad_accessible|b8_banded|perkins|brass_inlay|walnut)/.test(bgImg.presetId))
+        ? buildDynamicFaciaArtwork(m, tz, bgImg.presetId)
+        : bgImg.dataUrl;
+      bgImgMarkup = `<defs><clipPath id="${clipId}"><rect x="${bp.glass.x}" y="${bp.glass.y}" width="${bp.glass.w}" height="${bp.glass.h}" rx="${bp.glass.rx}"/></clipPath></defs>` +
+        `<g clip-path="url(#${clipId})" pointer-events="none" style="pointer-events:none"><image pointer-events="none" style="pointer-events:none" href="${escXml(liveBgHref)}" x="${ix.toFixed(2)}" y="${iy.toFixed(2)}" width="${iw.toFixed(2)}" height="${ih.toFixed(2)}" preserveAspectRatio="${par}" opacity="${effOp.toFixed(2)}"/></g>`;
+    }
 
     let body = `${defs}
       <rect x="${bp.outer.x}" y="${bp.outer.y}" width="${bp.outer.w}" height="${bp.outer.h}" rx="${bp.outer.rx}" fill="${bgCol}" stroke="${bdrCol}" stroke-width="2"${borderGlow}/>
-      <rect x="${bp.glass.x}" y="${bp.glass.y}" width="${bp.glass.w}" height="${bp.glass.h}" rx="${bp.glass.rx}" fill="${glassCol}" stroke="${bdrCol}" stroke-width="0.8"${borderGlow}/>`;
+      <rect x="${bp.glass.x}" y="${bp.glass.y}" width="${bp.glass.w}" height="${bp.glass.h}" rx="${bp.glass.rx}" fill="${glassCol}" stroke="${bdrCol}" stroke-width="0.8"${borderGlow}/>${bgImgMarkup}`;
 
     if (facia.bgPattern === 'grid' || facia.bgPattern === 'brushed') {
       body += `<rect x="${bp.glass.x}" y="${bp.glass.y}" width="${bp.glass.w}" height="${bp.glass.h}" rx="${bp.glass.rx}" fill="url(#pat_${u})" pointer-events="none"/>`;
@@ -1587,21 +2309,28 @@
     const panelFontObj = FACIA_FONTS[facia.fontFamily || 'sans'] || FACIA_FONTS.sans;
     const panelFontStack = panelFontObj.stack;
     const panelFontScale = Math.max(0.6, Math.min(1.6, Number(facia.fontScale || 100) / 100));
-    const headerGlow = (lumCfg.enabled && lumCfg.header) ? ` filter="url(#glow_${u})"` : '';
+    const headerGlow = isHdrLum ? ` filter="url(#glow_${u})"` : '';
+    const hdrInk = darkPreview ? (isHdrLum ? LUM_INK : DIM_NIGHT_INK) : col.subInk;
 
     if (facia.panelTitle) {
       const titleTxt = String(facia.panelTitle).trim().toUpperCase();
+      const hdrCol = darkPreview ? (isHdrLum ? LUM_CORE : DIM_NIGHT_INK) : (facia.headerColor || (bgImg ? '#f8fafc' : hdrInk));
       if (bp.outer && bp.outer.rx >= bp.outer.w * 0.45 && bp.outer.w === bp.outer.h) {
-        const tcx = bp.outer.x + bp.outer.w / 2;
-        const tcy = bp.outer.y + bp.outer.h / 2;
-        const tr = bp.outer.w / 2 + 5.5;
+        const tcx = bp.glass.x + bp.glass.w / 2;
+        const tcy = bp.glass.y + bp.glass.h / 2;
+        const ringS = bp.slots.find(x => x.type === 'ring');
+        const tr = (m.layout === 'k_display') ? 54.5 : (ringS ? Math.max(20, ringS.rIn - 5.5) : (bp.glass.w * 0.34));
+        const halfSw = (m.layout === 'k_display') ? 27 : 48;
         const tArcId = `ptArc_${u}`;
-        const pA = polarPt(tcx, tcy, tr, 225);
-        const pB = polarPt(tcx, tcy, tr, 135);
-        body += `<defs><path id="${tArcId}" d="M ${pA.x.toFixed(2)} ${pA.y.toFixed(2)} A ${tr.toFixed(2)} ${tr.toFixed(2)} 0 0 0 ${pB.x.toFixed(2)} ${pB.y.toFixed(2)}"/></defs>`;
-        body += `<text font-family="${escXml(panelFontStack)}" font-size="${(6.4 * panelFontScale).toFixed(2)}" font-weight="800" letter-spacing="0.9" fill="${col.subInk}"${headerGlow} pointer-events="none"><textPath href="#${tArcId}" startOffset="50%" text-anchor="middle">${escXml(titleTxt)}</textPath></text>`;
+        const pA = polarPt(tcx, tcy, tr, -halfSw);
+        const pB = polarPt(tcx, tcy, tr, halfSw);
+        const pillBg = (!darkPreview && bgImg)
+          ? `<path d="M ${pA.x.toFixed(2)} ${pA.y.toFixed(2)} A ${tr.toFixed(2)} ${tr.toFixed(2)} 0 0 1 ${pB.x.toFixed(2)} ${pB.y.toFixed(2)}" fill="none" stroke="rgba(15,23,42,0.78)" stroke-width="5.6" stroke-linecap="round"/>`
+          : '';
+        body += `<defs><path id="${tArcId}" d="M ${pA.x.toFixed(2)} ${pA.y.toFixed(2)} A ${tr.toFixed(2)} ${tr.toFixed(2)} 0 0 1 ${pB.x.toFixed(2)} ${pB.y.toFixed(2)}"/></defs>` + pillBg;
+        body += `<text font-family="${escXml(panelFontStack)}" font-size="${(3.35 * panelFontScale).toFixed(2)}" font-weight="800" letter-spacing="0.45" fill="${hdrCol}"${headerGlow} pointer-events="none"><textPath href="#${tArcId}" startOffset="50%" text-anchor="middle" dy="0.34em">${escXml(titleTxt.slice(0, 22))}</textPath></text>`;
       } else {
-        body += `<text x="${(bp.vw / 2).toFixed(1)}" y="${bp.titleY}" text-anchor="middle" font-family="${escXml(panelFontStack)}" font-size="${(7.2 * panelFontScale).toFixed(2)}" font-weight="800" letter-spacing="0.7" fill="${col.subInk}"${headerGlow} pointer-events="none">${escXml(titleTxt)}</text>`;
+        body += `<text x="${(bp.vw / 2).toFixed(1)}" y="${bp.titleY}" text-anchor="middle" font-family="${escXml(panelFontStack)}" font-size="${(7.2 * panelFontScale).toFixed(2)}" font-weight="800" letter-spacing="0.7" fill="${hdrCol}"${headerGlow} pointer-events="none">${escXml(titleTxt)}</text>`;
       }
     } else if (facia.hideLogo === false) {
       body += `<text x="${bp.glass.x + 12}" y="${bp.titleY}" font-family="Inter,system-ui,sans-serif" font-size="8" font-weight="800" fill="${col.subInk}" pointer-events="none">MiBOXER®</text>`;
@@ -1633,68 +2362,160 @@
     function fitText(str, maxW, desiredFs, minFs, charFactor) {
       const s = String(str || '').trim();
       if (!s) return { text: '', fs: minFs };
-      const usableW = Math.max(7, maxW - 3.0);
-      const cf = charFactor || 0.55;
-      const byWidth = usableW / Math.max(1, s.length * cf);
-      const fs = Math.max(minFs, Math.min(desiredFs, byWidth));
-      const maxChars = Math.max(1, Math.floor(usableW / Math.max(0.1, fs * cf)));
-      const clipped = s.length > maxChars ? (maxChars > 2 ? s.slice(0, maxChars - 1) + '…' : s.slice(0, maxChars)) : s;
-      return { text: clipped, fs };
+      const usableW = Math.max(8, maxW - 2.0);
+      const cf = charFactor || 0.54;
+      const idealFs = usableW / Math.max(1, s.length * cf);
+      const fs = Math.max(minFs || 2.8, Math.min(desiredFs || 8.5, idealFs));
+      const maxChars = Math.max(1, Math.floor(usableW / Math.max(0.12, fs * cf)));
+      const text = s.length > maxChars ? (maxChars > 2 ? s.slice(0, maxChars - 1) + '…' : s.slice(0, maxChars)) : s;
+      return { text, fs };
     }
 
-    function drawGlyphContent(cx, cy, bw, bh, cfg, fallbackLbl, fallbackSub) {
-      const iconPos = (cfg && cfg.iconPos) || 'top';
-      const icoKey = iconPos === 'none' ? 'none' : ((cfg && cfg.icon) || 'none');
-      const ico = FACIA_ICONS[icoKey];
-      const hasIco = Boolean(ico && ico.svg);
-      const rawLbl = (cfg && cfg.label !== undefined) ? String(cfg.label) : (fallbackLbl || '');
-      let rawSub = (cfg && cfg.sublabel !== undefined) ? String(cfg.sublabel) : (fallbackSub || '');
-      if (!rawSub && cfg) {
-        if (cfg.segmentMode === 'slider') {
-          rawSub = `${Number(cfg.sliderMin ?? 0)}–${Number(cfg.sliderMax ?? 100)}%`;
-        } else if (cfg.multifunc && cfg.multifunc.enabled) {
-          rawSub = `1-${cfg.multifunc.steps || 4} • Hold`;
-        }
+    function resolveIconObj(icoKey, cfg, isEndSlot) {
+      if (!icoKey || icoKey === 'none') return null;
+      if (isEndSlot && cfg && cfg.customEndSvg) {
+        return { svg: cfg.customEndSvg, vb: Number(cfg.customEndVb || 24) };
       }
-      const ink = (cfg && cfg.color) || col.ink;
+      if (!isEndSlot && cfg && cfg.customSvg && (icoKey === 'custom' || String(icoKey).indexOf(':') !== -1 || !FACIA_ICONS[icoKey])) {
+        return { svg: cfg.customSvg, vb: Number(cfg.customVb || 24) };
+      }
+      const std = FACIA_ICONS[icoKey];
+      return (std && std.svg) ? { svg: std.svg, vb: 24 } : null;
+    }
+
+    function paintIconMarkup(icoObj, x, y, sz, inkCol) {
+      if (!icoObj || !icoObj.svg) return '';
+      const vb = icoObj.vb || 24;
+      const colored = icoObj.svg.replace(/currentColor/g, inkCol);
+      return `<g transform="translate(${x.toFixed(2)},${y.toFixed(2)}) scale(${(sz / vb).toFixed(4)})" pointer-events="none">${colored}</g>`;
+    }
+
+    function renderModeBadgeOverlay(cx, cy, bw, bh, cfg, inkCol) {
+      if (!cfg || !cfg.segmentMode || cfg.segmentMode === 'slider') return '';
+      const steps = (cfg.multifunc && cfg.multifunc.enabled) ? Math.max(2, Math.min(8, Number(cfg.multifunc.steps || 4))) : 0;
+      const isToggle = !steps && (cfg.segmentMode === 'toggle' || cfg.badgeStyle === 'toggle');
+      if (!steps && !isToggle) return '';
+      const w = Math.min(bw * 0.72, 22);
+      const yTop = cy + Math.min(bh * 0.34, 7.5);
+      if (steps > 0) {
+        const gap = 1.2;
+        const barW = Math.max(1.4, (w - gap * (steps - 1)) / steps);
+        const startX = cx - (steps * barW + (steps - 1) * gap) / 2;
+        let bars = '';
+        for (let i = 0; i < steps; i++) {
+          const frac = (i + 1) / steps;
+          const hBar = 1.4 + frac * 3.0;
+          bars += `<rect x="${(startX + i * (barW + gap)).toFixed(2)}" y="${(yTop + 4.4 - hBar).toFixed(2)}" width="${barW.toFixed(2)}" height="${hBar.toFixed(2)}" rx="0.5" fill="${inkCol}" opacity="${(0.45 + frac * 0.55).toFixed(2)}" pointer-events="none"/>`;
+        }
+        return bars;
+      }
+      const pillW = Math.min(w, 12), pillH = 4.2;
+      const px = cx - pillW / 2, py = yTop;
+      return `<g pointer-events="none"><rect x="${px.toFixed(2)}" y="${py.toFixed(2)}" width="${pillW.toFixed(2)}" height="${pillH.toFixed(2)}" rx="${(pillH / 2).toFixed(2)}" fill="none" stroke="${inkCol}" stroke-width="0.9" opacity="0.8"/><circle cx="${(px + pillW * 0.74).toFixed(2)}" cy="${(py + pillH / 2).toFixed(2)}" r="1.35" fill="${inkCol}" opacity="0.9"/></g>`;
+    }
+    function drawGlyphContent(cx, cy, bw, bh, cfg, fallbackLbl, fallbackSub) {
+      // Default wide pads (bw >= bh * 1.32) to 'left' if iconPos not explicitly set, else 'top'
+      const rawPos = (cfg && cfg.iconPos) || '';
+      const iconPos = rawPos || ((bw >= bh * 1.45 && cfg && cfg.segmentMode === 'slider') ? 'left' : 'top');
+      const icoKey = iconPos === 'none' ? 'none' : ((cfg && cfg.icon) || (cfg && cfg.customSvg ? 'custom' : 'none'));
+      const ico = resolveIconObj(icoKey, cfg, false);
+      const hasIco = Boolean(ico && ico.svg);
+
+      const endKey = iconPos === 'both' ? ((cfg && cfg.iconEnd) || icoKey) : 'none';
+      const icoEnd = resolveIconObj(endKey, cfg, true);
+      const hasEndIco = Boolean(iconPos === 'both' && icoEnd && icoEnd.svg);
+
+      const rawLbl = (cfg && cfg.label !== undefined) ? String(cfg.label) : (fallbackLbl || '');
+      const rawSub = (cfg && cfg.sublabel !== undefined) ? String(cfg.sublabel) : '';
+      const slotLum = isSlotLum(cfg);
+      const effSt = (cfg && cfg.style) || defStyle;
+      const forcedInk = effSt === 'dark_pill' ? '#ffffff' : (effSt === 'light_pill' ? '#0f172a' : null);
+      const forcedSub = effSt === 'dark_pill' ? '#cbd5e1' : (effSt === 'light_pill' ? '#334155' : null);
+      const ink = darkPreview ? (slotLum ? LUM_CORE : DIM_NIGHT_INK) : ((cfg && cfg.color) || forcedInk || col.ink);
+      const effSubInk = darkPreview ? (slotLum ? LUM_INK : DIM_NIGHT_INK) : (forcedSub || col.subInk);
+      const haloAttr = (!darkPreview && ((bgImg && effSt === 'minimal') || (cfg && cfg.sliderGraphic && cfg.sliderGraphic !== 'none'))) ? ` paint-order="stroke" stroke="${ink === '#ffffff' || ink === '#f8fafc' ? 'rgba(15,23,42,0.75)' : 'rgba(255,255,255,0.82)'}" stroke-width="0.55" stroke-linejoin="round"` : '';
+      const glowGrp = (darkPreview && slotLum) ? ` filter="url(#glow_${u})"` : '';
       const pf = resolvePadFont(cfg);
 
       const padW = Math.max(8, bw - 2.6);
       const padH = Math.max(8, bh - 2.6);
-      const minD = Math.min(padW, padH);
+      let out = '';
 
-      const baseLblFs = Math.min(7.8, minD * (hasIco ? 0.25 : 0.36)) * pf.scale;
+      // HORIZONTAL LAYOUT ('left', 'right', 'both'): Icon(s) sit beside centered Main + Sub text!
+      if ((iconPos === 'left' || iconPos === 'right' || iconPos === 'both') && (hasIco || hasEndIco)) {
+        const icoSz = Math.max(4.6, Math.min(11.5, padH * 0.58, padW * (iconPos === 'both' ? 0.22 : 0.28)));
+        const sideGap = 1.8;
+        const reservedW = (hasIco ? icoSz + sideGap : 0) + (hasEndIco ? icoSz + sideGap : 0);
+        const textAvailW = Math.max(7, padW - reservedW);
+        const textCx = iconPos === 'left'
+          ? (cx + (hasIco ? (icoSz + sideGap) * 0.46 : 0))
+          : iconPos === 'right'
+            ? (cx - (hasIco ? (icoSz + sideGap) * 0.46 : 0))
+            : cx;
+
+        const baseLblFs = Math.min(7.4, padH * 0.36) * pf.scale;
+        const lblFit = rawLbl ? fitText(rawLbl, textAvailW + 2.2, baseLblFs, 3.0, pf.charFactor) : { text: '', fs: 0 };
+        const wantSub = Boolean(rawSub && padH >= 11.0);
+        const baseSubFs = Math.min(4.8, (lblFit.fs || padH * 0.25) * 0.74);
+        const subFit = wantSub ? fitText(rawSub, textAvailW + 2.4, baseSubFs, 2.7, pf.charFactor) : { text: '', fs: 0 };
+
+        const tH = (lblFit.text ? lblFit.fs * 1.10 : 0) + (subFit.text ? subFit.fs * 1.12 : 0);
+        let ty = cy - tH / 2;
+        if (lblFit.text) {
+          out += `<text x="${textCx.toFixed(2)}" y="${(ty + lblFit.fs * 0.82).toFixed(2)}" text-anchor="middle" font-family="${escXml(pf.stack)}" font-size="${lblFit.fs.toFixed(2)}" font-weight="800" fill="${ink}"${haloAttr} pointer-events="none">${escXml(lblFit.text)}</text>`;
+          ty += lblFit.fs * 1.10;
+        }
+        if (subFit.text) {
+          out += `<text x="${textCx.toFixed(2)}" y="${(ty + subFit.fs * 0.82).toFixed(2)}" text-anchor="middle" font-family="${escXml(pf.stack)}" font-size="${subFit.fs.toFixed(2)}" font-weight="700" fill="${effSubInk}"${haloAttr} pointer-events="none">${escXml(subFit.text)}</text>`;
+        }
+
+        const iy = cy - icoSz / 2;
+        if (hasIco && (iconPos === 'left' || iconPos === 'both')) {
+          const ix = iconPos === 'both' ? (cx - padW / 2 + 1.2) : Math.max(cx - padW / 2 + 1.0, textCx - textAvailW / 2 - icoSz - 0.6);
+          out += paintIconMarkup(ico, ix, iy, icoSz, ink);
+        } else if (hasIco && iconPos === 'right') {
+          const ix = Math.min(cx + padW / 2 - icoSz - 1.0, textCx + textAvailW / 2 + 0.6);
+          out += paintIconMarkup(ico, ix, iy, icoSz, ink);
+        }
+        if (hasEndIco) {
+          const ixEnd = cx + padW / 2 - icoSz - 1.2;
+          out += paintIconMarkup(icoEnd, ixEnd, iy, icoSz, ink);
+        }
+        return out;
+      }
+
+      // VERTICAL LAYOUT ('top', 'bottom', or 'none')
+      const minD = Math.min(padW, padH);
+      const _preExplicitSub = Boolean(cfg && cfg.sublabel !== undefined && String(cfg.sublabel).trim() !== '');
+      const _preRawSub = (cfg && cfg.sublabel !== undefined) ? String(cfg.sublabel).trim() : String(fallbackSub || '').trim();
+      const _preWantSub = Boolean(_preRawSub && (_preExplicitSub ? bh >= 17.5 : bh >= (hasIco ? 23.5 : 15.0)));
+      const baseLblFs = Math.min(7.8, minD * (hasIco ? (_preWantSub ? 0.24 : 0.285) : 0.36)) * pf.scale;
       const lblFit = rawLbl ? fitText(rawLbl, padW, baseLblFs, 3.2, pf.charFactor) : { text: '', fs: 0 };
       const baseSubFs = Math.min(4.9, (lblFit.fs || minD * 0.22 * pf.scale) * 0.72);
-      const wantSub = rawSub && (padH >= (hasIco ? 16.5 : 12.0));
+      const explicitSub = Boolean(cfg && cfg.sublabel !== undefined && String(cfg.sublabel).trim() !== '');
+      const wantSub = Boolean(rawSub && (explicitSub ? padH >= 17.5 : padH >= (hasIco ? 23.5 : 15.0)));
       const subFit = wantSub ? fitText(rawSub, padW, baseSubFs, 2.8, pf.charFactor) : { text: '', fs: 0 };
 
       const textBlockH = (lblFit.text ? lblFit.fs * 1.12 : 0) + (subFit.text ? subFit.fs * 1.15 : 0);
-      const availForIco = hasIco ? (textBlockH > 0 ? Math.max(4.8, padH - textBlockH - 2.0) : Math.min(padW * 0.68, padH * 0.68)) : 0;
-      const icoSz = hasIco ? Math.max(4.8, Math.min(13.8, availForIco)) : 0;
+      const availForIco = hasIco ? (textBlockH > 0 ? Math.max(4.8, padH - textBlockH - 2.2) : Math.min(padW * 0.68, padH * 0.68)) : 0;
+      const icoSz = hasIco ? Math.max(4.8, Math.min(13.2, availForIco)) : 0;
 
-      const gap = (hasIco && textBlockH > 0) ? 1.5 : 0;
+      const gap = (hasIco && textBlockH > 0) ? 1.8 : 0;
       const totalH = icoSz + gap + textBlockH;
       let yCursor = cy - totalH / 2;
-      let out = '';
 
       const renderIconAt = (iy) => {
         const ix = cx - icoSz / 2;
-        const inner = ico.svg.replace(/currentColor/g, ink);
-        return `<g transform="translate(${ix.toFixed(2)},${iy.toFixed(2)}) scale(${(icoSz / 24).toFixed(4)})" pointer-events="none">${inner}</g>`;
+        return paintIconMarkup(ico, ix, iy, icoSz, ink);
       };
-
       const renderTextAt = (yStart) => {
-        let ty = yStart;
-        let tOut = '';
+        let ty = yStart, tOut = '';
         if (lblFit.text) {
-          const baselineY = ty + lblFit.fs * 0.82;
-          tOut += `<text x="${cx.toFixed(2)}" y="${baselineY.toFixed(2)}" text-anchor="middle" font-family="${escXml(pf.stack)}" font-size="${lblFit.fs.toFixed(2)}" font-weight="700" fill="${ink}" pointer-events="none">${escXml(lblFit.text)}</text>`;
+          tOut += `<text x="${cx.toFixed(2)}" y="${(ty + lblFit.fs * 0.82).toFixed(2)}" text-anchor="middle" font-family="${escXml(pf.stack)}" font-size="${lblFit.fs.toFixed(2)}" font-weight="800" fill="${ink}"${haloAttr} pointer-events="none">${escXml(lblFit.text)}</text>`;
           ty += lblFit.fs * 1.12;
         }
         if (subFit.text) {
-          const subBaselineY = ty + subFit.fs * 0.82;
-          tOut += `<text x="${cx.toFixed(2)}" y="${subBaselineY.toFixed(2)}" text-anchor="middle" font-family="${escXml(pf.stack)}" font-size="${subFit.fs.toFixed(2)}" font-weight="600" fill="${col.subInk}" pointer-events="none">${escXml(subFit.text)}</text>`;
+          tOut += `<text x="${cx.toFixed(2)}" y="${(ty + subFit.fs * 0.82).toFixed(2)}" text-anchor="middle" font-family="${escXml(pf.stack)}" font-size="${subFit.fs.toFixed(2)}" font-weight="700" fill="${effSubInk}"${haloAttr} pointer-events="none">${escXml(subFit.text)}</text>`;
         }
         return tOut;
       };
@@ -1709,16 +2530,41 @@
         }
         out += renderTextAt(yCursor);
       }
-
-      return out;
+      out += renderModeBadgeOverlay(cx, cy, bw, bh, cfg, ink);
+      return glowGrp ? `<g${glowGrp}>${out}</g>` : out;
     }
 
     function padColors(cfg) {
       const st = (cfg && cfg.style) || defStyle;
-      if (st === 'blank') return { st, fill: col.glass, stroke: showStencilSlots ? col.padStroke : 'none', dash: showStencilSlots ? '2 2' : '', op: showStencilSlots ? '0.45' : '1' };
-      if (st === 'minimal') return { st, fill: col.glass, stroke: showStencilSlots ? col.padStroke : 'none', dash: showStencilSlots ? '1.5 1.5' : '', op: '1' };
-      if (st === 'outline') return { st, fill: col.glass, stroke: col.padStroke, dash: '', op: '1' };
-      return { st: 'keycap', fill: (cfg && cfg.fill) || col.padFill, stroke: col.padStroke, dash: '', op: '1' };
+      const slotLum = isSlotLum(cfg);
+      if (darkPreview) {
+        if (st === 'blank') return { st, fill: '#0b1220', stroke: 'none', dash: '', op: '0.25', lum: false };
+        return {
+          st,
+          fill: slotLum ? 'rgba(16, 185, 129, 0.13)' : '#0f172a',
+          stroke: slotLum ? LUM_INK : '#1e293b',
+          dash: '',
+          op: '1',
+          lum: slotLum
+        };
+      }
+      const pStroke = slotLum ? '#10b981' : (facia.boundaryColor || col.padStroke);
+      if (st === 'blank') return { st, fill: glassCol, stroke: showStencilSlots ? pStroke : 'none', dash: showStencilSlots ? '2 2' : '', op: showStencilSlots ? '0.45' : '1', lum: slotLum };
+      if (st === 'minimal') return { st, fill: glassCol, stroke: showStencilSlots ? pStroke : 'none', dash: showStencilSlots ? '1.5 1.5' : '', op: '1', lum: slotLum };
+      if (st === 'outline') return { st, fill: glassCol, stroke: pStroke, dash: '', op: '1', lum: slotLum };
+      if (st === 'dark_pill') {
+        const a = bgImg ? Math.max(0.76, Number(bgImg.padAlpha ?? 86) / 100) : 0.92;
+        return { st: 'dark_pill', fill: `rgba(15, 23, 42, ${a.toFixed(2)})`, stroke: slotLum ? '#10b981' : '#f8fafc', dash: '', op: '1', lum: slotLum, forceInk: '#ffffff', forceSub: '#cbd5e1' };
+      }
+      if (st === 'light_pill') {
+        const a = bgImg ? Math.max(0.82, Number(bgImg.padAlpha ?? 88) / 100) : 0.95;
+        return { st: 'light_pill', fill: `rgba(255, 255, 255, ${a.toFixed(2)})`, stroke: slotLum ? '#10b981' : '#0f172a', dash: '', op: '1', lum: slotLum, forceInk: '#0f172a', forceSub: '#334155' };
+      }
+      const padAlphaPct = bgImg ? Number(bgImg.padAlpha ?? 72) : 100;
+      const pFill = (cfg && cfg.fill)
+        || (bgImg ? hexToRgba(col.padFill || '#ffffff', padAlphaPct / 100) : (facia.bgColor ? 'rgba(255,255,255,0.06)' : col.padFill));
+      const bgStroke = bgImg ? (facia.boundaryColor || (col.mono ? col.padStroke : 'rgba(15,23,42,0.75)')) : pStroke;
+      return { st: 'keycap', fill: pFill, stroke: slotLum ? '#10b981' : bgStroke, dash: '', op: '1', lum: slotLum };
     }
 
     function selRingRect(x, y, w, h, rx) {
@@ -1746,104 +2592,171 @@
             const isSelected = selKey === sKey;
             const isLumSeg = Boolean((lumCfg.enabled && lumCfg.slots) || cfg.luminous);
             const glowSeg = isLumSeg ? ` filter="url(#glow_${u})"` : '';
-            body += `<path class="mbx-seg-hit" data-seg-act="${sKey}" data-pad-key="${sKey}" data-sdeg="${sDeg.toFixed(1)}" data-edeg="${eDeg.toFixed(1)}" data-cx="${s.cx}" data-cy="${s.cy}" ${pc.st === 'blank' ? 'data-blanked="1"' : ''} d="${d}" fill="${pc.fill}" stroke="${isSelected ? col.accent : pc.stroke}" stroke-width="${isSelected ? 2 : 1.05}" ${pc.dash ? `stroke-dasharray="${pc.dash}"` : ''}${glowSeg} style="cursor:pointer"/>`;
+            const hasSegGfx = Boolean(!darkPreview && cfg && cfg.sliderGraphic && cfg.sliderGraphic !== 'none');
+            const ringTransBg = Boolean(!darkPreview && bgImg && cfg.style !== 'dark_pill' && cfg.style !== 'light_pill');
+            if (hasSegGfx && pc.st !== 'blank') {
+              body += renderSliderGraphicOverlay({ shape: 'wedge', uid: `${u}_rg_${i}`, graphic: cfg.sliderGraphic, cx: s.cx, cy: s.cy, rIn: s.rIn, rOut: s.rOut, sDeg, eDeg, sMin: cfg.sliderMin ?? 0, sMax: cfg.sliderMax ?? 100 });
+            }
+            body += `<path class="mbx-seg-hit" data-seg-act="${sKey}" data-pad-key="${sKey}" data-sdeg="${sDeg.toFixed(1)}" data-edeg="${eDeg.toFixed(1)}" data-cx="${s.cx}" data-cy="${s.cy}" data-rin="${s.rIn}" data-rout="${s.rOut}" ${pc.st === 'blank' ? 'data-blanked="1"' : ''} d="${d}" fill="${(ringTransBg || hasSegGfx) ? 'rgba(0,0,0,0.001)' : pc.fill}" pointer-events="all" stroke="${isSelected ? col.accent : ((ringTransBg || hasSegGfx) ? 'rgba(255,255,255,0.65)' : pc.stroke)}" stroke-width="${isSelected ? 2 : 1.05}" ${pc.dash ? `stroke-dasharray="${pc.dash}"` : ''}${glowSeg} style="cursor:pointer"/>`;
+
             const defL = (surfCfg.labels && surfCfg.labels[i]) || `${i + 1}`;
             const lblStr = (cfg && cfg.label !== undefined) ? String(cfg.label).trim() : defL;
-            const iconPos = (cfg && cfg.iconPos) || 'top';
-            const icoKey = iconPos === 'none' ? 'none' : ((cfg && cfg.icon) || 'none');
-            const ico = FACIA_ICONS[icoKey];
+            const arcSpan = Math.max(10, eDeg - sDeg);
+            // Default wide ring segments (>= 50 deg) to 'left' so icon sits in the angular flank beside Main+Sub text!
+            const physArcLen = (arcSpan * Math.PI / 180) * ((s.rIn + s.rOut) / 2);
+            const iconPos = (cfg && cfg.iconPos) || ((arcSpan >= 68 && physArcLen >= 42) ? 'left' : 'top');
+            const icoKey = iconPos === 'none' ? 'none' : ((cfg && cfg.icon) || (cfg && cfg.customSvg ? 'custom' : 'none'));
+            const ico = resolveIconObj(icoKey, cfg, false);
             const hasIco = Boolean(ico && ico.svg);
-            const ink = (cfg && cfg.color) || col.ink;
+            const endKey = iconPos === 'both' ? ((cfg && cfg.iconEnd) || icoKey) : 'none';
+            const icoEnd = resolveIconObj(endKey, cfg, true);
+            const hasEndIco = Boolean(iconPos === 'both' && icoEnd && icoEnd.svg);
+
+            const autoBgInk = hasSegGfx ? '#ffffff'
+              : (ringTransBg && bgImg.presetId === 'sunflower_auto') ? '#0f172a'
+              : (ringTransBg && bgImg.presetId === 'env_zones_auto') ? ((i % 4 === 2) ? '#ffffff' : '#0f172a')
+              : (ringTransBg && bgImg.presetId === 'perkins_auto') ? ((i % 2 === 0) ? '#09090b' : '#facc15')
+              : null;
+            const autoBgSub = autoBgInk === '#0f172a' ? '#1e293b' : (autoBgInk === '#ffffff' ? '#f1f5f9' : null);
+            const ink = darkPreview ? (isLumSeg ? LUM_CORE : DIM_NIGHT_INK) : ((cfg && cfg.color) || autoBgInk || (ringTransBg ? col.ink : (pc.forceInk || col.ink)));
+            const segSubInk = darkPreview ? (isLumSeg ? LUM_INK : DIM_NIGHT_INK) : (autoBgSub || (ringTransBg ? col.subInk : (pc.forceSub || col.subInk)));
+            const ringHalo = (!darkPreview && (bgImg || hasSegGfx)) ? ` paint-order="stroke" stroke="${(ink === '#ffffff' || ink === '#f8fafc' || ink === '#facc15' || ink === '#f1f5f9') ? 'rgba(15,23,42,0.90)' : 'rgba(254,252,232,0.92)'}" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"` : '';
             const pf = resolvePadFont(cfg);
 
             if (pc.st !== 'blank') {
-              const arcSpan = Math.max(10, eDeg - sDeg);
               const isLowerArc = midDeg > 95 && midDeg < 265;
               const isSlider = Boolean(cfg && cfg.segmentMode === 'slider');
               const isMf = Boolean(!isSlider && cfg && cfg.multifunc && cfg.multifunc.enabled);
+              const sMin = Number(cfg.sliderMin ?? 0);
+              const sMax = Number(cfg.sliderMax ?? 100);
+              const subStr = (cfg && cfg.sublabel !== undefined && String(cfg.sublabel).trim() !== '')
+                ? String(cfg.sublabel).trim()
+                : isSlider ? `${sMin}→${sMax}%`
+                : isMf ? `1-${cfg.multifunc.steps || 4} • Hold` : '';
 
-              // Helper to emit a curved textPath centered along the segment's circular arc at radius rBand
-              const emitArcText = (idSuffix, rBand, txt, desiredFs, minFs, weight, fillCol, fontStack) => {
+              // Helper: emit curved text along reading-order sub-arc [readStartDeg -> readEndDeg]
+              const emitSubArcText = (idSuffix, rBand, rStartDeg, rEndDeg, txt, desiredFs, minFs, weight, fillCol, fontStack) => {
                 if (!txt) return;
-                const padAng = Math.min(6.5, arcSpan * 0.10);
-                const effDeg = Math.max(8, arcSpan - padAng * 2);
-                const arcLen = (effDeg * Math.PI / 180) * rBand;
+                const subSpan = Math.abs(rEndDeg - rStartDeg);
+                if (subSpan < 8) return;
+                const arcLen = (subSpan * Math.PI / 180) * rBand;
                 const fitted = fitText(txt, arcLen + 2.5, desiredFs, minFs, pf.charFactor);
                 if (!fitted.text) return;
-                const a1 = isLowerArc ? (eDeg - padAng) : (sDeg + padAng);
-                const a2 = isLowerArc ? (sDeg + padAng) : (eDeg - padAng);
-                const pStart = polarPt(s.cx, s.cy, rBand, a1);
-                const pEnd = polarPt(s.cx, s.cy, rBand, a2);
+                const pStart = polarPt(s.cx, s.cy, rBand, rStartDeg);
+                const pEnd = polarPt(s.cx, s.cy, rBand, rEndDeg);
                 const sweep = isLowerArc ? '0' : '1';
-                const lgFlag = effDeg > 180 ? '1' : '0';
+                const lgFlag = subSpan > 180 ? '1' : '0';
                 const arcId = `arc_${u}_${i}_${idSuffix}`;
                 body += `<defs><path id="${arcId}" d="M ${pStart.x.toFixed(2)} ${pStart.y.toFixed(2)} A ${rBand.toFixed(2)} ${rBand.toFixed(2)} 0 ${lgFlag} ${sweep} ${pEnd.x.toFixed(2)} ${pEnd.y.toFixed(2)}"/></defs>`;
-                // dy="0.34em" vertically centers baseline along the circular arc radius!
-                body += `<text font-family="${escXml(fontStack || pf.stack)}" font-size="${fitted.fs.toFixed(2)}" font-weight="${weight}" fill="${fillCol}" pointer-events="none"><textPath href="#${arcId}" startOffset="50%" text-anchor="middle" dy="0.34em">${escXml(fitted.text)}</textPath></text>`;
+                body += `<text font-family="${escXml(fontStack || pf.stack)}" font-size="${fitted.fs.toFixed(2)}" font-weight="${weight}" fill="${fillCol}"${ringHalo} pointer-events="none"><textPath href="#${arcId}" startOffset="50%" text-anchor="middle" dy="0.34em">${escXml(fitted.text)}</textPath></text>`;
               };
 
-              if (arcSpan >= 38) {
-                // Radial band allocation so Icon ('top' = outer edge, 'bottom' = inner edge) NEVER collides with central arc text!
-                let icoFrac = 0.77;
-                let lblFrac = 0.50;
-                let cueFrac = 0.22;
-                let trkFrac = 0.90;
+              if (arcSpan >= 42) {
+                // Reading-order left-to-right angles along the arc (so 'Left' is ALWAYS visual left, even on bottom slices!)
+                const padAng = Math.min(5.5, arcSpan * 0.08);
+                const readLeftDeg  = isLowerArc ? (eDeg - padAng) : (sDeg + padAng);
+                const readRightDeg = isLowerArc ? (sDeg + padAng) : (eDeg - padAng);
+                const dirSign = isLowerArc ? -1 : 1; // +dirSign moves from visual-left toward visual-right
 
-                if (hasIco && iconPos === 'top') {
-                  icoFrac = 0.76;
-                  lblFrac = (isSlider || isMf || cfg.sublabel) ? 0.44 : 0.34;
-                  cueFrac = 0.18;
-                  trkFrac = 0.91;
-                } else if (hasIco && iconPos === 'bottom') {
-                  icoFrac = 0.26;
-                  lblFrac = (isSlider || isMf || cfg.sublabel) ? 0.58 : 0.66;
-                  cueFrac = 0.82;
-                  trkFrac = 0.11;
+                const rMid = s.rIn + ringThick * 0.50;
+                const icoSz = Math.max(4.8, Math.min(7.4, ringThick * 0.44));
+                const icoSpanDeg = Math.min(arcSpan * 0.30, ((icoSz + 2.4) / Math.max(12, rMid)) * (180 / Math.PI));
+
+                if ((iconPos === 'left' || iconPos === 'right' || iconPos === 'both') && (hasIco || hasEndIco)) {
+                  // ANGULAR FLANK PLACEMENT: Icon(s) sit on Left / Right / Both flanks at rMid; Main + Sub text stay centered!
+                  let txtLeftDeg = readLeftDeg;
+                  let txtRightDeg = readRightDeg;
+
+                  if (hasIco && (iconPos === 'left' || iconPos === 'both')) {
+                    const iDeg = readLeftDeg + dirSign * (icoSpanDeg * 0.48);
+                    const ip = polarPt(s.cx, s.cy, rMid, iDeg);
+                    body += paintIconMarkup(ico, ip.x - icoSz / 2, ip.y - icoSz / 2, icoSz, ink);
+                    txtLeftDeg += dirSign * (icoSpanDeg * 0.95);
+                  }
+                  if (hasIco && iconPos === 'right') {
+                    const iDeg = readRightDeg - dirSign * (icoSpanDeg * 0.48);
+                    const ip = polarPt(s.cx, s.cy, rMid, iDeg);
+                    body += paintIconMarkup(ico, ip.x - icoSz / 2, ip.y - icoSz / 2, icoSz, ink);
+                    txtRightDeg -= dirSign * (icoSpanDeg * 0.95);
+                  }
+                  if (hasEndIco) {
+                    const iDegEnd = readRightDeg - dirSign * (icoSpanDeg * 0.48);
+                    const ipEnd = polarPt(s.cx, s.cy, rMid, iDegEnd);
+                    body += paintIconMarkup(icoEnd, ipEnd.x - icoSz / 2, ipEnd.y - icoSz / 2, icoSz, ink);
+                    txtRightDeg -= dirSign * (icoSpanDeg * 0.95);
+                  }
+
+                  // Visual "above" vs "below" radii (accounting for lower-half flip so Main Label is always visually ABOVE Sub-Label!)
+                  const rVisualTop = isSlider
+                    ? (isLowerArc ? (s.rIn + ringThick * 0.28) : (s.rIn + ringThick * 0.49))
+                    : (isLowerArc ? (s.rIn + ringThick * 0.34) : (s.rIn + ringThick * 0.66));
+                  const rVisualBot = isSlider
+                    ? (isLowerArc ? (s.rIn + ringThick * 0.57) : (s.rIn + ringThick * 0.21))
+                    : (isLowerArc ? (s.rIn + ringThick * 0.69) : (s.rIn + ringThick * 0.31));
+                  const mainR = subStr ? rVisualTop : (isSlider ? (isLowerArc ? s.rIn + ringThick * 0.42 : s.rIn + ringThick * 0.43) : rMid);
+                  const baseMainFs = Math.max(4.0, Math.min(6.4, ringThick * (subStr ? 0.31 : 0.36))) * pf.scale;
+                  emitSubArcText('lbl', mainR, txtLeftDeg, txtRightDeg, lblStr, baseMainFs, 3.0, '800', ink, pf.stack);
+                  if (subStr && ringThick >= 12.5) {
+                    const baseSubFs = Math.max(3.1, Math.min(4.5, ringThick * 0.23)) * pf.scale;
+                    emitSubArcText('sub', rVisualBot, txtLeftDeg, txtRightDeg, subStr, baseSubFs, 2.7, '700', segSubInk, pf.stack);
+                  }
                 } else {
-                  // No icon: Primary label sits dead-center on the circular arc (0.52), with optional slider/toggle cue below
-                  lblFrac = (isSlider || isMf || cfg.sublabel) ? 0.56 : 0.50;
-                  cueFrac = 0.25;
-                  trkFrac = 0.88;
+                  // RADIAL ('top', 'bottom', or 'none' text-only): Visually upright order with wide separation so zero overlap!
+                  const rVisHigh = isLowerArc ? (s.rIn + ringThick * 0.24) : (s.rIn + ringThick * 0.77);
+                  const rVisMid  = s.rIn + ringThick * 0.50;
+                  const rVisLow  = isLowerArc ? (s.rIn + ringThick * 0.77) : (s.rIn + ringThick * 0.24);
+
+                  if (hasIco && iconPos === 'top') {
+                    const rIco = isLowerArc ? (s.rIn + ringThick * 0.30) : (s.rIn + ringThick * 0.72);
+                    const ip = polarPt(s.cx, s.cy, rIco, midDeg);
+                    const isz = Math.max(4.5, Math.min(6.6, ringThick * 0.32));
+                    body += paintIconMarkup(ico, ip.x - isz / 2, ip.y - isz / 2, isz, ink);
+                    const hasSubRoom = Boolean(subStr && ringThick >= 19.5 && physArcLen >= 38);
+                    const lblR = hasSubRoom
+                      ? (isLowerArc ? s.rIn + ringThick * 0.56 : s.rIn + ringThick * 0.44)
+                      : (isLowerArc ? s.rIn + ringThick * 0.68 : s.rIn + ringThick * 0.32);
+                    emitSubArcText('lbl', lblR, readLeftDeg, readRightDeg, lblStr, Math.min(5.4, ringThick * 0.26) * pf.scale, 2.9, '800', ink, pf.stack);
+                    if (hasSubRoom) {
+                      emitSubArcText('sub', rVisLow, readLeftDeg, readRightDeg, subStr, Math.min(3.9, ringThick * 0.19) * pf.scale, 2.5, '700', segSubInk, pf.stack);
+                    }
+                  } else if (hasIco && iconPos === 'bottom') {
+                    const ip = polarPt(s.cx, s.cy, rVisLow, midDeg);
+                    const isz = Math.max(4.4, Math.min(6.4, ringThick * 0.33));
+                    body += paintIconMarkup(ico, ip.x - isz / 2, ip.y - isz / 2, isz, ink);
+                    const lblR = subStr ? rVisHigh : rVisHigh;
+                    emitSubArcText('lbl', lblR, readLeftDeg, readRightDeg, lblStr, Math.min(5.6, ringThick * 0.27) * pf.scale, 2.9, '800', ink, pf.stack);
+                    if (subStr && ringThick >= 16) {
+                      emitSubArcText('sub', rVisMid, readLeftDeg, readRightDeg, subStr, Math.min(4.0, ringThick * 0.20) * pf.scale, 2.6, '700', segSubInk, pf.stack);
+                    }
+                  } else {
+                    // Text Only ('none')
+                    const mainR = subStr
+                      ? (isSlider ? (isLowerArc ? s.rIn + ringThick * 0.28 : s.rIn + ringThick * 0.49) : (isLowerArc ? s.rIn + ringThick * 0.35 : s.rIn + ringThick * 0.65))
+                      : (isSlider ? (isLowerArc ? s.rIn + ringThick * 0.42 : s.rIn + ringThick * 0.43) : rVisMid);
+                    const subR  = isSlider ? (isLowerArc ? s.rIn + ringThick * 0.57 : s.rIn + ringThick * 0.21) : (isLowerArc ? s.rIn + ringThick * 0.68 : s.rIn + ringThick * 0.32);
+                    emitSubArcText('lbl', mainR, readLeftDeg, readRightDeg, lblStr, Math.min(6.4, ringThick * 0.35) * pf.scale, 3.1, '800', ink, pf.stack);
+                    if (subStr) {
+                      emitSubArcText('sub', subR, readLeftDeg, readRightDeg, subStr, Math.min(4.5, ringThick * 0.24) * pf.scale, 2.7, '700', segSubInk, pf.stack);
+                    }
+                  }
                 }
 
-                if (lblStr) {
-                  const baseArcFs = Math.max(4.0, Math.min(6.4, ringThick * (hasIco ? 0.30 : 0.36))) * pf.scale;
-                  emitArcText('lbl', s.rIn + ringThick * lblFrac, lblStr, baseArcFs, 3.1, '800', ink, pf.stack);
-                }
-
-                if (hasIco) {
-                  const ip = polarPt(s.cx, s.cy, s.rIn + ringThick * icoFrac, midDeg);
-                  const isz = Math.max(4.6, Math.min(7.2, ringThick * (lblStr ? 0.36 : 0.52)));
-                  const inner = ico.svg.replace(/currentColor/g, ink);
-                  body += `<g transform="translate(${(ip.x - isz / 2).toFixed(2)},${(ip.y - isz / 2).toFixed(2)}) scale(${(isz / 24).toFixed(4)})" pointer-events="none">${inner}</g>`;
-                }
-
+                // Configurable slider track (dot pitch + end arrows) along outer rim
                 if (isSlider) {
-                  const sMin = Number(cfg.sliderMin ?? 0);
-                  const sMax = Number(cfg.sliderMax ?? 100);
-                  const trkR = s.rIn + ringThick * trkFrac;
-                  const p1 = polarPt(s.cx, s.cy, trkR, sDeg + 3);
-                  const p2 = polarPt(s.cx, s.cy, trkR, eDeg - 3);
-                  const lg = Math.abs(eDeg - sDeg - 6) > 180 ? '1' : '0';
-                  body += `<path d="M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${trkR.toFixed(2)} ${trkR.toFixed(2)} 0 ${lg} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}" fill="none" stroke="${ink}" stroke-width="1.15" stroke-dasharray="2,1.8" opacity="0.85" pointer-events="none"/>`;
-                  if (ringThick >= 14 && arcSpan >= 52) {
-                    const rngFs = Math.max(3.2, Math.min(4.6, ringThick * 0.24)) * pf.scale;
-                    emitArcText('cue', s.rIn + ringThick * cueFrac, `${sMin}–${sMax}%`, rngFs, 2.8, '700', col.subInk, 'ui-monospace,SFMono-Regular,Consolas,monospace');
-                  }
-                } else if (ringThick >= 15.5 && arcSpan >= 58) {
-                  const cueStr = cfg.sublabel !== undefined ? String(cfg.sublabel).trim() : (isMf ? `1-${cfg.multifunc.steps || 4}•Hold` : '');
-                  if (cueStr) {
-                    const cueFs = Math.max(3.1, Math.min(4.4, ringThick * 0.23)) * pf.scale;
-                    emitArcText('cue', s.rIn + ringThick * cueFrac, cueStr, cueFs, 2.8, '700', col.subInk, pf.stack);
-                  }
+                  const trkR = s.rIn + ringThick * 0.88;
+                  body += renderSliderTrackMarkup({
+                    kind: 'arc', cx: s.cx, cy: s.cy, r: trkR, sDeg, eDeg,
+                    pitch: cfg.sliderPitch ?? facia.sliderPitch ?? 2.2,
+                    arrows: cfg.sliderArrows || facia.sliderArrows || 'chevron',
+                    color: darkPreview ? (isLumSeg ? LUM_INK : DIM_NIGHT_INK) : mlrsResolveSliderTrackAutoColor({ cfg, facia, pc, col, bgImg, hasGfx: hasSegGfx, isRing: true, segIdx: i }), withHalo: Boolean(!darkPreview && (bgImg || hasSegGfx)),
+                    sMin, sMax
+                  });
                 }
               } else {
-                // Ultra-narrow 10-12 slice clock segments
                 const mp = polarPt(s.cx, s.cy, (s.rIn + s.rOut) / 2, midDeg);
                 if (hasIco) {
                   const isz = Math.max(5.5, Math.min(8.5, ringThick * 0.56));
-                  const inner = ico.svg.replace(/currentColor/g, ink);
-                  body += `<g transform="translate(${(mp.x - isz / 2).toFixed(2)},${(mp.y - isz / 2).toFixed(2)}) scale(${(isz / 24).toFixed(4)})" pointer-events="none">${inner}</g>`;
+                  body += paintIconMarkup(ico, mp.x - isz / 2, mp.y - isz / 2, isz, ink);
                 } else if (lblStr) {
                   const cFs = Math.max(4.4, Math.min(6.6, ringThick * 0.42)) * pf.scale;
                   body += `<text x="${mp.x.toFixed(2)}" y="${(mp.y + cFs * 0.35).toFixed(2)}" text-anchor="middle" font-family="${escXml(pf.stack)}" font-size="${cFs.toFixed(2)}" font-weight="800" fill="${ink}" pointer-events="none">${escXml(lblStr.slice(0, 4))}</text>`;
@@ -1859,22 +2772,27 @@
         const pc = padColors(cfg);
         const rMid = (s.rIn + s.rOut) / 2, rw = s.rOut - s.rIn;
         if (pc.st === 'blank') {
+          if (facia.showUnusedSlots === false) return;
           if (showStencilSlots) body += `<circle class="mbx-hit" data-act="hue" data-pad-key="${s.key}" data-blanked="1" cx="${s.cx}" cy="${s.cy}" r="${rMid}" fill="none" stroke="${col.padStroke}" stroke-width="${rw}" stroke-dasharray="2 3" opacity="0.3" style="cursor:pointer"/>`;
           return;
         }
-        if (isMono || facia.sliderStyle === 'mono_ticks' || facia.sliderStyle === 'minimal') {
+        if (darkPreview) {
+          const glowR = pc.lum ? ` filter="url(#glow_${u})"` : '';
+          body += `<circle cx="${s.cx}" cy="${s.cy}" r="${s.rOut}" fill="none" stroke="${pc.stroke}" stroke-width="1.1"${glowR}/>`;
+          body += `<circle cx="${s.cx}" cy="${s.cy}" r="${s.rIn}" fill="none" stroke="${pc.stroke}" stroke-width="1.1"${glowR}/>`;
+          body += `<circle cx="${s.cx}" cy="${s.cy}" r="${rMid}" fill="none" stroke="${pc.lum ? LUM_INK : DIM_NIGHT_INK}" stroke-width="1.4" stroke-dasharray="2.4 3.0" opacity="0.85"${glowR} pointer-events="none"/>`;
+          body += `<circle class="mbx-hit" data-act="hue" data-pad-key="${s.key}" data-rin="${s.rIn}" data-rout="${s.rOut}" cx="${s.cx}" cy="${s.cy}" r="${rMid}" fill="none" stroke="transparent" stroke-width="${rw}" pointer-events="stroke" style="cursor:pointer"/>`;
+        } else if (isMono || facia.sliderStyle === 'mono_ticks' || facia.sliderStyle === 'minimal') {
           body += `<circle cx="${s.cx}" cy="${s.cy}" r="${s.rOut}" fill="none" stroke="${col.padStroke}" stroke-width="0.9"/>`;
           body += `<circle cx="${s.cx}" cy="${s.cy}" r="${s.rIn}" fill="none" stroke="${col.padStroke}" stroke-width="0.9"/>`;
           body += `<circle class="mbx-hit" data-act="hue" data-pad-key="${s.key}" cx="${s.cx}" cy="${s.cy}" r="${rMid}" fill="none" stroke="${col.ink}" stroke-width="${facia.sliderStyle === 'minimal' ? 1.5 : rw * 0.55}" ${facia.sliderStyle === 'mono_ticks' ? 'stroke-dasharray="2.2 3.2"' : ''} opacity="${facia.sliderStyle === 'minimal' ? 0.5 : 0.75}" style="cursor:pointer"/>`;
-          // Invisible wide hit ring for smooth dragging
-          body += `<circle class="mbx-hit" data-act="hue" data-pad-key="${s.key}" cx="${s.cx}" cy="${s.cy}" r="${rMid}" fill="none" stroke="transparent" stroke-width="${rw}" style="cursor:pointer"/>`;
+          body += `<circle class="mbx-hit" data-act="hue" data-pad-key="${s.key}" data-rin="${s.rIn}" data-rout="${s.rOut}" cx="${s.cx}" cy="${s.cy}" r="${rMid}" fill="none" stroke="transparent" stroke-width="${rw}" pointer-events="stroke" style="cursor:pointer"/>`;
         } else {
-          // Crisp 12-hue color ring
           const cols12 = ['#ef4444','#f97316','#eab308','#84cc16','#22c55e','#14b8a6','#06b6d4','#3b82f6','#6366f1','#a855f7','#ec4899','#f43f5e'];
           for (let i = 0; i < 12; i++) {
             body += `<path d="${ringWedgePath(s.cx, s.cy, s.rIn, s.rOut, i * 30, (i + 1) * 30 + 0.6)}" fill="${cols12[i]}" pointer-events="none"/>`;
           }
-          body += `<circle class="mbx-hit" data-act="hue" data-pad-key="${s.key}" cx="${s.cx}" cy="${s.cy}" r="${rMid}" fill="none" stroke="transparent" stroke-width="${rw}" style="cursor:pointer"/>`;
+          body += `<circle class="mbx-hit" data-act="hue" data-pad-key="${s.key}" data-rin="${s.rIn}" data-rout="${s.rOut}" cx="${s.cx}" cy="${s.cy}" r="${rMid}" fill="none" stroke="transparent" stroke-width="${rw}" pointer-events="stroke" style="cursor:pointer"/>`;
         }
         if (selKey === s.key) body += `<circle cx="${s.cx}" cy="${s.cy}" r="${s.rOut + 2}" fill="none" stroke="${col.accent}" stroke-width="1.8" stroke-dasharray="3 1.5" pointer-events="none"/>`;
         return;
@@ -1897,7 +2815,11 @@
             const rw = vert ? s.w : (s.w - gap * (n - 1)) / n;
             const rh = vert ? (s.h - gap * (n - 1)) / n : s.h;
             const isSelected = selKey === sKey;
-            body += `<rect class="mbx-seg-hit" data-seg-act="${sKey}" data-pad-key="${sKey}" ${pc.st === 'blank' ? 'data-blanked="1"' : ''} x="${rx.toFixed(2)}" y="${ry.toFixed(2)}" width="${rw.toFixed(2)}" height="${rh.toFixed(2)}" rx="3" fill="${pc.fill}" stroke="${isSelected ? col.accent : pc.stroke}" stroke-width="${isSelected ? 1.9 : 1.0}" ${pc.dash ? `stroke-dasharray="${pc.dash}"` : ''} style="cursor:pointer"/>`;
+            const hasBarSegGfx = Boolean(!darkPreview && cfg && cfg.sliderGraphic && cfg.sliderGraphic !== 'none');
+            if (hasBarSegGfx && pc.st !== 'blank') {
+              body += renderSliderGraphicOverlay({ shape: 'rect', uid: `${u}_bsg_${s.key}_${i}`, graphic: cfg.sliderGraphic, x: rx, y: ry, w: rw, h: rh, vert, sMin: cfg.sliderMin ?? 0, sMax: cfg.sliderMax ?? 100 });
+            }
+            body += `<rect class="mbx-seg-hit" data-seg-act="${sKey}" data-pad-key="${sKey}" ${pc.st === 'blank' ? 'data-blanked="1"' : ''} x="${rx.toFixed(2)}" y="${ry.toFixed(2)}" width="${rw.toFixed(2)}" height="${rh.toFixed(2)}" rx="3" fill="${hasBarSegGfx ? 'rgba(0,0,0,0.001)' : pc.fill}" pointer-events="all" stroke="${isSelected ? col.accent : (hasBarSegGfx ? '#ffffff' : pc.stroke)}" stroke-width="${isSelected ? 1.9 : 1.0}" ${pc.dash ? `stroke-dasharray="${pc.dash}"` : ''}${pc.lum ? ` filter="url(#glow_${u})"` : ''} style="cursor:pointer"/>`;
             const defL = (surfCfg.labels && surfCfg.labels[i]) || `${i + 1}`;
             if (pc.st !== 'blank') {
               const barInk = (cfg && cfg.color) || col.ink;
@@ -1906,14 +2828,18 @@
               // Reserve 3.2mm at the edge opposite the icon for the dashed linear slider track
               const glyphCy = isBarSlider ? (iconOnBottom ? (ry + rh / 2 + 1.4) : (ry + rh / 2 - 1.4)) : (ry + rh / 2);
               const glyphH = isBarSlider ? Math.max(8, rh - 3.2) : rh;
-              body += drawGlyphContent(rx + rw / 2, glyphCy, rw, glyphH, cfg, defL, '');
+              body += drawGlyphContent(rx + rw / 2, glyphCy, rw, glyphH, hasBarSegGfx && !cfg.color ? Object.assign({ color: '#ffffff', style: 'minimal' }, cfg) : cfg, defL, '');
               if (isBarSlider) {
-                const trkY = iconOnBottom ? (ry + 2.4) : (ry + rh - 2.4);
+                const trkCol = darkPreview ? (isSlotLum(cfg) ? LUM_INK : DIM_NIGHT_INK) : mlrsResolveSliderTrackAutoColor({ cfg, facia, pc, col, bgImg, hasGfx: hasBarSegGfx, isRing: false, isSegBar: true, segIdx: i });
+                const sMinB = Number(cfg.sliderMin ?? 0), sMaxB = Number(cfg.sliderMax ?? 100);
+                const pitchB = cfg.sliderPitch ?? facia.sliderPitch ?? 2.2;
+                const arrowsB = cfg.sliderArrows || facia.sliderArrows || 'chevron';
                 if (vert && rw < rh * 0.75) {
-                  const trkX = rx + rw - 2.2;
-                  body += `<line x1="${trkX.toFixed(1)}" y1="${(ry + 3.0).toFixed(1)}" x2="${trkX.toFixed(1)}" y2="${(ry + rh - 3.0).toFixed(1)}" stroke="${barInk}" stroke-width="1.25" stroke-dasharray="2,1.6" opacity="0.85" pointer-events="none"/>`;
+                  const trkX = rx + rw - 2.5;
+                  body += renderSliderTrackMarkup({ kind: 'line', x1: trkX, y1: ry + rh - 3.2, x2: trkX, y2: ry + 3.2, pitch: pitchB, arrows: arrowsB, color: trkCol, sMin: sMinB, sMax: sMaxB });
                 } else {
-                  body += `<line x1="${(rx + 3.2).toFixed(1)}" y1="${trkY.toFixed(1)}" x2="${(rx + rw - 3.2).toFixed(1)}" y2="${trkY.toFixed(1)}" stroke="${barInk}" stroke-width="1.25" stroke-dasharray="2,1.6" opacity="0.85" pointer-events="none"/>`;
+                  const trkY = iconOnBottom ? (ry + 2.7) : (ry + rh - 2.7);
+                  body += renderSliderTrackMarkup({ kind: 'line', x1: rx + 3.0, y1: trkY, x2: rx + rw - 3.0, y2: trkY, pitch: pitchB, arrows: arrowsB, color: trkCol, sMin: sMinB, sMax: sMaxB });
                 }
               }
             }
@@ -1921,33 +2847,102 @@
           return;
         }
 
-        // Continuous Bar (not segmented)
+        // Continuous Bar (not segmented) — supports full Stencil Slider customisation (arrows, dot pitch, text, dual icons & luminous glow!)
         const cfg = pads[s.key] || {};
         const pc = padColors(cfg);
         if (pc.st === 'blank') {
+          if (facia.showUnusedSlots === false) return;
           if (showStencilSlots) body += `<rect class="mbx-hit" data-act="${s.act}" data-pad-key="${s.key}" data-blanked="1" x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="${Math.min(s.w, s.h) / 2}" fill="none" stroke="${col.padStroke}" stroke-dasharray="2 2" opacity="0.35" style="cursor:pointer"/>`;
           return;
         }
+        const forceFactory = cfg.sliderArrows === 'factory';
+        const hasCustomLook = !forceFactory && Boolean(
+          cfg.customTrack || cfg.sliderArrows || cfg.sliderTrackColor || (cfg.sliderGraphic && cfg.sliderGraphic !== 'none') || cfg.sliderPitch !== undefined ||
+          cfg.label !== undefined || cfg.sublabel !== undefined ||
+          (cfg.icon && cfg.icon !== 'none') || (cfg.iconEnd && cfg.iconEnd !== 'none') ||
+          cfg.style || isMono || darkPreview || pc.lum
+        );
         let gradFill = pc.fill;
-        if (!isMono && facia.sliderStyle !== 'mono_ticks' && facia.sliderStyle !== 'minimal') {
+        if (!hasCustomLook && !isMono && facia.sliderStyle !== 'mono_ticks' && facia.sliderStyle !== 'minimal') {
           if (s.act === 'hue') gradFill = `url(#st_rgb_${u})`;
           else if (s.act === 'kelvin' || s.act === 'saturation') gradFill = vert ? `url(#st_cct_v_${u})` : `url(#st_cct_${u})`;
           else gradFill = vert ? `url(#st_bri_v_${u})` : `url(#st_bri_h_${u})`;
+        } else if (forceFactory && darkPreview) {
+          gradFill = pc.fill;
         }
         const rad = Math.min(6, Math.min(s.w, s.h) / 2);
-        body += `<rect class="mbx-hit" data-act="${s.act}" ${s.zone !== undefined ? `data-zone="${s.zone}"` : ''} data-pad-key="${s.key}" x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="${rad}" fill="${gradFill}" stroke="${col.padStroke}" stroke-width="0.95" style="cursor:pointer"/>`;
-        // Graduated ticks for monochrome/minimal clarity
-        const steps = 6;
-        for (let t = 1; t < steps; t++) {
+        const glowBar = pc.lum ? ` filter="url(#glow_${u})"` : '';
+        const barStroke = selKey === s.key ? col.accent : pc.stroke;
+        const hasContGfx = Boolean(!darkPreview && cfg && cfg.sliderGraphic && cfg.sliderGraphic !== 'none');
+        if (hasContGfx) {
+          body += renderSliderGraphicOverlay({ shape: 'rect', uid: `${u}_cbg_${s.key}`, graphic: cfg.sliderGraphic, x: s.x, y: s.y, w: s.w, h: s.h, vert, sMin: cfg.sliderMin ?? 0, sMax: cfg.sliderMax ?? 100 });
+        }
+        body += `<rect class="mbx-hit" data-act="${s.act}" ${s.zone !== undefined ? `data-zone="${s.zone}"` : ''} data-pad-key="${s.key}" x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="${rad}" fill="${hasContGfx ? 'rgba(0,0,0,0.001)' : gradFill}" pointer-events="all" stroke="${barStroke}" stroke-width="${selKey === s.key ? 1.9 : 1.0}" ${pc.dash ? `stroke-dasharray="${pc.dash}"` : ''} opacity="${pc.op}"${glowBar} style="cursor:pointer"/>`;
+
+        if (hasCustomLook) {
+          const trkCol = darkPreview ? (pc.lum ? LUM_INK : DIM_NIGHT_INK) : mlrsResolveSliderTrackAutoColor({ cfg, facia, pc, col, bgImg, hasGfx: hasContGfx, isRing: false, isSegBar: false, segIdx: 0 });
+          const inkV = darkPreview ? (pc.lum ? LUM_CORE : DIM_NIGHT_INK) : ((cfg && cfg.color) || col.ink);
+          const subInkV = darkPreview ? (pc.lum ? LUM_INK : DIM_NIGHT_INK) : col.subInk;
+          const pitchU = cfg.sliderPitch ?? facia.sliderPitch ?? 2.2;
+          const arrowsU = (cfg.sliderArrows && cfg.sliderArrows !== 'factory') ? cfg.sliderArrows : (facia.sliderArrows || 'chevron');
+          const sMinU = Number(cfg.sliderMin ?? 0), sMaxU = Number(cfg.sliderMax ?? 100);
+          const glowTxt = (darkPreview && pc.lum) ? ` filter="url(#glow_${u})"` : '';
+
           if (vert) {
-            const ty = s.y + (t * s.h) / steps;
-            body += `<line x1="${s.x + 3}" y1="${ty.toFixed(1)}" x2="${s.x + s.w - 3}" y2="${ty.toFixed(1)}" stroke="${isMono ? col.ink : '#ffffff'}" stroke-opacity="0.55" stroke-width="0.8" pointer-events="none"/>`;
+            const hasTextOrIco = Boolean(cfg.label !== undefined || cfg.sublabel !== undefined || (cfg.icon && cfg.icon !== 'none') || (cfg.iconEnd && cfg.iconEnd !== 'none'));
+            const trkX = hasTextOrIco ? (s.x + s.w - 2.7) : (s.x + s.w / 2);
+            body += renderSliderTrackMarkup({ kind: 'line', x1: trkX, y1: s.y + s.h - 3.8, x2: trkX, y2: s.y + 3.8, pitch: pitchU, arrows: arrowsU, color: trkCol, sMin: sMinU, sMax: sMaxU });
+
+            if (hasTextOrIco) {
+              const rawPosU = cfg.iconPos || 'both';
+              const topIcoKey = (rawPosU === 'both') ? (cfg.iconEnd || cfg.icon || 'sun') : ((rawPosU === 'top' || rawPosU === 'right') ? (cfg.icon || 'none') : 'none');
+              const botIcoKey = (rawPosU === 'both') ? (cfg.icon || 'moon') : ((rawPosU === 'bottom' || rawPosU === 'left') ? (cfg.icon || 'none') : 'none');
+              const icoTop = FACIA_ICONS[topIcoKey], icoBot = FACIA_ICONS[botIcoKey];
+              const iszV = Math.max(4.6, Math.min(7.6, (s.w - 3.2) * 0.62));
+              const cxV = s.x + (s.w - 3.2) / 2;
+              let gInner = '';
+              if (icoTop && icoTop.svg) {
+                gInner += `<g transform="translate(${(cxV - iszV / 2).toFixed(2)},${(s.y + 5.0).toFixed(2)}) scale(${(iszV / 24).toFixed(4)})" pointer-events="none">${icoTop.svg.replace(/currentColor/g, inkV)}</g>`;
+              }
+              if (icoBot && icoBot.svg) {
+                gInner += `<g transform="translate(${(cxV - iszV / 2).toFixed(2)},${(s.y + s.h - iszV - 5.0).toFixed(2)}) scale(${(iszV / 24).toFixed(4)})" pointer-events="none">${icoBot.svg.replace(/currentColor/g, inkV)}</g>`;
+              }
+              const vLbl = cfg.label !== undefined ? String(cfg.label).trim() : '';
+              const vSub = cfg.sublabel !== undefined ? String(cfg.sublabel).trim() : (vLbl ? `${sMinU}\u2192${sMaxU}%` : '');
+              const pfV = resolvePadFont(cfg);
+              const availRotW = Math.max(14, s.h - (icoTop && icoTop.svg ? iszV + 7 : 5) - (icoBot && icoBot.svg ? iszV + 7 : 5));
+              const cyV = s.y + s.h / 2;
+              if (vLbl) {
+                const fitL = fitText(vLbl, availRotW, Math.min(5.5, (s.w - 3.5) * 0.46) * pfV.scale, 2.9, pfV.charFactor);
+                const xOff = vSub ? (cxV - 1.5) : cxV;
+                gInner += `<text transform="translate(${xOff.toFixed(2)},${cyV.toFixed(2)}) rotate(-90)" text-anchor="middle" dy="0.34em" font-family="${escXml(pfV.stack)}" font-size="${fitL.fs.toFixed(2)}" font-weight="800" fill="${inkV}" pointer-events="none">${escXml(fitL.text)}</text>`;
+              }
+              if (vSub && s.w >= 12) {
+                const fitS = fitText(vSub, availRotW, Math.min(3.9, (s.w - 3.5) * 0.33) * pfV.scale, 2.5, pfV.charFactor);
+                gInner += `<text transform="translate(${(cxV + 2.4).toFixed(2)},${cyV.toFixed(2)}) rotate(-90)" text-anchor="middle" dy="0.34em" font-family="${escXml(pfV.stack)}" font-size="${fitS.fs.toFixed(2)}" font-weight="700" fill="${subInkV}" pointer-events="none">${escXml(fitS.text)}</text>`;
+              }
+              body += glowTxt ? `<g${glowTxt}>${gInner}</g>` : gInner;
+            }
           } else {
-            const tx = s.x + (t * s.w) / steps;
-            body += `<line x1="${tx.toFixed(1)}" y1="${s.y + 3}" x2="${tx.toFixed(1)}" y2="${s.y + s.h - 3}" stroke="${isMono ? col.ink : '#ffffff'}" stroke-opacity="0.55" stroke-width="0.8" pointer-events="none"/>`;
+            const trkY = s.y + s.h - 2.6;
+            body += renderSliderTrackMarkup({ kind: 'line', x1: s.x + 3.8, y1: trkY, x2: s.x + s.w - 3.8, y2: trkY, pitch: pitchU, arrows: arrowsU, color: trkCol, sMin: sMinU, sMax: sMaxU });
+            if (cfg.label !== undefined || cfg.sublabel !== undefined || (cfg.icon && cfg.icon !== 'none') || (cfg.iconEnd && cfg.iconEnd !== 'none')) {
+              body += drawGlyphContent(s.x + s.w / 2, s.y + (s.h - 2.6) / 2, s.w, s.h - 2.8, Object.assign({ segmentMode: 'slider' }, cfg), '', '');
+            }
+          }
+        } else {
+          const steps = 6;
+          const tickCol = darkPreview ? (pc.lum ? LUM_INK : DIM_NIGHT_INK) : (isMono ? col.ink : '#ffffff');
+          for (let t = 1; t < steps; t++) {
+            if (vert) {
+              const ty = s.y + (t * s.h) / steps;
+              body += `<line x1="${s.x + 3}" y1="${ty.toFixed(1)}" x2="${s.x + s.w - 3}" y2="${ty.toFixed(1)}" stroke="${tickCol}" stroke-opacity="0.6" stroke-width="0.8" pointer-events="none"/>`;
+            } else {
+              const tx = s.x + (t * s.w) / steps;
+              body += `<line x1="${tx.toFixed(1)}" y1="${s.y + 3}" x2="${tx.toFixed(1)}" y2="${s.y + s.h - 3}" stroke="${tickCol}" stroke-opacity="0.6" stroke-width="0.8" pointer-events="none"/>`;
+            }
           }
         }
-        if (cfg.icon || cfg.label) body += drawGlyphContent(s.x + s.w / 2, s.y + s.h / 2, s.w, s.h, cfg, '', '');
         if (selKey === s.key) body += selRingRect(s.x, s.y, s.w, s.h, rad);
         return;
       }
@@ -1972,12 +2967,13 @@
         const cfg = pads[s.key] || {};
         const pc = padColors(cfg);
         const z = s.zone ?? 1;
+        const glowRocker = pc.lum ? ` filter="url(#glow_${u})"` : '';
+        const pipInk = darkPreview ? (pc.lum ? LUM_INK : DIM_NIGHT_INK) : col.subInk;
         body += `<g data-pad-key="${s.key}">
-          <rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="${s.rx || 5}" fill="${pc.fill}" stroke="${selKey === s.key ? col.accent : pc.stroke}" stroke-width="${selKey === s.key ? 1.9 : 1.0}" ${pc.dash ? `stroke-dasharray="${pc.dash}"` : ''} opacity="${pc.op}"/>`;
+          <rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="${s.rx || 5}" fill="${pc.fill}" stroke="${selKey === s.key ? col.accent : pc.stroke}" stroke-width="${selKey === s.key ? 1.9 : 1.0}" ${pc.dash ? `stroke-dasharray="${pc.dash}"` : ''} opacity="${pc.op}"${glowRocker}/>`;
         if (pc.st !== 'blank') {
-          // Subtle top '|' and bottom 'o' rocker pips + room icon/name in center
-          body += `<line x1="${(s.x + s.w / 2).toFixed(1)}" y1="${(s.y + 4.5).toFixed(1)}" x2="${(s.x + s.w / 2).toFixed(1)}" y2="${(s.y + 9).toFixed(1)}" stroke="${col.subInk}" stroke-width="1.2" stroke-linecap="round" pointer-events="none"/>`;
-          body += `<circle cx="${(s.x + s.w / 2).toFixed(1)}" cy="${(s.y + s.h - 6.8).toFixed(1)}" r="2.3" fill="none" stroke="${col.subInk}" stroke-width="1.0" pointer-events="none"/>`;
+          body += `<line x1="${(s.x + s.w / 2).toFixed(1)}" y1="${(s.y + 4.5).toFixed(1)}" x2="${(s.x + s.w / 2).toFixed(1)}" y2="${(s.y + 9).toFixed(1)}" stroke="${pipInk}" stroke-width="1.2" stroke-linecap="round" pointer-events="none"/>`;
+          body += `<circle cx="${(s.x + s.w / 2).toFixed(1)}" cy="${(s.y + s.h - 6.8).toFixed(1)}" r="2.3" fill="none" stroke="${pipInk}" stroke-width="1.0" pointer-events="none"/>`;
           body += drawGlyphContent(s.x + s.w / 2, s.y + s.h / 2, s.w * 0.92, s.h * 0.56, cfg, s.label, s.sublabel || '');
         }
         body += `<rect class="mbx-hit" data-act="zone_on" data-zone="${z}" data-pad-key="${s.key}" ${pc.st === 'blank' ? 'data-blanked="1"' : ''} x="${s.x}" y="${s.y}" width="${s.w}" height="${(s.h * 0.5).toFixed(1)}" fill="transparent" style="cursor:pointer"/>`;
@@ -1991,7 +2987,8 @@
       const pc = padColors(cfg);
       const zAttr = (s.zone !== undefined && s.zone !== null) ? `data-zone="${s.zone}"` : '';
       const vAttr = (s.val !== undefined && s.val !== null) ? `data-val="${s.val}"` : '';
-      body += `<rect class="mbx-hit" data-act="${s.act}" ${zAttr} ${vAttr} data-pad-key="${s.key}" ${pc.st === 'blank' ? 'data-blanked="1"' : ''} x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="${s.rx || 4}" fill="${pc.fill}" stroke="${selKey === s.key ? col.accent : pc.stroke}" stroke-width="${selKey === s.key ? 1.9 : 1.0}" ${pc.dash ? `stroke-dasharray="${pc.dash}"` : ''} opacity="${pc.op}" style="cursor:pointer"/>`;
+      const glowRect = pc.lum ? ` filter="url(#glow_${u})"` : '';
+      body += `<rect class="mbx-hit" data-act="${s.act}" ${zAttr} ${vAttr} data-pad-key="${s.key}" ${pc.st === 'blank' ? 'data-blanked="1"' : ''} x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="${s.rx || 4}" fill="${pc.fill}" stroke="${selKey === s.key ? col.accent : pc.stroke}" stroke-width="${selKey === s.key ? 1.9 : 1.0}" ${pc.dash ? `stroke-dasharray="${pc.dash}"` : ''} opacity="${pc.op}"${glowRect} style="cursor:pointer"/>`;
       if (pc.st !== 'blank') {
         body += drawGlyphContent(s.x + s.w / 2, s.y + s.h / 2, s.w, s.h, cfg, s.label, s.sublabel || '');
       }
@@ -2002,7 +2999,8 @@
 
   // Ready-to-load Smart Showcase Presets per Panel Type!
   function getSamplePresetsForModel(modelOrId) {
-    const m = typeof modelOrId === 'string' ? (MODELS.find(x => x.id === modelOrId) || MODELS[0]) : (modelOrId || MODELS[0]);
+    const rawM = typeof modelOrId === 'string' ? (MODELS.find(x => x.id === modelOrId) || { id: modelOrId }) : (modelOrId || MODELS[0]);
+    const m = resolveBaseModel(rawM) || rawM;
     const isBlk = m.finish === 'black';
     const defTheme = isBlk ? 'matte_black' : 'pure_white';
 
@@ -2022,9 +3020,9 @@
           facia: {
             enabled: true, theme: defTheme, panelTitle: 'MASTER SUITE', defaultPadStyle: 'keycap', showLedPinhole: true, hideLogo: true,
             pads: {
-              hue_seg_1: { icon: 'fan',       label: 'Fan',     multifunc: { enabled: true, steps: 6, unit: 'Spd' } },
-              hue_seg_2: { icon: 'blinds',    label: 'Blinds',  multifunc: { enabled: true, steps: 4, unit: 'Pos' } },
-              hue_seg_3: { icon: 'curtains',  label: 'Drapes',  multifunc: { enabled: true, steps: 4, unit: 'Pos' } },
+              hue_seg_1: { icon: 'fan',       label: 'Fan',     sublabel: '1-6 • Hold', multifunc: { enabled: true, steps: 6, unit: 'Spd' }, luminous: true },
+              hue_seg_2: { icon: 'blinds',    iconEnd: 'moon',  iconPos: 'both', label: 'Blinds',  sublabel: '100→0% Slide', segmentMode: 'slider', sliderGraphic: 'height', sliderMin: 100, sliderMax: 0, sliderPitch: 2.1, sliderArrows: 'triangle', luminous: true },
+              hue_seg_3: { icon: 'curtains',  iconEnd: 'sun',   iconPos: 'both', label: 'Curtains',sublabel: '0→100% Slide', segmentMode: 'slider', sliderMin: 0, sliderMax: 100, sliderPitch: 2.1, sliderArrows: 'chevron', luminous: true },
               hue_seg_4: { icon: 'ac',        label: 'AC',      multifunc: { enabled: true, steps: 5, unit: 'Temp' } },
               hue_seg_5: { icon: 'speaker',   label: 'Sonos',   multifunc: { enabled: true, steps: 5, unit: 'Vol' } },
               hue_seg_6: { icon: 'strip',     label: 'Cove',    multifunc: { enabled: true, steps: 4, unit: 'Hue' } },
@@ -2075,7 +3073,7 @@
       ];
     }
 
-    // 2. 8-ZONE B8: Standardized 8-Room Icons + Segmented Device Ring / Sliders!
+    // 2. 8-ZONE B8: Standardised 8-Room Icons + Segmented Device Ring / Sliders!
     if (m.layout === 'b8') {
       return [
         {
@@ -2093,12 +3091,13 @@
             panelTitle: 'HYBRID SLIDER STUDIO', defaultPadStyle: 'keycap', showLedPinhole: true, hideLogo: true,
             luminous: { enabled: true, border: true, header: true, slots: false },
             pads: {
-              hue_seg_1: { icon: 'blinds',     iconPos: 'top',    label: 'Blinds',  segmentMode: 'slider', sliderMin: 100, sliderMax: 0, luminous: true },
-              hue_seg_2: { icon: 'fan',        iconPos: 'top',    label: 'Fan Spd', segmentMode: 'slider', sliderMin: 0,   sliderMax: 100, luminous: true },
-              hue_seg_3: { icon: 'ac',         iconPos: 'bottom', label: 'Climate', multifunc: { enabled: true, steps: 5, unit: 'Temp' } },
-              hue_seg_4: { icon: 'tv',         iconPos: 'bottom', label: 'Cinema',  sublabel: 'Toggle' },
-              sat_seg_1: { icon: 'sun',        iconPos: 'top',    label: 'Dimmer',  segmentMode: 'slider', sliderMin: 15,  sliderMax: 100 },
-              sat_seg_2: { icon: 'coffee',     iconPos: 'top',    label: 'Warmth',  segmentMode: 'slider', sliderMin: 0,   sliderMax: 100 },
+              hue_seg_1: { icon: 'blinds',     iconEnd: 'sun',    iconPos: 'both',  label: 'Blinds',  sublabel: '100→0% Slide', segmentMode: 'slider', sliderGraphic: 'height', sliderMin: 100, sliderMax: 0, sliderPitch: 2.2, sliderArrows: 'chevron', luminous: true },
+              hue_seg_2: { icon: 'fan',        iconEnd: 'sparkles', iconPos: 'both', label: 'Fan Spd', sublabel: '0→100% Slide', segmentMode: 'slider', sliderGraphic: 'speed', sliderMin: 0,   sliderMax: 100, sliderPitch: 1.5, sliderArrows: 'triangle', luminous: true },
+              hue_seg_3: { icon: 'ac',         iconPos: 'left',   label: 'Climate', sublabel: '1-5 • Hold', multifunc: { enabled: true, steps: 5, unit: 'Temp' } },
+              hue_seg_4: { icon: 'tv',         iconPos: 'right',  label: 'Cinema',  sublabel: 'Tap Toggle' },
+              sat_seg_1: { icon: 'sun',        iconPos: 'top',    label: 'Dimmer',  segmentMode: 'slider', sliderGraphic: 'brightness', sliderMin: 15,  sliderMax: 100, sliderPitch: 2.0, sliderArrows: 'chevron', luminous: true },
+              sat_seg_2: { icon: 'coffee',     iconPos: 'top',    label: 'Warmth',  segmentMode: 'slider', sliderGraphic: 'cct', sliderMin: 0,   sliderMax: 100, sliderPitch: 2.6, sliderArrows: 'ticks' },
+              bri_bar:   { customTrack: true, icon: 'moon', iconEnd: 'sun', iconPos: 'both', label: 'Master Dim', sublabel: '5\u2192100%', segmentMode: 'slider', sliderMin: 5, sliderMax: 100, sliderPitch: 2.0, sliderArrows: 'chevron', luminous: true },
               center_w:  { icon: 'downlight',  iconPos: 'top',    label: 'Main W' },
               btn_on:    { icon: 'power',      iconPos: 'top',    label: 'ON', luminous: true },
               btn_off:   { icon: 'moon',       iconPos: 'top',    label: 'OFF' },
@@ -2120,8 +3119,8 @@
         },
         {
           id: 'b8_whole_home_devices',
-          name: '8-Room Standardized Icons + 6-Device Segmented Wheel',
-          desc: 'Zones 1-8 mapped to standardized rooms; Color Ring segmented into Fan (1-6), Blinds, Curtains, AC, Sonos & Strip',
+          name: '8-Room Standardised Icons + 6-Device Segmented Wheel',
+          desc: 'Zones 1-8 mapped to standardised rooms; Colour Ring segmented into Fan (1-6), Blinds, Curtains, AC, Sonos & Strip',
           touch_zones: {
             hue_ring: { enabled: true, segments: 6, offset_deg: -30, zone_mask: 65535, labels: ['Fan','Blinds','Curtains','AC','Audio','Strip'] },
             sat_bar:  { enabled: true, segments: 3, offset_deg: 0,   zone_mask: 65535, labels: ['Day','Relax','Cinema'] },
@@ -2161,7 +3160,7 @@
         },
         {
           id: 'b8_rooms_analog',
-          name: '8-Room Standardized Lighting (Continuous Wheel & Sliders)',
+          name: '8-Room Standardised Lighting (Continuous Wheel & Sliders)',
           desc: 'Keeps analog Color Wheel & Dimmer sliders while adding crisp Room Icons to Zones 1-8',
           touch_zones: {
             hue_ring: { enabled: false, segments: 6, offset_deg: 0, zone_mask: 65535, labels: ['','','','','',''] },
@@ -2189,7 +3188,102 @@
       ];
     }
 
-    // 3. STRIP / MULTI-ZONE PANELS (B1..B4, U1..U3, M4, B5): Standardized Room Rockers + Segmented Multi-Device Bars!
+    // 2b. K-SERIES ROTARY / COMPACT DIALS (K6 / K5 / K1 / FUT087): Whole-Home Smart Hub Templates (Zero Lighting Jargon!)
+    if (/^k/i.test(m.id) || m.layout === 'k_display' || m.layout === 'k6' || m.kind === 'k6') {
+      return [
+        {
+          id: 'k6_whole_home_hub',
+          name: 'Whole-Home Smart Dial (Blinds + Fan + Garage + AC + Vacuum + Security)',
+          desc: 'Replaces BRI/CCT/SAT with real whole-home controls: 2 Curved Ring Sliders (Blinds 100->0%, Lounge Dimmer 10->100%), 2 Ring Multi-Steps (Ceiling Fan, Split AC), and 7 crisp center buttons (Garage, Gate, Robot Vac, Kettle, Sonos, Alarm & Master)',
+          touch_zones: {
+            hue_ring: { enabled: true, segments: 4, offset_deg: -45, zone_mask: 65535, labels: ['Dimmer','Fan','Blinds','AC'] },
+            sat_bar:  { enabled: false, segments: 2, offset_deg: 0, zone_mask: 65535, labels: ['',''] },
+            bri_bar:  { enabled: false, segments: 2, offset_deg: 0, zone_mask: 65535, labels: ['',''] },
+            cct_bar:  { enabled: false, segments: 2, offset_deg: 0, zone_mask: 65535, labels: ['',''] }
+          },
+          facia: {
+            enabled: true, theme: defTheme, fontFamily: 'geometric', fontScale: 105,
+            panelTitle: 'WHOLE-HOME SMART DIAL', defaultPadStyle: 'dark_pill', showLedPinhole: true, hideLogo: true,
+            luminous: { enabled: true, border: true, header: true, slots: false },
+            pads: {
+              hue_seg_1: { style: 'outline', icon: 'sun',         iconEnd: 'bulb',     iconPos: 'both',  label: 'Lights',  sublabel: '10→100%', segmentMode: 'slider', sliderMin: 10,  sliderMax: 100, sliderPitch: 2.0, sliderArrows: 'chevron', luminous: true },
+              hue_seg_2: { style: 'outline', icon: 'fan',         iconPos: 'left',     label: 'Fan',     sublabel: '1-6 • Hold', multifunc: { enabled: true, steps: 6, unit: 'Spd' }, luminous: true },
+              hue_seg_3: { style: 'outline', icon: 'blinds',      iconEnd: 'moon',     iconPos: 'both',  label: 'Blinds',  sublabel: '100→0%', segmentMode: 'slider', sliderMin: 100, sliderMax: 0,   sliderPitch: 2.2, sliderArrows: 'triangle', luminous: true },
+              hue_seg_4: { style: 'outline', icon: 'ac',          iconPos: 'left',     label: 'Climate', sublabel: '1-5 • Hold', multifunc: { enabled: true, steps: 5, unit: 'Temp' } },
+              btn_on:    { style: 'dark_pill', icon: 'home_all',    iconPos: 'top',      label: 'Home', luminous: true },
+              btn_bri:   { style: 'dark_pill', icon: 'kettle',      iconPos: 'top',      label: 'Morning' },
+              btn_cct:   { style: 'dark_pill', icon: 'garage_door', iconPos: 'top',      label: 'Garage', luminous: true },
+              btn_pal:   { style: 'dark_pill', icon: 'sprinkler',   iconPos: 'top',      label: 'Garden' },
+              btn_sat:   { style: 'dark_pill', icon: 'robot_vac',   iconPos: 'top',      label: 'Vacuum' },
+              btn_m:     { style: 'dark_pill', icon: 'tv',          iconPos: 'top',      label: 'Cinema' },
+              btn_dly:   { style: 'dark_pill', icon: 'shield_home', iconPos: 'top',      label: 'Arm Away', luminous: true }
+            }
+          }
+        },
+        {
+          id: 'k6_accessible_assisted_living',
+          name: 'Accessible Care & Easy-Living Dial (Large Icons, Zero Clutter)',
+          desc: 'Designed for older or low-vision residents: 4 intuitive outer zones (Daylight, Breeze Fan, Curtains, Night Sleep) + Care Call, Kettle & TV',
+          touch_zones: {
+            hue_ring: { enabled: true, segments: 4, offset_deg: -45, zone_mask: 65535, labels: ['Bright','Breeze','Curtains','Night'] },
+            sat_bar:  { enabled: false, segments: 2, offset_deg: 0, zone_mask: 65535, labels: ['',''] },
+            bri_bar:  { enabled: false, segments: 2, offset_deg: 0, zone_mask: 65535, labels: ['',''] },
+            cct_bar:  { enabled: false, segments: 2, offset_deg: 0, zone_mask: 65535, labels: ['',''] }
+          },
+          facia: {
+            enabled: true, theme: 'pure_white', fontFamily: 'sans', fontScale: 115,
+            panelTitle: 'EASY ROOM CONTROL', defaultPadStyle: 'dark_pill', showLedPinhole: true, hideLogo: true,
+            luminous: { enabled: true, border: true, header: true, slots: true },
+            pads: {
+              hue_seg_1: { style: 'outline', icon: 'sun',      iconPos: 'left', label: 'Daylight', sublabel: 'Bright On' },
+              hue_seg_2: { style: 'outline', icon: 'fan',      iconPos: 'left', label: 'Fan',      sublabel: 'Tap Speed', multifunc: { enabled: true, steps: 4, unit: 'Spd' } },
+              hue_seg_3: { style: 'outline', icon: 'moon',     iconPos: 'left', label: 'Bedtime',  sublabel: 'All Off' },
+              hue_seg_4: { style: 'outline', icon: 'curtains', iconPos: 'left', label: 'Curtains', sublabel: 'Open/Shut' },
+              btn_on:    { style: 'dark_pill', icon: 'sos_help', iconPos: 'top',  label: 'Call Help', luminous: true },
+              btn_bri:   { style: 'blank' },
+              btn_cct:   { style: 'blank' },
+              btn_pal:   { style: 'dark_pill', icon: 'kettle',   iconPos: 'top',  label: 'Kettle' },
+              btn_sat:   { style: 'dark_pill', icon: 'tv',       iconPos: 'top',  label: 'TV On' },
+              btn_m:     { style: 'blank' },
+              btn_dly:   { style: 'blank' }
+            }
+          }
+        },
+        {
+          id: 'k6_sunflower_6_petal',
+          name: 'Dual-Petal Sunflower Whole-Home Ring (Aligned Inner + Outer Petals)',
+          desc: 'Pairs perfectly with the 6-Petal Sunflower graphic: 6 outer device petals + 6 crisp inner room/appliance badges',
+          touch_zones: {
+            hue_ring: { enabled: true, segments: 6, offset_deg: -30, zone_mask: 65535, labels: ['Lights','Fan','Blinds','AC','Sonos','Garden'] },
+            sat_bar:  { enabled: false, segments: 2, offset_deg: 0, zone_mask: 65535, labels: ['',''] },
+            bri_bar:  { enabled: false, segments: 2, offset_deg: 0, zone_mask: 65535, labels: ['',''] },
+            cct_bar:  { enabled: false, segments: 2, offset_deg: 0, zone_mask: 65535, labels: ['',''] }
+          },
+          facia: {
+            enabled: true, theme: 'matte_black', panelTitle: 'SMART GARDEN & HOME', defaultPadStyle: 'dark_pill', showLedPinhole: true, hideLogo: true,
+            luminous: { enabled: true, border: true, header: true, slots: true },
+            bgImage: { presetId: 'sunflower_auto', name: 'Dual-Petal Sunflower', dataUrl: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg"/>', fit: 'stretch', scale: 100, x: 0, y: 0, opacity: 96, padAlpha: 18 },
+            pads: {
+              hue_seg_1: { style: 'minimal', color: '#0f172a', sliderTrackColor: '#0f172a', icon: 'sun', iconEnd: 'bulb', iconPos: 'both', label: 'Lights', sublabel: '10→100% Slide', segmentMode: 'slider', sliderGraphic: 'brightness', sliderMin: 10, sliderMax: 100, sliderPitch: 1.9, sliderArrows: 'chevron', luminous: true },
+              hue_seg_2: { style: 'minimal', color: '#0f172a', icon: 'fan',       iconPos: 'top',    label: 'Fan',    sublabel: '1-6 • Hold', multifunc: { enabled: true, steps: 6, unit: 'Spd' }, luminous: true },
+              hue_seg_3: { style: 'minimal', color: '#0f172a', sliderTrackColor: '#ffffff', icon: 'blinds', iconEnd: 'moon', iconPos: 'both', label: 'Blinds', sublabel: '100→0% Slide', segmentMode: 'slider', sliderGraphic: 'height', sliderMin: 100, sliderMax: 0, sliderPitch: 2.0, sliderArrows: 'triangle', luminous: true },
+              hue_seg_4: { style: 'minimal', color: '#0f172a', icon: 'ac',        iconPos: 'top',    label: 'AC',     sublabel: '1-5 • Hold', multifunc: { enabled: true, steps: 5, unit: 'Temp' }, luminous: true },
+              hue_seg_5: { style: 'minimal', color: '#0f172a', icon: 'speaker',   iconPos: 'top',    label: 'Sonos',  sublabel: '1-5 • Vol',  multifunc: { enabled: true, steps: 5, unit: 'Vol' }, luminous: true },
+              hue_seg_6: { style: 'minimal', color: '#0f172a', sliderTrackColor: '#ffffff', icon: 'sprinkler', iconEnd: 'sun', iconPos: 'both', label: 'Lawn', sublabel: '0→100% Spray', segmentMode: 'slider', sliderGraphic: 'water_flow', sliderMin: 0, sliderMax: 100, sliderPitch: 2.0, sliderArrows: 'chevron', luminous: true },
+              btn_on:    { style: 'dark_pill', icon: 'power',       label: 'Master', luminous: true },
+              btn_bri:   { style: 'dark_pill', icon: 'curtains',    label: 'Curtains', luminous: true },
+              btn_cct:   { style: 'dark_pill', icon: 'garage_door', label: 'Garage', luminous: true },
+              btn_pal:   { style: 'dark_pill', icon: 'gate',        label: 'Gate', luminous: true },
+              btn_sat:   { style: 'dark_pill', icon: 'heater',      label: 'Radiator', luminous: true },
+              btn_m:     { style: 'dark_pill', icon: 'sparkles',    label: 'Party FX', luminous: true },
+              btn_dly:   { style: 'dark_pill', icon: 'shield_home', label: 'Lockdown', luminous: true }
+            }
+          }
+        }
+      ];
+    }
+
+    // 3. STRIP / MULTI-ZONE PANELS (B1..B4, U1..U3, M4, B5): Standardised Room Rockers + Segmented Multi-Device Bars!
     const topSurf = (m.kind === 'b1' || m.kind === 'u1') ? 'bri_bar' : (m.kind === 'b2' || m.kind === 'u2') ? 'cct_bar' : 'hue_ring';
     const segPref = topSurf === 'bri_bar' ? 'bri_seg_' : topSurf === 'cct_bar' ? 'cct_seg_' : 'hue_seg_';
     return [
@@ -2207,8 +3301,8 @@
           enabled: true, theme: defTheme, fontFamily: 'sans', fontScale: 105,
           panelTitle: 'DUAL LINEAR SLIDERS', defaultPadStyle: 'keycap', showLedPinhole: true, hideLogo: true,
           pads: {
-            [segPref + '1']: { icon: 'curtains', iconPos: 'top', label: 'Sheer',    segmentMode: 'slider', sliderMin: 0,   sliderMax: 100 },
-            [segPref + '2']: { icon: 'blinds',   iconPos: 'top', label: 'Blockout', segmentMode: 'slider', sliderMin: 100, sliderMax: 0 },
+            [segPref + '1']: { icon: 'curtains', iconEnd: 'sun', iconPos: 'both',   label: 'Sheer',    sublabel: '0→100% Slide', segmentMode: 'slider', sliderMin: 0,   sliderMax: 100 },
+            [segPref + '2']: { icon: 'moon',     iconEnd: 'blinds', iconPos: 'both', label: 'Blockout', sublabel: '100→0% Drop',  segmentMode: 'slider', sliderMin: 100, sliderMax: 0 },
             zone_0: { icon: 'home_all', label: 'All' },
             zone_1: { icon: 'sofa',     label: 'Living' },
             zone_2: { icon: 'kitchen',  label: 'Kitchen' },
@@ -2220,7 +3314,7 @@
       {
         id: 'strip_rooms_plus_devices',
         name: 'Room Rockers + 4-Device Segmented Bar (Fan/Blinds/AC/Audio)',
-        desc: 'Top touch strip becomes 4 multi-function device pads (Tap = Step 1-6, Hold = Toggle); bottom rockers use standardized Room Icons',
+        desc: 'Top touch strip becomes 4 multi-function device pads (Tap = Step 1-6, Hold = Toggle); bottom rockers use standardised Room Icons',
         touch_zones: {
           hue_ring: { enabled: topSurf === 'hue_ring', segments: 4, offset_deg: 0, zone_mask: 65535, labels: ['Fan','Blinds','AC','Audio'] },
           cct_bar:  { enabled: topSurf === 'cct_bar',  segments: 4, offset_deg: 0, zone_mask: 65535, labels: ['Fan','Blinds','AC','Audio'] },
@@ -2230,8 +3324,8 @@
         facia: {
           enabled: true, theme: defTheme, panelTitle: 'APARTMENT SUITE', defaultPadStyle: 'keycap', showLedPinhole: true, hideLogo: true,
           pads: {
-            [segPref + '1']: { icon: 'fan',      label: 'Fan',     multifunc: { enabled: true, steps: 6, unit: 'Spd' } },
-            [segPref + '2']: { icon: 'blinds',   label: 'Blinds',  multifunc: { enabled: true, steps: 4, unit: 'Pos' } },
+            [segPref + '1']: { icon: 'fan',      label: 'Fan',     sublabel: '1-6 • Hold', multifunc: { enabled: true, steps: 6, unit: 'Spd' }, luminous: true },
+            [segPref + '2']: { icon: 'blinds',   iconEnd: 'sun',   iconPos: 'both', label: 'Blinds',  sublabel: '100→0%', segmentMode: 'slider', sliderMin: 100, sliderMax: 0, sliderPitch: 2.0, sliderArrows: 'chevron', luminous: true },
             [segPref + '3']: { icon: 'ac',       label: 'Climate', multifunc: { enabled: true, steps: 5, unit: 'Temp' } },
             [segPref + '4']: { icon: 'speaker',  label: 'Sonos',   multifunc: { enabled: true, steps: 5, unit: 'Vol' } },
             zone_0: { icon: 'home_all', label: 'All' },
@@ -2281,6 +3375,37 @@
     return m;
   }
 
+  function upsertCustomModel(cm) {
+    if (!cm || !cm.id) return null;
+    const bId = cm.base_model || cm.baseModel || 'B8';
+    const base = FACTORY_MODELS.find(f => f.id === bId) || FACTORY_MODELS[0];
+    const existingIdx = MODELS.findIndex(x => x.id === cm.id);
+    if (existingIdx !== -1) MODELS.splice(existingIdx, 1);
+    const entry = {
+      id: cm.id,
+      base: base.base || base.id,
+      baseModel: base.id,
+      finish: base.finish || 'white',
+      cat: 'custom',
+      baseCat: base.cat,
+      proto: base.proto,
+      zones: base.zones,
+      layout: base.layout,
+      kind: base.kind,
+      name: cm.name || `${base.id} Custom`,
+      sub: cm.is_draft ? `WIP Draft ${base.id} (${base.zones}Z)` : `Custom ${base.id} (${base.zones}Z)`,
+      readonly: false,
+      isCustom: true,
+      isDraft: Boolean(cm.is_draft),
+      stencilMode: cm.stencil_mode || 'full_panel',
+      facia: cm.facia || null,
+      touchZones: cm.touch_zones || null,
+      suggestedBindings: cm.suggested_bindings || null
+    };
+    MODELS.unshift(entry);
+    return entry;
+  }
+
   function registerCustomModels(rawList) {
     // Strip existing custom entries in-place while keeping MODELS array reference stable
     for (let i = MODELS.length - 1; i >= 0; i--) {
@@ -2327,6 +3452,47 @@
   }
 
   const _baseRenderModelSvg = renderModelSvg;
+  
+  // === TIGHTEN_HERO_PUCK_VIEWBOX ===
+  function tightenCompactRemoteViewBox(svgStr, m, opts) {
+    if (!svgStr || (opts && opts.size === 'thumb')) return svgStr;
+    const vbMatch = svgStr.match(/viewBox="([0-9.\-]+)\s+([0-9.\-]+)\s+([0-9.\-]+)\s+([0-9.\-]+)"/);
+    if (!vbMatch) return svgStr;
+    const vbW = Number(vbMatch[3]), vbH = Number(vbMatch[4]);
+    if (!vbW || !vbH || (vbW / vbH) > 0.90) return svgStr; // Already square!
+
+    const lay = String((m && m.layout) || '');
+    const isRoundOrSquare = /^(k_display|k6|s_puck|fut087|b0|b_strip|b5|k0|k1|k2|k3|k4|esr2t|push3)$/i.test(lay)
+      || /^(K[0-6]|S[12]|B[0-5]|FUT087|ESR2T|PUSH3)/i.test(String((m && m.id) || ''));
+    if (!isRoundOrSquare) return svgStr;
+
+    // Find the outer physical shell (<circle r>=42> for round pucks, or square <rect width>=80> for 86x86 panels)
+    let bestBox = null;
+    const circRe = /<circle\b[^>]*?\bcx="([0-9.]+)"[^>]*?\bcy="([0-9.]+)"[^>]*?\br="([0-9.]+)"/g;
+    let cm;
+    while ((cm = circRe.exec(svgStr)) !== null) {
+      const cx = Number(cm[1]), cy = Number(cm[2]), r = Number(cm[3]);
+      if (r >= 42 && r * 2 < vbH * 0.82) {
+        if (!bestBox || r * 2 > bestBox.w) bestBox = { x: cx - r, y: cy - r, w: r * 2, h: r * 2 };
+      }
+    }
+    const rectRe = /<rect\b[^>]*?\bx="([0-9.]+)"[^>]*?\by="([0-9.]+)"[^>]*?\bwidth="([0-9.]+)"[^>]*?\bheight="([0-9.]+)"/g;
+    let rm;
+    while ((rm = rectRe.exec(svgStr)) !== null) {
+      const rx = Number(rm[1]), ry = Number(rm[2]), rw = Number(rm[3]), rh = Number(rm[4]);
+      if (rw >= 80 && rh >= 80 && rw < vbW * 0.98 && rh < vbH * 0.85 && Math.abs(rw - rh) <= 30) {
+        if (!bestBox || rw * rh > bestBox.w * bestBox.h) bestBox = { x: rx, y: ry, w: rw, h: rh };
+      }
+    }
+    if (!bestBox) return svgStr;
+    const pad = 12;
+    const nx = (bestBox.x - pad).toFixed(1);
+    const ny = (bestBox.y - pad).toFixed(1);
+    const nw = (bestBox.w + pad * 2).toFixed(1);
+    const nh = (bestBox.h + pad * 2).toFixed(1);
+    return svgStr.replace(/viewBox="[^"]+"/, `viewBox="${nx} ${ny} ${nw} ${nh}"`);
+  }
+
   function renderStudioSvg(modelOrId, opts) {
     const o = opts || {};
     const m = typeof modelOrId === 'string' ? (MODELS.find(x => x.id === modelOrId) || MODELS[0]) : (modelOrId || MODELS[0]);
@@ -2378,18 +3544,27 @@
     }
   })();
 
-  // Auto-hydrate custom models if loaded inside a browser pointing at Hub
-  if (typeof fetch === 'function' && typeof document !== 'undefined') {
-    const curScript = document.currentScript && document.currentScript.src ? new URL(document.currentScript.src, location.href).origin : '';
-    syncCustomModelsFromHub(curScript);
+  // Auto-hydrate custom models only when served directly from the ESP32 Hub (skip HA :8123 / HB UI :8581)
+  if (typeof fetch === 'function' && typeof document !== 'undefined' && typeof location !== 'undefined') {
+    const isHaOrHbShell = location.port === '8123' || location.port === '8581' || /milight_remote_studio|custom_components|homebridge/i.test(location.pathname + (document.currentScript && document.currentScript.src || ''));
+    if (!isHaOrHbShell) {
+      const curScript = document.currentScript && document.currentScript.src ? new URL(document.currentScript.src, location.href).origin : '';
+      syncCustomModelsFromHub(curScript);
+    }
   }
 
   root.MiBoxerCatalog = {
     MODELS,
     FACTORY_MODELS,
     FACIA_ICONS,
+    SLIDER_GRAPHICS,
+    ROOM_PANEL_THEMES,
     FACIA_THEMES,
     FACIA_FONTS,
+    FACIA_BG_GALLERY,
+    autoContrastInk: mlrsCatalogAutoContrastInk,
+    resolveSliderTrackAutoColor: mlrsResolveSliderTrackAutoColor,
+    buildDynamicFaciaArtwork,
     isCapacitiveFlatPanel,
     isSingleStickOnStencilReady,
     getStencilFitMode,
@@ -2397,6 +3572,7 @@
     renderCutStickerSheetSvg,
     resolveBaseModel,
     registerCustomModels,
+    upsertCustomModel,
     syncCustomModelsFromHub,
     resolveBaseHardwareId,
     areModelsPhysicallyCompatible,
