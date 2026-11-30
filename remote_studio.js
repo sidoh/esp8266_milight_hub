@@ -152,6 +152,19 @@
     return;
   }
 
+  function defaultCalibration() {
+    return { hue_offset: 0, hue_invert: false, bri_invert: false, cct_invert: false, sat_invert: false };
+  }
+  function normalizeTouchZones(tz) {
+    const def = (n, p) => ({ enabled: false, segments: n, offset_deg: 0, zone_mask: 0xFFFF, labels: Array.from({ length: n }, (_, i) => `${p} ${i + 1}`) });
+    return {
+      hue_ring: Object.assign(def(6, "Slice"), (tz && tz.hue_ring) || {}),
+      cct_bar:  Object.assign(def(4, "CCT"),   (tz && tz.cct_bar)  || {}),
+      sat_bar:  Object.assign(def(4, "Sat"),   (tz && tz.sat_bar)  || {}),
+      bri_bar:  Object.assign(def(4, "Bri"),   (tz && tz.bri_bar)  || {})
+    };
+  }
+
   function mountInteractiveStage(containerEl, opts) {
     injectStudioStyles(containerEl);
     const Cat = root.MiBoxerCatalog;
