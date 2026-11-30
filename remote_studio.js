@@ -136,9 +136,23 @@
             if (conv && conv.converted) {
               pAct = conv.action;
               pVal = conv.value;
-              const fPads = (stApi.facia && stApi.facia.pads) || {};
-              const padCfg = fPads[pAct] || {};
-              if (padCfg.segmentMode === 'slider' && value !== undefined && value !== null && !Number.isNaN(Number(value))) {
+        const padCfg = (facia && facia.pads && facia.pads[action]) || {};
+        const niceLbl = (padCfg.label || '').trim() || action.replace(/_seg_/, ' #');
+        segEls.forEach(el => {
+          el.classList.add(cls);
+          let px = 0, py = 0, badgeTxt = niceLbl;
+          if (el.getBBox) {
+            const bb = el.getBBox();
+            px = bb.x + bb.width / 2;
+            py = bb.y + bb.height / 2;
+          }
+          const sDegAttr = el.getAttribute('data-sdeg'), eDegAttr = el.getAttribute('data-edeg');
+          if (sDegAttr !== null && eDegAttr !== null) {
+            const cxR = Number(el.getAttribute('data-cx') || 95), cyR = Number(el.getAttribute('data-cy') || 85);
+            const rInR = Number(el.getAttribute('data-rin') || 30), rOutR = Number(el.getAttribute('data-rout') || 42);
+            const sD = Number(sDegAttr), eD = Number(eDegAttr);
+            let targetDeg = (sD + eD) / 2;
+            if (padCfg.segmentMode === 'slider' && value !== undefined && value !== null && !Number.isNaN(Number(value))) {
               const sMin = Number(padCfg.sliderMin ?? 0), sMax = Number(padCfg.sliderMax ?? 100);
               const vClamped = Math.max(Math.min(sMin, sMax), Math.min(Math.max(sMin, sMax), Number(value)));
               const frac = Math.abs(sMax - sMin) > 0.1 ? Math.max(0, Math.min(1, (vClamped - sMin) / (sMax - sMin))) : 0.5;
