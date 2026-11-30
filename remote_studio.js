@@ -121,6 +121,20 @@
       }
     });
 
+    if (window.__mlrsMountedStages) {
+      window.__mlrsMountedStages.forEach(stApi => {
+        if (!stApi || !stApi.svgEl || !stApi.svgEl.isConnected) return;
+        const matchHex = !stApi.hexId || stApi.hexId === '0X0000' || stApi.hexId === hex || (payload.linkedHex && stApi.hexId === payload.linkedHex);
+        if (matchHex && typeof stApi.pulseAction === 'function') {
+          let pAct = rawAct, pVal = payload.value;
+          if (stApi.touchZones && typeof root !== 'undefined' && window.MiLightRemoteStudio && window.MiLightRemoteStudio.resolvePhysicalToCustomAction) {
+            const conv = window.MiLightRemoteStudio.resolvePhysicalToCustomAction(rawAct, payload.value, zone, stApi.touchZones, stApi.calibration);
+            if (conv && conv.converted) { pAct = conv.action; pVal = conv.value; }
+          }
+          try { stApi.pulseAction(pAct, zone, payload.source !== 'ui', pVal); } catch (_) {}
+        }
+      });
+    }
     targets.forEach(t => {
       t.classList.remove('mlrs-rf-pulse');
       try { void t.getBoundingClientRect(); } catch (_) {}
@@ -697,7 +711,19 @@
           if (typeof opts.onSelectPad === 'function') opts.onSelectPad(pKey, act, z);
         };
       });
-      return { pulseAction, setActiveZone: (z) => { activeZone = Number(z); updateZoneHighlight(); } };
+          const stageApi = {
+      svgEl,
+      hexId: String(opts.hexId || (model && model.hex) || '').toUpperCase(),
+      modelId: String((model && (model.baseModel || model.base || model.id)) || '').toUpperCase(),
+      touchZones: tz,
+      calibration: cal,
+      pulseAction,
+      setActiveZone: (z) => { activeZone = Number(z); updateZoneHighlight(); }
+    };
+    if (!window.__mlrsMountedStages) window.__mlrsMountedStages = new Set();
+    window.__mlrsMountedStages.forEach(s => { if (!s.svgEl || !s.svgEl.isConnected) window.__mlrsMountedStages.delete(s); });
+    window.__mlrsMountedStages.add(stageApi);
+    return stageApi;
     }
 
     // Helper for All Segmented Sliders, Step-Cycle Pads & Long-Hold Buttons
@@ -1022,7 +1048,19 @@
       attachPadInteraction(el, pKey, act, fixedZ, fixedVal);
     });
 
-    return { pulseAction, setActiveZone: (z) => { activeZone = Number(z); updateZoneHighlight(); } };
+        const stageApi = {
+      svgEl,
+      hexId: String(opts.hexId || (model && model.hex) || '').toUpperCase(),
+      modelId: String((model && (model.baseModel || model.base || model.id)) || '').toUpperCase(),
+      touchZones: tz,
+      calibration: cal,
+      pulseAction,
+      setActiveZone: (z) => { activeZone = Number(z); updateZoneHighlight(); }
+    };
+    if (!window.__mlrsMountedStages) window.__mlrsMountedStages = new Set();
+    window.__mlrsMountedStages.forEach(s => { if (!s.svgEl || !s.svgEl.isConnected) window.__mlrsMountedStages.delete(s); });
+    window.__mlrsMountedStages.add(stageApi);
+    return stageApi;
   }
 
   // ============================================================================
@@ -2880,7 +2918,7 @@
       const stageBox = backdrop.querySelector('#mlrsCanvasStage');
       const refreshStageOnly = () => {
         mountInteractiveStage(stageBox, {
-          model, uid: 'facia_editor_svg', maxHeight: isFullscreen ? 'min(78vh, 820px)' : 'min(66vh, 590px)',
+          model, hexId, uid: 'facia_editor_svg', maxHeight: isFullscreen ? 'min(78vh, 820px)' : 'min(66vh, 590px)',
           squareHeight: isFullscreen ? 'min(70vh, 720px)' : 'min(56vh, 500px)',
           facia: draft, touchZones: tz, calibration: cal, activeZone,
           editMode: mode === 'edit', selectedPadKey: mode === 'edit' ? selectedPadKey : null,

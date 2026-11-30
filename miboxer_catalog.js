@@ -93,8 +93,8 @@
       <linearGradient id="hrgb_${u}" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#ef4444"/><stop offset="20%" stop-color="#eab308"/><stop offset="42%" stop-color="#22c55e"/><stop offset="65%" stop-color="#06b6d4"/><stop offset="84%" stop-color="#2563eb"/><stop offset="100%" stop-color="#dc2626"/></linearGradient>
       <linearGradient id="dual_top_${u}" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#facc15"/><stop offset="55%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#7dd3fc"/></linearGradient>
       <linearGradient id="dual_bot_${u}" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#b91c1c"/><stop offset="50%" stop-color="#ef4444"/><stop offset="100%" stop-color="#fee2e2"/></linearGradient>
-      <linearGradient id="hsatfade_${u}" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#ffffff" stop-opacity="0"/><stop offset="55%" stop-color="#ffffff" stop-opacity="0.35"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0.96"/></linearGradient>
-      <linearGradient id="vsat_rgb_${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#eab308"/><stop offset="28%" stop-color="#ef4444"/><stop offset="68%" stop-color="#16a34a"/><stop offset="100%" stop-color="#064e3b"/></linearGradient>
+      <linearGradient id="hsatfade_${u}" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#ffffff" stop-opacity="0"/><stop offset="46%" stop-color="#ffffff" stop-opacity="0.18"/><stop offset="62%" stop-color="#ffffff" stop-opacity="0.92"/><stop offset="100%" stop-color="#fef08a" stop-opacity="0.98"/></linearGradient>
+      <linearGradient id="vsat_rgb_${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="18%" stop-color="#0284c7"/><stop offset="42%" stop-color="#16a34a"/><stop offset="68%" stop-color="#eab308"/><stop offset="88%" stop-color="#dc2626"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient>
     <radialGradient id="b8led_${u}" cx="50%" cy="50%" r="50%">
         <stop offset="0%" stop-color="#ef4444" stop-opacity="0.72"/>
         <stop offset="65%" stop-color="#ef4444" stop-opacity="0.32"/>
@@ -120,15 +120,44 @@
     return out + `</g>`;
   }
 
-  // Smooth 36-segment color wheel matching MiBoxer photo orientation (purple/blue top, green right, yellow bottom, red left)
-  function colorRing(cx, cy, r, sw){
-    const cols = ['#ef4444','#dc2626','#be123c','#9d174d','#86198f','#6b21a8','#5b21b6','#4338ca','#1d4ed8','#0284c7','#0891b2','#06b6d4','#0d9488','#10b981','#16a34a','#22c55e','#65a30d','#84cc16','#eab308','#facc15','#f59e0b','#f97316','#ea580c','#ef4444'];
-    const n = cols.length, circ = 2 * Math.PI * r, seg = circ / n;
-    // Offset so index 0 (red) starts at ~7:30 o'clock going clockwise through purple(top)->blue->green(right)->yellow(bottom)
-    const rot = 145;
-    return `<g transform="rotate(${rot} ${cx} ${cy})">` + cols.map((c,i) =>
-      `<circle class="mbx-hit" data-act="hue" data-val="${Math.round((i/n)*360)}" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-dasharray="${(seg+0.9).toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-i*seg).toFixed(2)}" style="cursor:pointer"/>`
-    ).join('') + `</g>`;
+  // Ultra-smooth 120-step continuous color wheel matching real MiBoxer glass orientation (Royal Blue 12h, Cyan/Green 3h, Yellow 6h, Red 7:30, Violet 10h)
+  function colorRing(cx, cy, r, sw, extraAttrs){
+    const stops = [
+      [0,   [30, 58, 138]],   // 12:00 Deep Royal Blue
+      [35,  [2, 132, 199]],   // 1:10  Cerulean Blue
+      [68,  [6, 182, 212]],   // 2:15  Cyan
+      [105, [16, 185, 129]],  // 3:30  Emerald
+      [135, [34, 197, 94]],   // 4:30  Green
+      [162, [132, 204, 22]],  // 5:25  Lime
+      [182, [250, 204, 21]],  // 6:00  Pure Yellow
+      [206, [249, 115, 22]],  // 6:50  Orange
+      [232, [239, 68, 68]],   // 7:45  Vivid Red
+      [265, [219, 39, 119]],  // 8:50  Magenta / Rose
+      [305, [126, 34, 206]],  // 10:10 Purple
+      [335, [67, 56, 202]],   // 11:10 Indigo
+      [360, [30, 58, 138]]    // 12:00 Wrap
+    ];
+    const sampleRgb = (deg) => {
+      for (let i = 0; i < stops.length - 1; i++) {
+        const [d0, c0] = stops[i], [d1, c1] = stops[i + 1];
+        if (deg >= d0 && deg <= d1) {
+          const t = (deg - d0) / Math.max(0.001, d1 - d0);
+          return `rgb(${Math.round(c0[0]+(c1[0]-c0[0])*t)},${Math.round(c0[1]+(c1[1]-c0[1])*t)},${Math.round(c0[2]+(c1[2]-c0[2])*t)})`;
+        }
+      }
+      return 'rgb(30,58,138)';
+    };
+    const n = 120, step = 360 / n;
+    const rIn = Math.max(4, r - sw / 2), rOut = r + sw / 2;
+    let wedges = '<g pointer-events="none">';
+    for (let i = 0; i < n; i++) {
+      const a0 = i * step, a1 = (i + 1) * step + 0.55;
+      wedges += `<path d="${ringWedgePath(cx, cy, rIn, rOut, a0, a1)}" fill="${sampleRgb(a0 + step * 0.5)}"/>`;
+    }
+    wedges += '</g>';
+    const hitAttrs = extraAttrs || 'data-act="hue" data-val="0"';
+    wedges += `<circle class="mbx-hit" ${hitAttrs} data-rin="${rIn.toFixed(1)}" data-rout="${rOut.toFixed(1)}" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(0,0,0,0.001)" stroke-width="${sw}" pointer-events="stroke" style="cursor:pointer"/>`;
+    return wedges;
   }
 
   // Blue brightness pill with graduated dots + sun icon (B8, B0, FUT089, FUT100, FUT088, FUT092)
@@ -1749,10 +1778,10 @@
     const m = typeof model === 'string' ? (MODELS.find(x => x.id === model) || MODELS[0]) : (model || MODELS[0]);
     if (m.layout === 'b8') {
       const slots = [
-        { key: 'sat_bar', type: 'vbar', surf: 'sat_bar', act: 'saturation', x: 23, y: 42, w: 15, h: 86, label: 'SAT' },
-        { key: 'hue_ring', type: 'ring', surf: 'hue_ring', act: 'hue', cx: 95, cy: 85, rIn: 21, rOut: 43, label: 'COLOR' },
+        { key: 'sat_bar', type: 'vbar', surf: 'sat_bar', act: 'saturation', x: 24, y: 42, w: 13, h: 86, label: 'SAT' },
+        { key: 'hue_ring', type: 'ring', surf: 'hue_ring', act: 'hue', cx: 95, cy: 85, rIn: 30, rOut: 42, label: 'COLOR' },
         { key: 'center_w', type: 'circle', act: 'set_white', cx: 95, cy: 85, r: 14.5, label: 'W' },
-        { key: 'bri_bar', type: 'vbar', surf: 'bri_bar', act: 'brightness', x: 152, y: 42, w: 15, h: 86, label: 'DIM' }
+        { key: 'bri_bar', type: 'vbar', surf: 'bri_bar', act: 'brightness', x: 152, y: 42, w: 13, h: 86, label: 'DIM' }
       ];
       [['btn_on','ON','on'],['btn_off','OFF','off'],['btn_sdn','S-','mode_speed_down'],['btn_m','M','mode'],['btn_sup','S+','mode_speed_up']].forEach(([k,l,a], i) => {
         slots.push({ key: k, type: 'rect', act: a, x: 21 + i * 30.5, y: 146, w: 26.5, h: 19, rx: 3.5, label: l });
@@ -1983,7 +2012,7 @@
     const tz = o.touchZones || {};
     const u = m.id.replace(/[^a-zA-Z0-9]/g, '') + '_' + (o.uid || 'st');
 
-    let defs = `<defs>
+    let defs = sharedDefs(u).replace("</defs>", "") + `
       <linearGradient id="st_rgb_${u}" x1="0" y1="0" x2="1" y2="0">
         <stop offset="0%" stop-color="#ef4444"/><stop offset="20%" stop-color="#eab308"/><stop offset="40%" stop-color="#22c55e"/>
         <stop offset="60%" stop-color="#06b6d4"/><stop offset="80%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#ec4899"/>
@@ -2773,11 +2802,7 @@
           body += `<circle class="mbx-hit" data-act="hue" data-pad-key="${s.key}" cx="${s.cx}" cy="${s.cy}" r="${rMid}" fill="none" stroke="${col.ink}" stroke-width="${facia.sliderStyle === 'minimal' ? 1.5 : rw * 0.55}" ${facia.sliderStyle === 'mono_ticks' ? 'stroke-dasharray="2.2 3.2"' : ''} opacity="${facia.sliderStyle === 'minimal' ? 0.5 : 0.75}" style="cursor:pointer"/>`;
           body += `<circle class="mbx-hit" data-act="hue" data-pad-key="${s.key}" data-rin="${s.rIn}" data-rout="${s.rOut}" cx="${s.cx}" cy="${s.cy}" r="${rMid}" fill="none" stroke="transparent" stroke-width="${rw}" pointer-events="stroke" style="cursor:pointer"/>`;
         } else {
-          const cols12 = ['#ef4444','#f97316','#eab308','#84cc16','#22c55e','#14b8a6','#06b6d4','#3b82f6','#6366f1','#a855f7','#ec4899','#f43f5e'];
-          for (let i = 0; i < 12; i++) {
-            body += `<path d="${ringWedgePath(s.cx, s.cy, s.rIn, s.rOut, i * 30, (i + 1) * 30 + 0.6)}" fill="${cols12[i]}" pointer-events="none"/>`;
-          }
-          body += `<circle class="mbx-hit" data-act="hue" data-pad-key="${s.key}" data-rin="${s.rIn}" data-rout="${s.rOut}" cx="${s.cx}" cy="${s.cy}" r="${rMid}" fill="none" stroke="transparent" stroke-width="${rw}" pointer-events="stroke" style="cursor:pointer"/>`;
+          body += colorRing(s.cx, s.cy, rMid, rw, `data-act="hue" data-pad-key="${s.key}"`);
         }
         if (selKey === s.key) body += `<circle cx="${s.cx}" cy="${s.cy}" r="${s.rOut + 2}" fill="none" stroke="${col.accent}" stroke-width="1.8" stroke-dasharray="3 1.5" pointer-events="none"/>`;
         return;
@@ -2847,6 +2872,15 @@
           (cfg.icon && cfg.icon !== 'none') || (cfg.iconEnd && cfg.iconEnd !== 'none') ||
           cfg.style || isMono || darkPreview || pc.lum
         );
+        if (!hasCustomLook && !isMono && !darkPreview && facia.sliderStyle !== 'mono_ticks' && facia.sliderStyle !== 'minimal' && vert && (s.act === 'saturation' || s.act === 'brightness')) {
+          if (s.act === 'saturation') {
+            body += vSatPill2D(s.x, s.y, s.w, s.h, u, col.padStroke).replace('class="mbx-hit" data-act="saturation"', `class="mbx-hit" data-act="saturation" data-pad-key="${s.key}"`);
+          } else {
+            body += blueBriPillV(s.x, s.y, s.w, s.h).replace('class="mbx-hit" data-act="brightness"', `class="mbx-hit" data-act="brightness" data-pad-key="${s.key}"`);
+          }
+          if (selKey === s.key) body += selRingRect(s.x, s.y, s.w, s.h, Math.min(6, s.w / 2));
+          return;
+        }
         let gradFill = pc.fill;
         if (!hasCustomLook && !isMono && facia.sliderStyle !== 'mono_ticks' && facia.sliderStyle !== 'minimal') {
           if (s.act === 'hue') gradFill = `url(#st_rgb_${u})`;
@@ -3061,6 +3095,50 @@
     // 2. 8-ZONE B8: Standardised 8-Room Icons + Segmented Device Ring / Sliders!
     if (m.layout === 'b8') {
       return [
+        {
+          id: 'b8_petal_zone1_3d_home',
+          name: 'Petal Hybrid: Zone-1 Whole 3D Home (6-Petal Ring + Split Bars)',
+          desc: 'Controls every 3D Smart Home device from Zone 1 over the Botanical Petal graphic: Curtains, Blinds, Split AC, Ceiling Fan, Radiator, Sprinklers, Garage, Gate, Lights & Scenes!',
+          touch_zones: {
+            hue_ring: { enabled: true, segments: 6, offset_deg: -30, zone_mask: 65535, labels: ['Curtains','Blinds','Split AC','Fan 1-6','Radiator','Lawn'] },
+            sat_bar:  { enabled: true, segments: 2, offset_deg: 0,   zone_mask: 65535, labels: ['Gate','Garage'] },
+            bri_bar:  { enabled: false, segments: 4, offset_deg: 0,  zone_mask: 65535, labels: ['','','',''] },
+            cct_bar:  { enabled: false, segments: 4, offset_deg: 0,  zone_mask: 65535, labels: ['','','',''] }
+          },
+          facia: {
+            v: 2, enabled: true, theme: 'matte_black', fontFamily: 'geometric', fontScale: 102,
+            panelTitle: '3D SMART HOME • ZONE 1', defaultPadStyle: 'dark_pill', showLedPinhole: true, hideLogo: true,
+            luminous: { enabled: true, border: true, header: true, slots: true },
+            bgImage: { presetId: 'sunflower_auto', name: 'Dual-Petal Sunflower', dataUrl: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg"/>', fit: 'stretch', scale: 100, x: 0, y: 0, opacity: 96, padAlpha: 20 },
+            pads: {
+              hue_seg_1: { style: 'minimal', color: '#0f172a', sliderTrackColor: '#0f172a', icon: 'curtains', iconEnd: 'sun', iconPos: 'both', label: 'Curtains', sublabel: '0→100%', segmentMode: 'slider', sliderMin: 0, sliderMax: 100, sliderPitch: 2.0, sliderArrows: 'chevron', luminous: true },
+              hue_seg_2: { style: 'minimal', color: '#0f172a', sliderTrackColor: '#0f172a', icon: 'blinds', iconEnd: 'moon', iconPos: 'both', label: 'Blinds', sublabel: '100→0%', segmentMode: 'slider', sliderMin: 100, sliderMax: 0, sliderPitch: 2.0, sliderArrows: 'triangle', luminous: true },
+              hue_seg_3: { style: 'minimal', color: '#0f172a', icon: 'ac', iconPos: 'top', label: 'Split AC', sublabel: '1-5 • Hold', multifunc: { enabled: true, steps: 5, unit: 'Temp' }, luminous: true },
+              hue_seg_4: { style: 'minimal', color: '#0f172a', icon: 'fan', iconPos: 'top', label: 'Fan 1-6', sublabel: '1-6 • Hold', multifunc: { enabled: true, steps: 6, unit: 'Spd' }, luminous: true },
+              hue_seg_5: { style: 'minimal', color: '#0f172a', icon: 'heater', iconPos: 'top', label: 'Radiator', sublabel: '1-4 • Heat', multifunc: { enabled: true, steps: 4, unit: 'Vlv' }, luminous: true },
+              hue_seg_6: { style: 'minimal', color: '#0f172a', sliderTrackColor: '#0f172a', icon: 'sprinkler', iconEnd: 'sun', iconPos: 'both', label: 'Lawn', sublabel: '0→100%', segmentMode: 'slider', sliderMin: 0, sliderMax: 100, sliderPitch: 2.0, sliderArrows: 'dots', luminous: true },
+              sat_seg_2: { style: 'minimal', color: '#0f172a', icon: 'garage_door', iconPos: 'top', label: 'Garage' },
+              sat_seg_1: { style: 'minimal', color: '#0f172a', icon: 'gate', iconPos: 'top', label: 'Gate' },
+              bri_bar:   { customTrack: true, style: 'dark_pill', icon: 'moon', iconEnd: 'sun', iconPos: 'both', label: 'Lights', sublabel: '5→100%', segmentMode: 'slider', sliderMin: 5, sliderMax: 100, sliderPitch: 2.0, sliderArrows: 'chevron', luminous: true },
+              center_w:  { style: 'dark_pill', icon: 'sun', label: 'Daylight' },
+              btn_on:    { style: 'dark_pill', icon: 'power', label: 'All ON', luminous: true },
+              btn_off:   { style: 'dark_pill', icon: 'moon', label: 'All OFF' },
+              btn_sdn:   { style: 'dark_pill', icon: 'curtains', label: 'Drapes' },
+              btn_m:     { style: 'dark_pill', icon: 'sparkles', label: 'Party FX' },
+              btn_sup:   { style: 'dark_pill', icon: 'fan', label: 'Breeze' },
+              zone_0:    { style: 'dark_pill', icon: 'home_all', label: 'Estate' },
+              zone_1:    { style: 'dark_pill', icon: 'home_all', label: '3D Home', luminous: true },
+              zone_2:    { style: 'dark_pill', icon: 'blinds', label: 'Study' },
+              zone_3:    { style: 'dark_pill', icon: 'ac', label: 'Bed AC' },
+              zone_4:    { style: 'dark_pill', icon: 'fan', label: 'Lounge' },
+              btn_60s:   { style: 'dark_pill', icon: 'shield_home', label: 'Lockdown' },
+              zone_5:    { style: 'dark_pill', icon: 'heater', label: 'Hall' },
+              zone_6:    { style: 'dark_pill', icon: 'garage_door', label: 'Garage' },
+              zone_7:    { style: 'dark_pill', icon: 'gate', label: 'Gate' },
+              zone_8:    { style: 'dark_pill', icon: 'sprinkler', label: 'Garden' }
+            }
+          }
+        },
         {
           id: 'b8_hybrid_arc_and_bar_sliders',
           name: 'Hybrid Arc + Straight Sliders Showcase (0–100% & 100–0%)',
