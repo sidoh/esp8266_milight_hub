@@ -621,51 +621,36 @@
       </svg>`;
     }
 
-    // ---------------- 9. FUT089 (8-Zone, White & Black) & FUT089S (6-Zone + 4 Scenes) — Physical Handheld Layout ----------------
+    // ---------------- 9. FUT089 (8-Zone, White & Black) & FUT089S (6-Zone + 4 Scenes) — Matched to FUT089/089S_EN_V1.0.pdf ----------------
     if(m.layout === 'fut089'){
-      const maxZones = m.sixZone ? 6 : 8;
-      let zoneRows = '';
-      for(let z=1; z<=maxZones; z++){
-        const zx = 18 + (z-1)*11.5;
-        const onActive = (az===z) ? ' stroke="#f59e0b" stroke-width="1.6"' : '';
-        zoneRows += `<g class="mbx-hit" data-zone="${z}" data-act="zone_on" style="cursor:pointer">
-          <rect x="${zx.toFixed(1)}" y="178" width="9.5" height="14" rx="2" fill="${p.keyFill}" stroke="${p.keyStr}" stroke-width="0.8"${onActive}/>
-          <text x="${(zx+4.75).toFixed(1)}" y="184.5" text-anchor="middle" fill="${p.txt}" font-size="4.6" font-weight="700">${z}</text>
-          <line x1="${(zx+4.75).toFixed(1)}" y1="186.5" x2="${(zx+4.75).toFixed(1)}" y2="190" stroke="${p.txt}" stroke-width="0.9" stroke-linecap="round"/>
-        </g>`;
-        zoneRows += `<g class="mbx-hit" data-zone="${z}" data-act="zone_off" style="cursor:pointer">
-          <rect x="${zx.toFixed(1)}" y="196" width="9.5" height="14" rx="2" fill="${p.keyFill}" stroke="${p.keyStr}" stroke-width="0.8"/>
-          <text x="${(zx+4.75).toFixed(1)}" y="202.5" text-anchor="middle" fill="${p.txt}" font-size="4.6" font-weight="700">${z}</text>
-          <circle cx="${(zx+4.75).toFixed(1)}" cy="206.5" r="1.8" fill="none" stroke="${p.txt}" stroke-width="0.85"/>
-        </g>`;
+      let zGrid = '';
+      const maxPairs = m.sixZone ? 3 : 4;
+      for(let r=0; r<maxPairs; r++){
+        const zL = r*2 + 1, zR = r*2 + 2;
+        zGrid += hZoneRocker(22, 178 + r*17, 38, 14, zL, String(zL), az===zL, p);
+        zGrid += hZoneRocker(64, 178 + r*17, 38, 14, zR, String(zR), az===zR, p);
       }
-      const extraRow = m.sixZone
-        ? `${sceneSlotPair(20, 216, 42, 14, '1', '2', p)}${sceneSlotPair(66, 216, 42, 14, '3', '4', p)}`
-        : '';
-      return `<svg viewBox="0 0 128 292" width="${Math.round(128*sc)}" height="${Math.round(292*sc)}">
+      if(m.sixZone){
+        zGrid += sceneSlotPair(22, 178 + 3*17, 38, 14, '1', '2', p);
+        zGrid += sceneSlotPair(64, 178 + 3*17, 38, 14, '3', '4', p);
+      }
+      return `<svg viewBox="0 0 124 288" width="${Math.round(124*sc)}" height="${Math.round(288*sc)}">
         ${sharedDefs(u)}
-        <path d="M 24 4 L 104 4 L 114 26 L 114 266 L 102 286 L 26 286 L 14 266 L 14 26 Z" fill="${p.body}" stroke="${p.bezel}" stroke-width="2" stroke-linejoin="round"/>
-        <circle cx="64" cy="13" r="3" fill="#ef4444"/>
-        <g class="mbx-hit" data-zone="0" data-act="zone_on" style="cursor:pointer">
-          <circle cx="34" cy="30" r="10" fill="#ef4444" stroke="${p.keyStr}" stroke-width="1"/>
-          <text x="34" y="32.5" text-anchor="middle" fill="#ffffff" font-size="6.8" font-weight="700">ON</text>
-        </g>
-        <g class="mbx-hit" data-zone="0" data-act="zone_off" style="cursor:pointer">
-          <circle cx="94" cy="30" r="10" fill="${p.keyFill}" stroke="${p.keyStr}" stroke-width="1"/>
-          <text x="94" y="32.5" text-anchor="middle" fill="${p.txt}" font-size="6.8" font-weight="700">OFF</text>
-        </g>
-        ${colorRing(64, 74, 28, 11)}
-        ${blueBriPillH(20, 112, 88, 9)}
-        ${dualCctSatPillH(20, 127, 88, 9, u)}
-        ${keyBox(20, 143, 19, 14, 'W', 'set_white', p, {fs:6.8, rx:2.5})}
-        ${keyBox(43, 143, 19, 14, 'M', 'mode', p, {fs:6.8, rx:2.5})}
-        ${keyBox(66, 143, 19, 14, 'S-', 'mode_speed_down', p, {fs:6.8, rx:2.5})}
-        ${keyBox(89, 143, 19, 14, 'S+', 'mode_speed_up', p, {fs:6.8, rx:2.5})}
-        <text x="14.5" y="187" text-anchor="end" fill="${p.muted}" font-size="5.2" font-weight="700">|</text>
-        <text x="14.5" y="205" text-anchor="end" fill="${p.muted}" font-size="5.2" font-weight="700">O</text>
-        ${zoneRows}
-        ${extraRow}
-        <text x="64" y="276" text-anchor="middle" fill="${p.txt}" font-size="8" font-family="serif" font-weight="700">Mi•Light®</text>
+        <!-- 47x153mm slim rectangular body with authentic corner radius -->
+        <rect x="12" y="4" width="100" height="280" rx="15" fill="${p.body}" stroke="${p.bezel}" stroke-width="2"/>
+        ${colorRing(62, 50, 27, 11.5)}
+        <circle cx="62" cy="50" r="15.5" fill="${p.body}"/>
+        <circle cx="62" cy="50" r="4.2" fill="none" stroke="${p.keyStr}" stroke-width="0.9"/>
+        ${dualCctSatPillH(22, 95, 80, 9.5, u)}
+        ${blueBriPillH(22, 115, 80, 9.5)}
+        ${keyBox(22, 136, 24, 15, 'ON', 'zone_on', p, {zone:0, fs:7, rx:2.5})}
+        ${keyBox(50, 136, 24, 15, 'W', 'set_white', p, {fs:7, rx:2.5})}
+        ${keyBox(78, 136, 24, 15, 'OFF', 'zone_off', p, {zone:0, fs:7, rx:2.5})}
+        ${keyBox(22, 154, 24, 15, 'S-', 'mode_speed_down', p, {fs:7, rx:2.5})}
+        ${keyBox(50, 154, 24, 15, 'M', 'mode', p, {fs:7, rx:2.5})}
+        ${keyBox(78, 154, 24, 15, 'S+', 'mode_speed_up', p, {fs:7, rx:2.5})}
+        ${zGrid}
+        <text x="62" y="266" text-anchor="middle" fill="${p.txt}" font-size="8.2" font-family="serif" font-weight="700">Mi•Light®</text>
       </svg>`;
     }
 
@@ -1932,22 +1917,22 @@
 
     if (m.layout === 'fut089') {
       const slots = [
-        { key: 'btn_on',   type: 'rect', act: 'on',  x: 24, y: 24, w: 46, h: 20, rx: 10, label: 'ALL ON' },
-        { key: 'btn_off',  type: 'rect', act: 'off', x: 90, y: 24, w: 46, h: 20, rx: 10, label: 'ALL OFF' },
-        { key: 'hue_ring', type: 'ring', surf: 'hue_ring', act: 'hue', cx: 80, cy: 86, rIn: 19, rOut: 38, label: 'COLOR' },
-        { key: 'center_w', type: 'circle', act: 'set_white', cx: 80, cy: 86, r: 13, label: 'W' },
-        { key: 'bri_bar',  type: 'hbar', surf: 'bri_bar', act: 'brightness', x: 24, y: 132, w: 112, h: 15, label: 'BRIGHTNESS' },
-        { key: 'cct_bar',  type: 'hbar', surf: 'cct_bar', act: 'kelvin',     x: 24, y: 153, w: 112, h: 15, label: 'WARM / COOL' },
-        { key: 'btn_sdn',  type: 'rect', act: 'mode_speed_down', x: 24, y: 175, w: 34, h: 18, rx: 4, label: 'S-' },
-        { key: 'btn_m',    type: 'rect', act: 'mode',            x: 63, y: 175, w: 34, h: 18, rx: 4, label: 'M' },
-        { key: 'btn_sup',  type: 'rect', act: 'mode_speed_up',   x: 102, y: 175, w: 34, h: 18, rx: 4, label: 'S+' }
+        { key: 'hue_ring', type: 'ring', surf: 'hue_ring', act: 'hue', cx: 62, cy: 50, rIn: 16, rOut: 33, label: 'COLOR' },
+        { key: 'cct_bar',  type: 'hbar', surf: 'cct_bar', act: 'kelvin',     x: 22, y: 95,  w: 80, h: 10, label: 'CCT / SAT' },
+        { key: 'bri_bar',  type: 'hbar', surf: 'bri_bar', act: 'brightness', x: 22, y: 115, w: 80, h: 10, label: 'BRIGHTNESS' },
+        { key: 'btn_on',   type: 'rect', act: 'on',              x: 22, y: 136, w: 24, h: 15, rx: 2.5, label: 'ON' },
+        { key: 'btn_w',    type: 'rect', act: 'set_white',       x: 50, y: 136, w: 24, h: 15, rx: 2.5, label: 'W' },
+        { key: 'btn_off',  type: 'rect', act: 'off',             x: 78, y: 136, w: 24, h: 15, rx: 2.5, label: 'OFF' },
+        { key: 'btn_sdn',  type: 'rect', act: 'mode_speed_down', x: 22, y: 154, w: 24, h: 15, rx: 2.5, label: 'S-' },
+        { key: 'btn_m',    type: 'rect', act: 'mode',            x: 50, y: 154, w: 24, h: 15, rx: 2.5, label: 'M' },
+        { key: 'btn_sup',  type: 'rect', act: 'mode_speed_up',   x: 78, y: 154, w: 24, h: 15, rx: 2.5, label: 'S+' }
       ];
-      for (let z = 1; z <= 8; z++) {
-        const row = z <= 4 ? 0 : 1;
-        const colIdx = (z - 1) % 4;
-        slots.push({ key: `zone_${z}`, type: 'rocker', act: 'zone', zone: z, x: 24 + colIdx * 29, y: 200 + row * 44, w: 25, h: 38, rx: 5, label: `${z}` });
+      for (let r = 0; r < 4; r++) {
+        const zL = r * 2 + 1, zR = r * 2 + 2;
+        slots.push({ key: `zone_${zL}`, type: 'rocker', act: 'zone', zone: zL, x: 22, y: 178 + r * 17, w: 38, h: 14, rx: 2.5, label: `${zL}` });
+        slots.push({ key: `zone_${zR}`, type: 'rocker', act: 'zone', zone: zR, x: 64, y: 178 + r * 17, w: 38, h: 14, rx: 2.5, label: `${zR}` });
       }
-      return { vw: 160, vh: 300, outer: { x: 10, y: 6, w: 140, h: 288, rx: 22 }, glass: { x: 14, y: 10, w: 132, h: 280, rx: 19 }, titleY: 19, slots };
+      return { vw: 124, vh: 288, outer: { x: 12, y: 4, w: 100, h: 280, rx: 15 }, glass: { x: 15, y: 7, w: 94, h: 274, rx: 13 }, titleY: 16, slots };
     }
 
     if (m.layout === 'fut092' || m.layout === 'c_wheel' || m.layout === 'c_slot') {
