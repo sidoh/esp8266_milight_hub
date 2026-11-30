@@ -70,53 +70,84 @@
     }
     return `<svg viewBox="0 0 ${total} ${total}" width="96" height="96" aria-label="Mobile Fullscreen Remote QR">${rects}</svg>`;
   }
+  function _collectAllRoots(extraRoot) {
+    const roots = [document];
+    if (extraRoot && !roots.includes(extraRoot)) roots.push(extraRoot);
+    document.querySelectorAll('*').forEach(el => {
+      if (el.shadowRoot && !roots.includes(el.shadowRoot)) roots.push(el.shadowRoot);
+    });
+    return roots;
+  }
+
   window.mlrsPulsePhysicalPress = function(payload) {
     if (!payload) return;
     mlrsLastLivePress = Object.assign({ ts: Date.now() }, payload);
     const hex = String(payload.hex || payload.sourceHex || '').toUpperCase();
     const zone = payload.zone;
-    const act = payload.action || payload.last || '';
-    const targets = [];
-    if (hex) {
-      targets.push(...document.querySelectorAll(`[data-remote-hex="${hex}"], [data-hex="${hex}"]`));
-    }
-    const stageRoot = document.getElementById('mlrsCanvasStage');
-    if (stageRoot) {
-      let el = null;
-      if (zone !== undefined && zone !== null && act) {
-        el = stageRoot.querySelector(`.mbx-hit[data-zone="${zone}"][data-act="${act}"]`);
+    const rawAct = String(payload.action || payload.last || '').toLowerCase();
+    const actAliases = rawAct === 'on' ? ['on', 'zone_on'] : rawAct === 'off' ? ['off', 'zone_off'] : [rawAct];
+    const roots = _collectAllRoots(payload.rootEl);
+    const targets = new Set();
+
+    roots.forEach(rt => {
+      if (hex) {
+        rt.querySelectorAll(`[data-remote-hex="${hex}"], [data-hex="${hex}"], [data-hex-up="${hex}"]`).forEach(el => targets.add(el));
       }
-      if (!el && act) {
-        el = stageRoot.querySelector(`.mbx-hit[data-act="${act}"]`);
+      const stages = [
+        ...rt.querySelectorAll('#mlrsCanvasStage, #mlrsModalStage, .mlrs-preview-svg, .modal-svg-stage, [data-live-remote-stage]')
+      ];
+      if (hex) {
+        rt.querySelectorAll(`[data-hex-up="${hex}"] svg, [data-remote-hex="${hex}"] svg`).forEach(s => stages.push(s));
       }
-      if (!el && zone !== undefined && zone !== null) {
-        el = stageRoot.querySelector(`.mbx-hit[data-zone="${zone}"]`);
+      stages.forEach(st => {
+        let hit = null;
+        for (const a of actAliases) {
+          if (!a) continue;
+          if (zone !== undefined && zone !== null) {
+            hit = st.querySelector(`.mbx-hit[data-zone="${zone}"][data-act="${a}"], [data-pad-key="zone_${zone}"]`);
+            if (hit) break;
+          }
+          hit = st.querySelector(`.mbx-hit[data-act="${a}"], [data-pad-key="btn_${a}"]`);
+          if (hit) break;
+        }
+        if (!hit && zone !== undefined && zone !== null) {
+          hit = st.querySelector(`.mbx-hit[data-zone="${zone}"], [data-pad-key="zone_${zone}"]`);
+        }
+        if (hit) targets.add(hit);
+      });
+      const banner = rt.getElementById ? rt.getElementById('mlrsTestBanner') : rt.querySelector('#mlrsTestBanner');
+      if (banner && hex) {
+        banner.textContent = `RF Live Press: ${hex}${zone !== undefined ? ' Z' + zone : ''}${rawAct ? ' (' + rawAct + ')' : ''}`;
       }
-      if (el) targets.push(el);
-    }
+    });
+
     targets.forEach(t => {
       t.classList.remove('mlrs-rf-pulse');
-      void t.offsetWidth;
+      try { void t.getBoundingClientRect(); } catch (_) {}
       t.classList.add('mlrs-rf-pulse');
-      setTimeout(() => t.classList.remove('mlrs-rf-pulse'), 2500);
+      clearTimeout(t._mlrsPulseT);
+      t._mlrsPulseT = setTimeout(() => t.classList.remove('mlrs-rf-pulse'), 1800);
     });
-    const banner = document.getElementById('mlrsTestBanner');
-    if (banner && hex) {
-      banner.textContent = `RF Live Press: ${hex}${zone !== undefined ? ' Z' + zone : ''}${act ? ' (' + act + ')' : ''}`;
-    }
   };
   
   // --- Live RF Sniff Poll & Relay Persistence Bridge ---
   if (!window.__mlrsRfSniffPollerStarted) {
     window.__mlrsRfSniffPollerStarted = true;
+    let lastRxCount = -1;
     let lastSniffedSeen = '';
     setInterval(async () => {
+      if (location.port === '8123') return; // HA uses real-time WebSocket milight_remote_event
       try {
-        const res = await fetch('http://192.168.7.121/about', { cache: 'no-store' });
+        const hubOrigin = (location.port === '' || location.port === '80') ? '' : 'http://192.168.7.121';
+        const res = await fetch(hubOrigin + '/about', { cache: 'no-store' });
         if (!res.ok) return;
         const data = await res.json();
-        const sniffed = data && data.radio2 && data.radio2.last_sniffed;
-        if (sniffed && sniffed !== 'none' && sniffed !== lastSniffedSeen) {
+        const r2 = (data && data.radio2) || {};
+        const sniffed = r2.last_sniffed;
+        const rxCount = Number(r2.rx_packets_decoded ?? -1);
+        if (lastRxCount === -1) { lastRxCount = rxCount; lastSniffedSeen = sniffed || ''; return; }
+        if (sniffed && sniffed !== 'none' && (rxCount !== lastRxCount || sniffed !== lastSniffedSeen)) {
+          lastRxCount = rxCount;
           lastSniffedSeen = sniffed;
           const m = String(sniffed).match(/(0x[0-9A-Fa-f]{4})/i);
           const gm = String(sniffed).match(/grp=(\d+)/i);
@@ -124,12 +155,12 @@
             window.mlrsPulsePhysicalPress({
               hex: m ? m[1].toUpperCase() : '',
               zone: gm ? Number(gm[1]) : undefined,
-              action: sniffed
+              action: String(r2.last_client_cmd || sniffed).includes('"OFF"') ? 'off' : 'on'
             });
           }
         }
       } catch (_) {}
-    }, 800);
+    }, 650);
   }
 
   window.mlrsLifecycleHelpers = {
