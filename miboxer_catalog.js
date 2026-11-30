@@ -3268,14 +3268,14 @@
               hue_seg_2: { style: 'minimal', color: '#0f172a', icon: 'fan',       iconPos: 'top',    label: 'Fan',    sublabel: '1-6 • Hold', multifunc: { enabled: true, steps: 6, unit: 'Spd' }, luminous: true },
               hue_seg_3: { style: 'minimal', color: '#0f172a', sliderTrackColor: '#ffffff', icon: 'blinds', iconEnd: 'moon', iconPos: 'both', label: 'Blinds', sublabel: '100→0% Slide', segmentMode: 'slider', sliderGraphic: 'height', sliderMin: 100, sliderMax: 0, sliderPitch: 2.0, sliderArrows: 'triangle', luminous: true },
               hue_seg_4: { style: 'minimal', color: '#0f172a', icon: 'ac',        iconPos: 'top',    label: 'AC',     sublabel: '1-5 • Hold', multifunc: { enabled: true, steps: 5, unit: 'Temp' }, luminous: true },
-              hue_seg_5: { style: 'minimal', color: '#0f172a', icon: 'speaker',   iconPos: 'top',    label: 'Sonos',  sublabel: '1-5 • Vol',  multifunc: { enabled: true, steps: 5, unit: 'Vol' }, luminous: true },
+              hue_seg_5: { style: 'minimal', color: '#0f172a', icon: 'speaker',   iconPos: 'none',    label: 'Sonos',  sublabel: '1-5 • Vol',  multifunc: { enabled: true, steps: 5, unit: 'Vol' }, luminous: true },
               hue_seg_6: { style: 'minimal', color: '#0f172a', sliderTrackColor: '#ffffff', icon: 'sprinkler', iconEnd: 'sun', iconPos: 'both', label: 'Lawn', sublabel: '0→100% Spray', segmentMode: 'slider', sliderGraphic: 'water_flow', sliderMin: 0, sliderMax: 100, sliderPitch: 2.0, sliderArrows: 'chevron', luminous: true },
               btn_on:    { style: 'dark_pill', icon: 'power',       label: 'Master', luminous: true },
               btn_bri:   { style: 'dark_pill', icon: 'curtains',    label: 'Curtains', luminous: true },
               btn_cct:   { style: 'dark_pill', icon: 'garage_door', label: 'Garage', luminous: true },
               btn_pal:   { style: 'dark_pill', icon: 'gate',        label: 'Gate', luminous: true },
               btn_sat:   { style: 'dark_pill', icon: 'heater',      label: 'Radiator', luminous: true },
-              btn_m:     { style: 'dark_pill', icon: 'sparkles',    label: 'Party FX', luminous: true },
+              btn_m:     { style: 'dark_pill', icon: 'pool',    label: 'Pool', luminous: true },
               btn_dly:   { style: 'dark_pill', icon: 'shield_home', label: 'Lockdown', luminous: true }
             }
           }

@@ -315,7 +315,8 @@
         display: inline-block; width: 11px; height: 11px; border-radius: 50%;
         background: #6ee7b7; box-shadow: 0 0 8px #34d399, 0 0 14px #10b981;
       }
-      .mlrs-stage-card { background: var(--mlrs-bg); border: 1px solid var(--mlrs-border); border-radius: 12px; padding: 20px 28px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+      .mlrs-stage-card { background: var(--mlrs-bg); border: 1px solid var(--mlrs-border); border-radius: 12px; padding: 16px 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; max-width: 100%; flex: 1 1 auto; min-height: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+.mlrs-stage-card svg { width: auto; height: auto; max-width: 100%; max-height: min(68vh, 720px); }
       .mlrs-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 20px; background: var(--mlrs-bg); border-top: 1px solid var(--mlrs-border); }
       .mlrs-btn { background: var(--mlrs-bg); color: var(--mlrs-fg); border: 1px solid var(--mlrs-border); border-radius: 6px; padding: 6px 12px; font-size: 12.5px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
       .mlrs-btn:hover { background: var(--mlrs-hover); }
@@ -1356,6 +1357,8 @@
   }
 
   function openSampleRemotesBrowser(opts) {
+    let savedListScrollTop = 0;
+    let sampleKeyHandler = null;
     injectStudioStyles();
     const o = opts || {};
     const Cat = root.MiBoxerCatalog;
@@ -1374,6 +1377,8 @@
     backdrop.className = 'mlrs-modal-backdrop' + (isHostDark() ? ' mlrs-dark' : '');
 
     function renderBrowser() {
+      const prevList = backdrop.querySelector('#mlrsSampleBaseList');
+      if (prevList) savedListScrollTop = prevList.scrollTop;
       const dims = Cat.getPhysicalDims ? Cat.getPhysicalDims(selectedModel) : { width_mm: 86, height_mm: 86 };
       const caps = describeModelCapabilities(Cat, selectedModel);
       const templates = Cat.getSamplePresetsForModel ? (Cat.getSamplePresetsForModel(selectedModel) || []) : [];
@@ -1409,7 +1414,7 @@
                 <button type="button" class="mlrs-btn ${capFilter === 'sliders' ? 'active-tab' : ''}" data-cap-f="sliders" style="padding:3px 8px;font-size:11px">Sliders</button>
                 <button type="button" class="mlrs-btn ${capFilter === 'zone' ? 'active-tab' : ''}" data-cap-f="zone" style="padding:3px 8px;font-size:11px">Zones</button>
               </div>
-              <div style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px">
+              <div id="mlrsSampleBaseList" tabindex="0" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;outline:none">
                 ${filteredModels.map(m => {
                   const isSel = m.id === selectedModel.id;
                   const d = Cat.getPhysicalDims ? Cat.getPhysicalDims(m) : { width_mm: 86, height_mm: 86 };
@@ -1491,7 +1496,66 @@
         });
       }
 
-      backdrop.querySelector('#mlrsSampleCloseBtn').onclick = () => backdrop.remove();
+      const closeModal = () => {
+        if (sampleKeyHandler) {
+          window.removeEventListener('keydown', sampleKeyHandler, true);
+          document.removeEventListener('keydown', sampleKeyHandler, true);
+          sampleKeyHandler = null;
+        }
+        backdrop.remove();
+      };
+      backdrop.querySelector('#mlrsSampleCloseBtn').onclick = closeModal;
+      if (!sampleKeyHandler) {
+        sampleKeyHandler = (ev) => {
+          if (!document.body.contains(backdrop) && !backdrop.isConnected) {
+            window.removeEventListener('keydown', sampleKeyHandler, true);
+            document.removeEventListener('keydown', sampleKeyHandler, true);
+            sampleKeyHandler = null;
+            return;
+          }
+          if (ev.key === 'Escape') {
+            ev.preventDefault();
+            ev.stopPropagation();
+            closeModal();
+            return;
+          }
+          if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+            const tag = (ev.target && ev.target.tagName || '').toLowerCase();
+            if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+            ev.preventDefault();
+            ev.stopPropagation();
+            if (typeof ev.stopImmediatePropagation === 'function') ev.stopImmediatePropagation();
+            const btns = Array.from(backdrop.querySelectorAll('[data-pick-base]'));
+            if (!btns.length) return;
+            const curIdx = btns.findIndex(b => b.getAttribute('data-pick-base') === selectedModel.id);
+            const nextIdx = ev.key === 'ArrowDown'
+              ? Math.min(btns.length - 1, (curIdx < 0 ? 0 : curIdx + 1))
+              : Math.max(0, (curIdx < 0 ? 0 : curIdx - 1));
+            const targetBtn = btns[nextIdx];
+            const found = list.find(x => x.id === targetBtn.getAttribute('data-pick-base'));
+            if (found) {
+              const listBox = backdrop.querySelector('#mlrsSampleBaseList');
+              if (listBox) savedListScrollTop = listBox.scrollTop;
+              selectedModel = found;
+              selectedTplIdx = 0;
+              testStatus = `Switched to ${found.id}`;
+              renderBrowser();
+              const updatedListBox = backdrop.querySelector('#mlrsSampleBaseList');
+              const updatedBtn = backdrop.querySelector(`[data-pick-base="${found.id}"]`);
+              if (updatedListBox && updatedBtn) {
+                const btnTop = updatedBtn.offsetTop - updatedListBox.offsetTop;
+                const btnBot = btnTop + updatedBtn.offsetHeight;
+                if (btnBot > updatedListBox.scrollTop + updatedListBox.clientHeight) {
+                  updatedListBox.scrollTop = btnBot - updatedListBox.clientHeight + 8;
+                } else if (btnTop < updatedListBox.scrollTop) {
+                  updatedListBox.scrollTop = Math.max(0, btnTop - 8);
+                }
+              }
+            }
+          }
+        };
+        window.addEventListener('keydown', sampleKeyHandler, true);
+      }
       backdrop.querySelectorAll('[data-cap-f]').forEach(b => {
         b.onclick = () => { capFilter = b.getAttribute('data-cap-f'); renderBrowser(); };
       });
@@ -2638,6 +2702,13 @@
                   <input type="text" class="mlrs-input" id="mlrsPadSub" placeholder="Auto (X→Y% / Hold) or custom" value="${curPad.sublabel !== undefined ? curPad.sublabel : ''}"/>
                 </div>
               </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;padding-top:5px;border-top:1px dashed var(--mlrs-border)">
+                <label style="margin:0;font-size:11px;font-weight:600">Label &amp; Icon Colour</label>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <input type="color" id="mlrsPadLabelCol" value="${(curPad.color && /^#[0-9a-fA-F]{6}$/.test(curPad.color)) ? curPad.color : '#0f172a'}" style="width:32px;height:25px;padding:1px;border:1px solid var(--mlrs-border);border-radius:5px;cursor:pointer;background:var(--mlrs-input-bg)" title="Pick custom colour for slot label &amp; icon"/>
+                  <button type="button" class="mlrs-btn ${!curPad.color ? 'active-tab' : ''}" id="mlrsPadLabelColAuto" style="padding:2px 8px;font-size:10.5px">${!curPad.color ? '✨ Auto' : '↺ Auto'}</button>
+                </div>
+              </div>
 
               <div class="mlrs-field" style="display:grid;grid-template-columns:1.2fr 0.95fr 0.65fr;gap:6px">
                 <div>
@@ -3222,6 +3293,20 @@
         p.sliderPitch = Math.max(0, Math.min(8, Number(e.target.value ?? 2.2)));
         refreshStageOnly();
       };
+      const padLabelColEl = backdrop.querySelector('#mlrsPadLabelCol');
+      if (padLabelColEl) {
+        padLabelColEl.oninput = (ev) => {
+          ensurePad().color = ev.target.value;
+          refreshStageOnly();
+        };
+      }
+      const padLabelAutoBtn = backdrop.querySelector('#mlrsPadLabelColAuto');
+      if (padLabelAutoBtn) {
+        padLabelAutoBtn.onclick = () => {
+          delete ensurePad().color;
+          renderModal();
+        };
+      }
       const segTrackColEl = backdrop.querySelector('#mlrsSegTrackCol');
       if (segTrackColEl) {
         segTrackColEl.oninput = (ev) => {
