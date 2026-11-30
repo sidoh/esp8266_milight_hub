@@ -1,4 +1,4 @@
-
+(function(root){
   // --- Live RF Press Glow, 3-Stage Lifecycle & Map/Relay to Already Configured Remote ---
   const MLRS_LIFECYCLE_KEY = 'mlrs_remote_lifecycle_v1';
   const MLRS_RELAY_MAP_KEY = 'mlrs_remote_relay_map_v1';
@@ -136,6 +136,128 @@
             if (conv && conv.converted) {
               pAct = conv.action;
               pVal = conv.value;
+            }
+            try { stApi.pulseAction(pAct, zone, payload.source !== 'ui', pVal); } catch (_) {}
+          }
+        }
+      });
+      targets.forEach(t => {
+        t.classList.remove('mlrs-rf-pulse');
+        void t.offsetWidth;
+        t.classList.add('mlrs-rf-pulse');
+        clearTimeout(t._mlrsRfTimer);
+        t._mlrsRfTimer = setTimeout(() => t.classList.remove('mlrs-rf-pulse'), 1800);
+      });
+    };
+    return;
+  }
+
+  function mountInteractiveStage(containerEl, opts) {
+    injectStudioStyles(containerEl);
+    const Cat = root.MiBoxerCatalog;
+    if (!containerEl || !Cat) return null;
+    const model = typeof opts.model === 'string' ? (Cat.MODELS.find(m => m.id === opts.model) || Cat.MODELS[0]) : opts.model;
+    const isFlatPanel = Cat.isCapacitiveFlatPanel(model);
+    const maxH = opts.maxHeight || 'min(68vh, 720px)';
+    const sqH = opts.squareHeight || 'min(64vh, 520px)';
+    const facia = opts.facia || (model && model.facia) || null;
+    const tz = normalizeTouchZones(opts.touchZones || (model && model.touchZones));
+    const cal = Object.assign(defaultCalibration(), opts.calibration || {});
+    const editMode = Boolean(opts.editMode);
+    const selKey = opts.selectedPadKey || null;
+    const lumPrev = Boolean(opts.luminousPreview);
+    const pinPuck = opts.pinTouchPuck !== false;
+    const stepCounters = opts.stepState || {};
+    let activeZone = Number(opts.activeZone ?? 1);
+
+    containerEl.innerHTML = `<div class="mlrs-stage-card" style="position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;max-width:100%">${isFlatPanel && (facia && facia.enabled || editMode) ? Cat.renderCapacitiveStencilSvg(model, { size: 'large', uid: opts.uid || 'stg', facia, touchZones: tz, activeZone, editorMode: editMode, selectedPadKey: selKey, luminousPreview: lumPrev }) : Cat.renderModelSvg(model, { size: 'large', uid: opts.uid || 'stg', activeZone })}</div>`;
+    const svgEl = containerEl.querySelector('svg');
+    if (!svgEl) return null;
+    svgEl.style.width = 'auto';
+    svgEl.style.height = 'auto';
+    svgEl.style.maxWidth = '100%';
+    svgEl.style.maxHeight = maxH;
+
+    let puckGroup = svgEl.querySelector('.mlrs-finger-pucks');
+    if (!puckGroup) {
+      puckGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      puckGroup.setAttribute('class', 'mlrs-finger-pucks');
+      puckGroup.style.pointerEvents = 'none';
+      svgEl.appendChild(puckGroup);
+    }
+
+    function clientToSvgPoint(cx, cy) {
+      const rect = svgEl.getBoundingClientRect();
+      const vb = (svgEl.getAttribute('viewBox') || '0 0 190 250').trim().split(/[\s,]+/).map(Number);
+      if (!rect.width || !rect.height || vb.length < 4) return { x: 0, y: 0 };
+      const sc = Math.min(rect.width / vb[2], rect.height / vb[3]);
+      const ox = rect.left + (rect.width - vb[2] * sc) / 2;
+      const oy = rect.top + (rect.height - vb[3] * sc) / 2;
+      return { x: vb[0] + (cx - ox) / sc, y: vb[1] + (cy - oy) / sc };
+    }
+
+    function showFingerPuck(px, py, txt, isRf, kind, pOpts) {
+      if (!puckGroup) return;
+      if (!pinPuck && !isRf) puckGroup.innerHTML = '';
+      const col = isRf ? '#10b981' : ((pOpts && pOpts.color) || '#f59e0b');
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('pointer-events', 'none');
+      const c1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c1.setAttribute('cx', px.toFixed(1)); c1.setAttribute('cy', py.toFixed(1)); c1.setAttribute('r', '7.5');
+      c1.setAttribute('fill', col); c1.setAttribute('fill-opacity', '0.32'); c1.setAttribute('stroke', col); c1.setAttribute('stroke-width', '2');
+      const c2 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c2.setAttribute('cx', px.toFixed(1)); c2.setAttribute('cy', py.toFixed(1)); c2.setAttribute('r', '3.2');
+      c2.setAttribute('fill', '#ffffff'); c2.setAttribute('stroke', col); c2.setAttribute('stroke-width', '1.6');
+      g.appendChild(c1); g.appendChild(c2);
+      if (txt) {
+        const pillW = Math.max(24, String(txt).length * 4.8 + 10);
+        const pillH = 12;
+        const rx = Math.max(4, Math.min(180 - pillW - 4, px - pillW / 2));
+        const ry = py > 28 ? (py - 20) : (py + 10);
+        const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        bg.setAttribute('x', rx.toFixed(1)); bg.setAttribute('y', ry.toFixed(1));
+        bg.setAttribute('width', pillW.toFixed(1)); bg.setAttribute('height', String(pillH));
+        bg.setAttribute('rx', '4'); bg.setAttribute('fill', '#0f172a'); bg.setAttribute('fill-opacity', '0.9');
+        bg.setAttribute('stroke', col); bg.setAttribute('stroke-width', '1.1');
+        const lb = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        lb.setAttribute('x', (rx + pillW / 2).toFixed(1)); lb.setAttribute('y', (ry + 8.4).toFixed(1));
+        lb.setAttribute('text-anchor', 'middle'); lb.setAttribute('font-size', '6.2'); lb.setAttribute('font-weight', '800');
+        lb.setAttribute('fill', '#ffffff'); lb.textContent = String(txt);
+        g.appendChild(bg); g.appendChild(lb);
+      }
+      puckGroup.appendChild(g);
+      const dur = (pOpts && pOpts.durationMs) || (pinPuck ? 6000 : 1200);
+      setTimeout(() => { try { g.remove(); } catch (_) {} }, dur);
+    }
+
+    function analogPointForValue(act, v, isRf) {
+      const hueEl = svgEl.querySelector('.mbx-hit[data-act="hue"]');
+      if (act === 'hue' && hueEl) {
+        const cx = Number(hueEl.getAttribute('cx') || 95), cy = Number(hueEl.getAttribute('cy') || 85), r = Number(hueEl.getAttribute('r') || 36);
+        const deg = isRf ? (((248 - Number(v)) % 360) + 360) % 360 : (((Number(v)) % 360) + 360) % 360;
+        const pt = polarPt(cx, cy, r, deg);
+        return { x: pt.x, y: pt.y, text: `${Math.round(Number(v))}\u00b0` };
+      }
+      const barEl = svgEl.querySelector(`.mbx-hit[data-act="${act}"]`);
+      if (barEl && barEl.getBBox) {
+        const bb = barEl.getBBox();
+        const pct = Math.max(0, Math.min(100, Number(v)));
+        return { x: bb.x + bb.width / 2, y: bb.y + bb.height - (pct / 100) * bb.height, text: `${Math.round(pct)}%` };
+      }
+      return null;
+    }
+
+    function updateZoneHighlight() {
+      svgEl.querySelectorAll('.mbx-hit[data-zone]').forEach(el => {
+        el.classList.toggle('mlrs-zone-active', Number(el.getAttribute('data-zone')) === activeZone);
+      });
+    }
+    updateZoneHighlight();
+
+    function pulseAction(action, zone, isRf, value) {
+      const cls = isRf ? 'fire-rf' : 'fire-ui';
+      const segEls = svgEl.querySelectorAll(`.mbx-seg-hit[data-seg-act="${action}"]`);
+      if (segEls.length > 0) {
         const padCfg = (facia && facia.pads && facia.pads[action]) || {};
         const niceLbl = (padCfg.label || '').trim() || action.replace(/_seg_/, ' #');
         segEls.forEach(el => {
