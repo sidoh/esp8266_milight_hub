@@ -2600,7 +2600,7 @@
             const sKey = `hue_seg_${i + 1}`;
             const cfg = pads[sKey] || {};
             const pc = padColors(cfg);
-            const sDeg = off + i * span + 1.5, eDeg = off + (i + 1) * span - 1.5;
+            const sDeg = off + i * span + 3.0, eDeg = off + (i + 1) * span - 3.0;
             const midDeg = ((off + (i + 0.5) * span) % 360 + 360) % 360;
             const d = ringWedgePath(s.cx, s.cy, s.rIn, s.rOut, sDeg, eDeg);
             const isSelected = selKey === sKey;
