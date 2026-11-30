@@ -3826,7 +3826,7 @@
     let h = Number(rawHue || 0);
     if (h > 360) h = (h / 255) * 360;
     h = ((h % 360) + 360) % 360;
-    let deg = (270 - h + 360) % 360;
+    let deg = (248 - h + 360) % 360;
     if (cal && cal.hue_invert) deg = (360 - deg) % 360;
     if (cal && cal.hue_offset) deg = (deg + Number(cal.hue_offset) + 360) % 360;
     return deg;
