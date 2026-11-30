@@ -2826,10 +2826,11 @@
             const rh = vert ? (s.h - gap * (n - 1)) / n : s.h;
             const isSelected = selKey === sKey;
             const hasBarSegGfx = Boolean(!darkPreview && cfg && cfg.sliderGraphic && cfg.sliderGraphic !== 'none');
+            const barTransBg = Boolean(!darkPreview && bgImg && cfg.style !== 'dark_pill' && cfg.style !== 'light_pill');
             if (hasBarSegGfx && pc.st !== 'blank') {
               body += renderSliderGraphicOverlay({ shape: 'rect', uid: `${u}_bsg_${s.key}_${i}`, graphic: cfg.sliderGraphic, x: rx, y: ry, w: rw, h: rh, vert, sMin: cfg.sliderMin ?? 0, sMax: cfg.sliderMax ?? 100 });
             }
-            body += `<rect class="mbx-seg-hit" data-seg-act="${sKey}" data-pad-key="${sKey}" ${pc.st === 'blank' ? 'data-blanked="1"' : ''} x="${rx.toFixed(2)}" y="${ry.toFixed(2)}" width="${rw.toFixed(2)}" height="${rh.toFixed(2)}" rx="3" fill="${hasBarSegGfx ? 'rgba(0,0,0,0.001)' : pc.fill}" pointer-events="all" stroke="${isSelected ? col.accent : (hasBarSegGfx ? '#ffffff' : pc.stroke)}" stroke-width="${isSelected ? 1.9 : 1.0}" ${pc.dash ? `stroke-dasharray="${pc.dash}"` : ''}${pc.lum ? ` filter="url(#glow_${u})"` : ''} style="cursor:pointer"/>`;
+            body += `<rect class="mbx-seg-hit" data-seg-act="${sKey}" data-pad-key="${sKey}" ${pc.st === 'blank' ? 'data-blanked="1"' : ''} x="${rx.toFixed(2)}" y="${ry.toFixed(2)}" width="${rw.toFixed(2)}" height="${rh.toFixed(2)}" rx="4" fill="${(barTransBg || hasBarSegGfx) ? 'rgba(0,0,0,0.001)' : pc.fill}" pointer-events="all" stroke="${isSelected ? col.accent : ((barTransBg || hasBarSegGfx) ? 'rgba(255,255,255,0.65)' : pc.stroke)}" stroke-width="${isSelected ? 1.9 : 1.0}" ${pc.dash ? `stroke-dasharray="${pc.dash}"` : ''}${pc.lum ? ` filter="url(#glow_${u})"` : ''} style="cursor:pointer"/>`;
             const defL = (surfCfg.labels && surfCfg.labels[i]) || `${i + 1}`;
             if (pc.st !== 'blank') {
               const barInk = (cfg && cfg.color) || col.ink;
@@ -2838,7 +2839,7 @@
               // Reserve 3.2mm at the edge opposite the icon for the dashed linear slider track
               const glyphCy = isBarSlider ? (iconOnBottom ? (ry + rh / 2 + 1.4) : (ry + rh / 2 - 1.4)) : (ry + rh / 2);
               const glyphH = isBarSlider ? Math.max(8, rh - 3.2) : rh;
-              body += drawGlyphContent(rx + rw / 2, glyphCy, rw, glyphH, hasBarSegGfx && !cfg.color ? Object.assign({ color: '#ffffff', style: 'minimal' }, cfg) : cfg, defL, '');
+              body += drawGlyphContent(rx + rw / 2, glyphCy, rw, glyphH, hasBarSegGfx && !cfg.color ? Object.assign({ color: '#ffffff', style: 'minimal' }, cfg) : ((barTransBg && bgImg && /^sunflower/.test(String(bgImg.presetId || ''))) ? Object.assign({ color: '#0f172a', style: 'minimal' }, cfg, { color: cfg.color || '#0f172a' }) : cfg), defL, '');
               if (isBarSlider) {
                 const trkCol = darkPreview ? (isSlotLum(cfg) ? LUM_INK : DIM_NIGHT_INK) : mlrsResolveSliderTrackAutoColor({ cfg, facia, pc, col, bgImg, hasGfx: hasBarSegGfx, isRing: false, isSegBar: true, segIdx: i });
                 const sMinB = Number(cfg.sliderMin ?? 0), sMaxB = Number(cfg.sliderMax ?? 100);

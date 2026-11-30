@@ -124,12 +124,31 @@
     if (window.__mlrsMountedStages) {
       window.__mlrsMountedStages.forEach(stApi => {
         if (!stApi || !stApi.svgEl || !stApi.svgEl.isConnected) return;
-        const matchHex = !stApi.hexId || stApi.hexId === '0X0000' || stApi.hexId === hex || (payload.linkedHex && stApi.hexId === payload.linkedHex);
+        const isModalEditor = stApi.svgEl.closest && Boolean(stApi.svgEl.closest('.mlrs-modal'));
+        const matchHex = !stApi.hexId || stApi.hexId === '0X0000' || stApi.hexId === hex
+          || (payload.linkedHex && stApi.hexId === payload.linkedHex)
+          || (stApi.linkedHexId && stApi.linkedHexId === hex)
+          || (isModalEditor && payload.baseModelId && stApi.modelId === payload.baseModelId);
         if (matchHex && typeof stApi.pulseAction === 'function') {
           let pAct = rawAct, pVal = payload.value;
-          if (stApi.touchZones && typeof root !== 'undefined' && window.MiLightRemoteStudio && window.MiLightRemoteStudio.resolvePhysicalToCustomAction) {
+          if (stApi.touchZones && window.MiLightRemoteStudio && window.MiLightRemoteStudio.resolvePhysicalToCustomAction) {
             const conv = window.MiLightRemoteStudio.resolvePhysicalToCustomAction(rawAct, payload.value, zone, stApi.touchZones, stApi.calibration);
-            if (conv && conv.converted) { pAct = conv.action; pVal = conv.value; }
+            if (conv && conv.converted) {
+              pAct = conv.action;
+              pVal = conv.value;
+              const fPads = (stApi.facia && stApi.facia.pads) || {};
+              const padCfg = fPads[pAct] || {};
+              if (padCfg.segmentMode === 'slider' && pAct.startsWith('hue_seg_') && payload.value !== undefined) {
+                const n = Math.max(2, Number(stApi.touchZones.hue_ring.segments || 6));
+                const span = 360 / n;
+                const deg = ((248 - Number(payload.value)) % 360 + 360) % 360;
+                const segIdx = Math.max(0, Number(pAct.split('_').pop()) - 1);
+                const sDeg = Number(stApi.touchZones.hue_ring.offset_deg || 0) + segIdx * span;
+                const frac = Math.max(0, Math.min(1, (((deg - sDeg) % 360 + 360) % 360) / span));
+                const sMin = Number(padCfg.sliderMin ?? 0), sMax = Number(padCfg.sliderMax ?? 100);
+                pVal = Math.round(sMin + frac * (sMax - sMin));
+              }
+            }
           }
           try { stApi.pulseAction(pAct, zone, payload.source !== 'ui', pVal); } catch (_) {}
         }
@@ -361,7 +380,7 @@
         background: #6ee7b7; box-shadow: 0 0 8px #34d399, 0 0 14px #10b981;
       }
       .mlrs-stage-card { background: var(--mlrs-bg); border: 1px solid var(--mlrs-border); border-radius: 12px; padding: 16px 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; max-width: 100%; flex: 1 1 auto; min-height: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-.mlrs-stage-card svg { width: auto; height: auto; max-width: 100%; max-height: min(68vh, 720px); }
+.mlrs-stage-card svg { width: auto; height: auto; max-width: 100%; max-height: min(58vh, 540px); }
       .mlrs-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 20px; background: var(--mlrs-bg); border-top: 1px solid var(--mlrs-border); }
       .mlrs-btn { background: var(--mlrs-bg); color: var(--mlrs-fg); border: 1px solid var(--mlrs-border); border-radius: 6px; padding: 6px 12px; font-size: 12.5px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
       .mlrs-btn:hover { background: var(--mlrs-hover); }
@@ -471,7 +490,7 @@
       ? (opts.squareHeight || 'clamp(350px, 66vh, 500px)')
       : (opts.maxHeight || 'clamp(390px, 68vh, 640px)');
     svgEl.style.height = targetH;
-    svgEl.style.minHeight = (vbRatio > 0.88) ? '330px' : '360px';
+    svgEl.style.minHeight = (vbRatio > 0.88) ? '260px' : '280px';
     svgEl.style.maxHeight = 'none';
     svgEl.style.width = 'auto';
     svgEl.style.maxWidth = '100%';
@@ -646,16 +665,41 @@
       }
       const cls = isRf ? 'fire-rf' : 'fire-ui';
 
-      // 1. Segmented Ring / Slider Pads
+      // 1. Segmented Ring / Slider Pads (Show friendly configured label + exact arc/bar slider reticle!)
       const segEls = svgEl.querySelectorAll(`.mbx-seg-hit[data-seg-act="${action}"]`);
       if (segEls.length > 0) {
+        const padCfg = (facia && facia.pads && facia.pads[action]) || {};
+        const niceLbl = (padCfg.label || '').trim() || action.replace(/_seg_/, ' #');
         segEls.forEach(el => {
           el.classList.add(cls);
+          let px = 0, py = 0, badgeTxt = niceLbl;
           if (el.getBBox) {
             const bb = el.getBBox();
-            showFingerPuck(bb.x + bb.width / 2, bb.y + bb.height / 2, action.replace(/_seg_/, ' #'), isRf, isRf ? 'rf' : 'ui');
+            px = bb.x + bb.width / 2;
+            py = bb.y + bb.height / 2;
           }
-          setTimeout(() => el.classList.remove(cls), 750);
+          const sDegAttr = el.getAttribute('data-sdeg'), eDegAttr = el.getAttribute('data-edeg');
+          if (sDegAttr !== null && eDegAttr !== null) {
+            const cxR = Number(el.getAttribute('data-cx') || 95), cyR = Number(el.getAttribute('data-cy') || 85);
+            const rInR = Number(el.getAttribute('data-rin') || 30), rOutR = Number(el.getAttribute('data-rout') || 42);
+            const sD = Number(sDegAttr), eD = Number(eDegAttr);
+            let targetDeg = (sD + eD) / 2;
+            if (padCfg.segmentMode === 'slider' && value !== undefined && value !== null && !Number.isNaN(Number(value))) {
+              const sMin = Number(padCfg.sliderMin ?? 0), sMax = Number(padCfg.sliderMax ?? 100);
+              const vNum = Number(value);
+              const frac = Math.abs(sMax - sMin) > 0.1 ? Math.max(0, Math.min(1, (vNum - sMin) / (sMax - sMin))) : 0.5;
+              targetDeg = sD + frac * (eD - sD);
+              badgeTxt = `${niceLbl} ${Math.round(vNum)}%`;
+            } else if (padCfg.multifunc && padCfg.multifunc.enabled && value !== undefined && Number(value) > 6) {
+              badgeTxt = `${niceLbl} (${Math.round(Number(value))}%)`;
+            }
+            const pt = polarPt(cxR, cyR, (rInR + rOutR) / 2, targetDeg);
+            px = pt.x; py = pt.y;
+          } else if (padCfg.segmentMode === 'slider' && value !== undefined && !Number.isNaN(Number(value))) {
+            badgeTxt = `${niceLbl} ${Math.round(Number(value))}%`;
+          }
+          showFingerPuck(px, py, badgeTxt, isRf, isRf ? 'rf' : 'ui');
+          setTimeout(() => el.classList.remove(cls), 850);
         });
         return;
       }
@@ -715,6 +759,8 @@
       svgEl,
       hexId: String(opts.hexId || (model && model.hex) || '').toUpperCase(),
       modelId: String((model && (model.baseModel || model.base || model.id)) || '').toUpperCase(),
+      facia,
+      linkedHexId: String(opts.linkedHexId || '').toUpperCase(),
       touchZones: tz,
       calibration: cal,
       pulseAction,
@@ -1052,6 +1098,8 @@
       svgEl,
       hexId: String(opts.hexId || (model && model.hex) || '').toUpperCase(),
       modelId: String((model && (model.baseModel || model.base || model.id)) || '').toUpperCase(),
+      facia,
+      linkedHexId: String(opts.linkedHexId || '').toUpperCase(),
       touchZones: tz,
       calibration: cal,
       pulseAction,
@@ -2627,7 +2675,7 @@
                 ${mode === 'test' ? `<label style="display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;background:var(--mlrs-bg);border:1px solid #0284c7;color:var(--mlrs-fg);font-size:11px;font-weight:700;cursor:pointer" title="Keeps the orange/purple finger-press reticle frozen on screen so you can take screenshots effortlessly!"><input type="checkbox" id="mlrsPinPuckChk" ${pinTouchPuck ? 'checked' : ''}/> &#128204; Pin Touch Reticle (Screenshot Hold)</label>` : ''}
               </div>
               <div class="mlrs-stage-card">
-                <div id="mlrsCanvasStage" style="display:flex;align-items:center;justify-content:center;min-height:415px"></div>
+                <div id="mlrsCanvasStage" style="display:flex;align-items:center;justify-content:center;min-height:300px"></div>
                 ${mode === 'test' ? (() => {
                   const rHex = encodeURIComponent(String(opts.hexId || rawModel.id || '0x125C'));
                   const mobUrl = `${window.location.origin}${window.location.pathname}?remote=${rHex}&fullscreen=1`;
@@ -2918,7 +2966,7 @@
       const stageBox = backdrop.querySelector('#mlrsCanvasStage');
       const refreshStageOnly = () => {
         mountInteractiveStage(stageBox, {
-          model, hexId, uid: 'facia_editor_svg', maxHeight: isFullscreen ? 'min(78vh, 820px)' : 'min(66vh, 590px)',
+          model, hexId, uid: 'facia_editor_svg', maxHeight: mode === 'test' ? (isFullscreen ? 'min(56vh, 520px)' : 'min(48vh, 430px)') : (isFullscreen ? 'min(68vh, 640px)' : 'min(58vh, 510px)'),
           squareHeight: isFullscreen ? 'min(70vh, 720px)' : 'min(56vh, 500px)',
           facia: draft, touchZones: tz, calibration: cal, activeZone,
           editMode: mode === 'edit', selectedPadKey: mode === 'edit' ? selectedPadKey : null,
