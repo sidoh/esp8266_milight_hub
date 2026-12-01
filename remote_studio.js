@@ -18,6 +18,16 @@
         animation: mlrsRfPulseAnim 1.1s ease-out 2;
         outline: 2px solid #10b981 !important;
       }
+      #mlrsFullscreenWebRemote, #mlrsFullscreenWebRemote *, .mbx-hit, .mbx-hit *, svg [data-act], svg [data-pad-key] {
+        -webkit-tap-highlight-color: rgba(0,0,0,0) !important;
+        -webkit-touch-callout: none !important;
+        user-select: none !important;
+        -webkit-user-select: none !important;
+        outline: none !important;
+      }
+      #mlrsWebRemoteStage, #mlrsWebRemoteStage svg {
+        touch-action: none !important;
+      }
       .mlrs-lifecycle-bar { display:inline-flex; gap:4px; align-items:center; flex-wrap:wrap; }
       .mlrs-relay-box { display:inline-flex; align-items:center; gap:6px; padding:3px 8px; border-radius:6px; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.35); font-size:11.5px; }
     `;
@@ -41,7 +51,14 @@
     return 'wip';
   }
   function mlrsGetRelayMap() {
-    try { return JSON.parse(localStorage.getItem(MLRS_RELAY_MAP_KEY) || '{}'); } catch (_) { return {}; }
+    try {
+      const m = JSON.parse(localStorage.getItem(MLRS_RELAY_MAP_KEY) || '{}');
+      if (m && m['0X4542'] === '0X125C') {
+        delete m['0X4542'];
+        localStorage.setItem(MLRS_RELAY_MAP_KEY, JSON.stringify(m));
+      }
+      return m || {};
+    } catch (_) { return {}; }
   }
   function mlrsSetRelayTarget(sourceHex, targetHex) {
     const m = mlrsGetRelayMap();
@@ -840,9 +857,38 @@
           runSegScrub(ev, true);
         };
         el.style.touchAction = 'none';
+        el.style.webkitTapHighlightColor = 'transparent';
+        const onTouchMove = (tev) => {
+          if (!sliderDragging) return;
+          if (tev.cancelable) tev.preventDefault();
+          const t = (tev.touches && tev.touches[0]) || (tev.changedTouches && tev.changedTouches[0]);
+          if (t) runSegScrub({ clientX: t.clientX, clientY: t.clientY }, false);
+        };
+        const onTouchEnd = (tev) => {
+          if (!sliderDragging) return;
+          sliderDragging = false;
+          window.removeEventListener('touchmove', onTouchMove, { capture: true });
+          window.removeEventListener('touchend', onTouchEnd, true);
+          window.removeEventListener('touchcancel', onTouchEnd, true);
+          const t = (tev.changedTouches && tev.changedTouches[0]);
+          if (t) runSegScrub({ clientX: t.clientX, clientY: t.clientY }, true);
+        };
+        el.addEventListener('touchstart', (tev) => {
+          if (el.getAttribute('data-blanked') === '1') return;
+          if (tev.cancelable) tev.preventDefault();
+          tev.stopPropagation();
+          sliderDragging = true;
+          window.addEventListener('touchmove', onTouchMove, { capture: true, passive: false });
+          window.addEventListener('touchend', onTouchEnd, true);
+          window.addEventListener('touchcancel', onTouchEnd, true);
+          const t = tev.touches && tev.touches[0];
+          if (t) runSegScrub({ clientX: t.clientX, clientY: t.clientY }, true);
+        }, { passive: false });
         el.addEventListener('pointerdown', (ev) => {
+          if (ev.pointerType === 'touch') return; // Handled cleanly by non-passive touchstart/touchmove!
           if (el.getAttribute('data-blanked') === '1') return;
           ev.preventDefault(); ev.stopPropagation();
+          try { el.setPointerCapture(ev.pointerId); } catch (_) {}
           sliderDragging = true;
           window.addEventListener('pointermove', onWinMove, true);
           window.addEventListener('pointerup', onWinUp, true);
@@ -1879,8 +1925,8 @@
         if (isHold && meta && meta.holdToggleOn === false) await postCmd(tId, { active: false, speed: 0 });
         else if (isSlider || (pCfg.multifunc && pCfg.multifunc.enabled) || act === 'brightness') await postCmd(tId, { active: pct > 3, speed: pct > 3 ? pct : 0 });
         else {
-          window._qrFanStep = ((window._qrFanStep || 0) % 6) + 1;
-          await postCmd(tId, isHold ? { active: !curSt.active, speed: !curSt.active ? 65 : 0 } : { active: true, speed: Math.round((window._qrFanStep / 6) * 100) });
+          window._qrFanStep = ((window._qrFanStep || 0) + 1) % 6;
+          await postCmd(tId, window._qrFanStep === 0 ? { active: false, speed: 0 } : { active: true, speed: window._qrFanStep * 20 });
         }
       } else if (tId === 'z3_ac') {
         if (isHold && meta && meta.holdToggleOn === false) await postCmd(tId, { active: false, hvacMode: 'off' });
@@ -2069,7 +2115,7 @@
       'color:#f8fafc', 'display:flex', 'flex-direction:column',
       'align-items:center', 'justify-content:space-between',
       'padding:14px 16px', 'height:100dvh', 'width:100vw',
-      'box-sizing:border-box', 'user-select:none', 'touch-action:manipulation'
+      'box-sizing:border-box', 'user-select:none', 'touch-action:none', 'overscroll-behavior:none', '-webkit-tap-highlight-color:transparent'
     ].join(';');
 
     if (!entry && pubId && !(o && o._triedRemoteFetch)) {
@@ -2420,7 +2466,7 @@
     let refreshTourState = null;
     let lastTestReadout = 'Load a Showcase Template above or click any stencil slot on the panel to customise.';
       const curHex = String(opts.hexId || rawModel.id || '0x4542').toUpperCase();
-      let mappedTargetHex = (window.mlrsLifecycleHelpers && window.mlrsLifecycleHelpers.mlrsGetRelayMap()[curHex]) || (curHex === '0X4542' ? '0X125C' : '');
+      let mappedTargetHex = (window.mlrsLifecycleHelpers && window.mlrsLifecycleHelpers.mlrsGetRelayMap()[curHex]) || '';
 
     if (opts.initialWorkflow === 'bare_walkthrough') {
       tz = normalizeTouchZones(null);
@@ -4010,6 +4056,9 @@
       const span = 360 / n;
       const deg = physicalHueToWheelDeg(numVal, cal);
       const rel = ((deg - Number(tz.hue_ring.offset_deg || 0)) % 360 + 360) % 360;
+      const posInSeg = rel % span;
+      const guardDeg = Math.min(6, span * 0.12);
+      if (posInSeg < guardDeg || posInSeg > (span - guardDeg)) return { action, value, converted: false, deadzone: true };
       const idx = Math.min(n - 1, Math.max(0, Math.floor(rel / span)));
       return {
         action: `hue_seg_${idx + 1}`,
