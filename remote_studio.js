@@ -1838,24 +1838,69 @@
       : `http://${(typeof window !== 'undefined' && window.location && window.location.hostname && !/localhost|127\.0\.0\.1/.test(window.location.hostname)) ? window.location.hostname : '192.168.6.196'}:8588`;
 
     try {
-      await fetch(`${twinOrigin}/api/virtual_send`, {
+      const pct = Math.max(0, Math.min(100, Math.round(Number(val ?? 100))));
+      const stRes = await fetch(`${twinOrigin}/api/state`, { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+      const devMap = new Map(((stRes && stRes.devices) || []).map(d => [d.id, d]));
+      const postCmd = (id, patch) => fetch(`${twinOrigin}/api/command`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          device_id: parseInt(String(entry.hexId || '0x8A12').replace(/^0x/i, ''), 16) || 0x8A12,
-          remote_name: entry.name || baseMod.id,
-          remote_type: (baseMod && baseMod.proto) || 'fut089',
-          group_id: tzNum ?? Number(z ?? 1),
-          target_id: targetId,
-          action: sendAct,
-          raw_action: padKey,
-          value: val,
-          gesture: isSlider ? 'slider' : (isHold ? 'hold' : 'single'),
-          hold_on: meta ? meta.holdToggleOn : undefined,
-          source: 'ui'
-        })
+        body: JSON.stringify(Object.assign({ id }, patch))
       });
-      const cleanName = String(targetId || ('Z' + tzNum)).replace(/^z[0-9]_/, '').toUpperCase();
-      return `3D House → ${cleanName} (${sendAct.toUpperCase()}${val !== undefined ? ' ' + val : ''})`;
+      const tId = targetId || ({0:'master_all',1:'z1_curtains',2:'z2_blinds',3:'z3_ac',4:'z4_fan',5:'z5_radiator',6:'z6_garage',7:'z7_gate',8:'z8_sprinklers',9:'scene_mode'})[tzNum ?? Number(z ?? 1)] || 'z1_curtains';
+      const curSt = devMap.get(tId) || {};
+      if (tId === 'scene_mode') {
+        const scs = ['party', 'sunset', 'night', 'day'];
+        window._qrScStep = ((window._qrScStep || 0) + 1) % scs.length;
+        await postCmd('scene_mode', { scene: isHold ? 'day' : scs[window._qrScStep], on: !isHold });
+      } else if (tId === 'master_all') {
+        const isNight = /lockdown|alarm|away|bedtime/.test(hint) || isHold || padKey === 'btn_off' || act === 'off';
+        const turnOn = isNight ? false : !(devMap.get('z1_curtains')?.open);
+        await Promise.all([
+          postCmd('z0_driveway', isNight ? { on: true, bri: 15 } : { on: turnOn, bri: 95 }),
+          postCmd('z1_curtains', { position: turnOn ? 100 : 0, open: turnOn }),
+          postCmd('z2_blinds',   { position: turnOn ? 100 : 0, open: turnOn }),
+          postCmd('z4_fan',      { active: turnOn, speed: turnOn ? 65 : 0 }),
+          postCmd('z6_garage',   { position: 0, open: false }),
+          postCmd('z7_gate',     { position: 0, open: false }),
+          postCmd('z8_sprinklers',{ active: false, flowPct: 0 })
+        ]);
+        if (isNight) await postCmd('scene_mode', { scene: 'night', on: true });
+      } else if (tId === 'z0_driveway') {
+        if (isSlider || act === 'brightness') await postCmd(tId, { on: pct > 3, bri: pct });
+        else if (act === 'hue') await postCmd(tId, { on: true, colorMode: 'hs', hue: Math.round(Number(val || 0)) % 360, sat: 90 });
+        else await postCmd(tId, { on: isHold ? false : !curSt.on, bri: !curSt.on ? 95 : (curSt.bri || 90) });
+      } else if (tId === 'z1_curtains' || tId === 'z2_blinds' || tId === 'z6_garage' || tId === 'z7_gate') {
+        if (isSlider || act === 'brightness') await postCmd(tId, { position: pct, open: pct > 3 });
+        else {
+          const openNow = Boolean(curSt.open || Number(curSt.position || 0) > 10);
+          const nextOpen = isHold ? false : !openNow;
+          await postCmd(tId, { position: nextOpen ? 100 : 0, open: nextOpen });
+        }
+      } else if (tId === 'z4_fan') {
+        if (isHold && meta && meta.holdToggleOn === false) await postCmd(tId, { active: false, speed: 0 });
+        else if (isSlider || (pCfg.multifunc && pCfg.multifunc.enabled) || act === 'brightness') await postCmd(tId, { active: pct > 3, speed: pct > 3 ? pct : 0 });
+        else {
+          window._qrFanStep = ((window._qrFanStep || 0) % 6) + 1;
+          await postCmd(tId, isHold ? { active: !curSt.active, speed: !curSt.active ? 65 : 0 } : { active: true, speed: Math.round((window._qrFanStep / 6) * 100) });
+        }
+      } else if (tId === 'z3_ac') {
+        if (isHold && meta && meta.holdToggleOn === false) await postCmd(tId, { active: false, hvacMode: 'off' });
+        else if (isSlider || (pCfg.multifunc && pCfg.multifunc.enabled) || act === 'kelvin' || act === 'color_temp') {
+          const temp = Math.round(17 + (pct / 100) * 10);
+          await postCmd(tId, { active: true, hvacMode: temp >= 24 ? 'heat' : 'cool', targetTemp: temp });
+        } else {
+          const acSteps = [{ hvacMode:'cool', targetTemp:18, fanPct:90 }, { hvacMode:'cool', targetTemp:21, fanPct:55 }, { hvacMode:'cool', targetTemp:23, fanPct:40 }, { hvacMode:'heat', targetTemp:25, fanPct:65 }, { hvacMode:'off', active:false }];
+          window._qrAcStep = ((window._qrAcStep || 0) + 1) % acSteps.length;
+          await postCmd(tId, Object.assign({ active: acSteps[window._qrAcStep].hvacMode !== 'off' }, acSteps[window._qrAcStep]));
+        }
+      } else if (tId === 'z5_radiator') {
+        if (isSlider || act === 'brightness') await postCmd(tId, { active: pct > 3, hvacMode: pct > 3 ? 'heat' : 'off', valvePct: pct });
+        else await postCmd(tId, { active: !curSt.active, hvacMode: !curSt.active ? 'heat' : 'off', valvePct: !curSt.active ? 85 : 0 });
+      } else if (tId === 'z8_sprinklers') {
+        if (isSlider || act === 'brightness') await postCmd(tId, { active: pct > 3, flowPct: pct > 3 ? pct : 0 });
+        else await postCmd(tId, { active: !curSt.active, flowPct: !curSt.active ? 85 : 0 });
+      }
+      const cleanName = String(tId).replace(/^z[0-9]_/, '').toUpperCase();
+      return `3D House → ${cleanName} (${isSlider ? pct + '%' : sendAct.toUpperCase()})`;
     } catch (_) {
       return null;
     }
@@ -2096,6 +2141,7 @@
             luminous: { enabled: true, border: true, header: true, slots: true }
           })
         : entry.facia;
+      if (!overlay._stepState) overlay._stepState = {};
       mountInteractiveStage(stage, {
         model: baseMod,
         uid: `web_remote_live_${entry.id}`,
@@ -2103,6 +2149,8 @@
         squareHeight: 'min(72dvh, 540px)',
         facia: effWebFacia,
         touchZones: entry.touchZones,
+        stepState: overlay._stepState,
+        pinTouchPuck: true,
         luminousPreview: nightGlow,
         hasBoundDevice: true,
         editMode: false,
