@@ -821,9 +821,10 @@
       } else {
         frac = Math.max(0, Math.min(1, (px - (bb ? bb.x : 0)) / Math.max(1, bb ? bb.width : 1)));
       }
+      const snappedFrac = frac <= 0.10 ? 0 : (frac >= 0.90 ? 1 : ((frac - 0.10) / 0.80));
       const sMin = Number(padCfg.sliderMin ?? 0);
       const sMax = Number(padCfg.sliderMax ?? 100);
-      const mappedVal = Math.round(sMin + frac * (sMax - sMin));
+      const mappedVal = Math.round(sMin + snappedFrac * (sMax - sMin));
       return { px, py, mappedVal, sMin, sMax };
     }
 
@@ -1915,7 +1916,8 @@
         else if (act === 'hue') await postCmd(tId, { on: true, colorMode: 'hs', hue: Math.round(Number(val || 0)) % 360, sat: 90 });
         else await postCmd(tId, { on: isHold ? false : !curSt.on, bri: !curSt.on ? 95 : (curSt.bri || 90) });
       } else if (tId === 'z1_curtains' || tId === 'z2_blinds' || tId === 'z6_garage' || tId === 'z7_gate') {
-        if (isSlider || act === 'brightness') await postCmd(tId, { position: pct, open: pct > 3 });
+        const isBtnPad = /^(btn_|center_|zone_|stk_)/i.test(String(padKey || ''));
+        if (isSlider || (act === 'brightness' && !isBtnPad)) await postCmd(tId, { position: pct, open: pct > 3 });
         else {
           const openNow = Boolean(curSt.open || Number(curSt.position || 0) > 10);
           const nextOpen = isHold ? false : !openNow;
@@ -2222,12 +2224,29 @@
 
       overlay.querySelector('#mlrsWebNightBtn').onclick = () => { nightGlow = !nightGlow; renderWebRemote(); };
       overlay.querySelector('#mlrsWebQrBtn').onclick = () => openPublishQrModal(entry, o);
+      const isStandaloneQr = Boolean(o.standaloneQr || (typeof window !== 'undefined' && window.location && window.location.search.includes('mlrs_web_remote=')));
+      if (isStandaloneQr) {
+        const qb = overlay.querySelector('#mlrsWebQrBtn');
+        if (qb) qb.style.display = 'none';
+      }
       overlay.querySelector('#mlrsWebCloseBtn').onclick = () => {
-        overlay.remove();
-        if (typeof window !== 'undefined' && window.history && window.location && window.location.search.includes('mlrs_web_remote=')) {
-          const cleanUrl = window.location.pathname + window.location.hash;
-          window.history.replaceState({}, '', cleanUrl);
+        if (isStandaloneQr) {
+          try { window.close(); } catch (_) {}
+          // Mobile Safari/Chrome block window.close() on QR-scanned tabs: show clean dark closed screen instead of Studio UI!
+          setTimeout(() => {
+            overlay.innerHTML = `
+              <div style="margin:auto;text-align:center;padding:32px 24px;max-width:340px">
+                <div style="font-size:36px;margin-bottom:12px">📴</div>
+                <div style="font-size:17px;font-weight:800;color:#f8fafc;margin-bottom:6px">${entry.name} Closed</div>
+                <div style="font-size:12.5px;color:#94a3b8;margin-bottom:18px">You can swipe away this browser tab or tap below to reopen the remote.</div>
+                <button type="button" class="mlrs-btn primary" id="mlrsWebReopenBtn" style="padding:9px 18px;font-size:13px">🔄 Reopen Remote</button>
+              </div>`;
+            const rb = overlay.querySelector('#mlrsWebReopenBtn');
+            if (rb) rb.onclick = () => renderWebRemote();
+          }, 80);
+          return;
         }
+        overlay.remove();
       };
     }
 
@@ -4057,7 +4076,7 @@
       const deg = physicalHueToWheelDeg(numVal, cal);
       const rel = ((deg - Number(tz.hue_ring.offset_deg || 0)) % 360 + 360) % 360;
       const posInSeg = rel % span;
-      const guardDeg = Math.min(6, span * 0.12);
+      const guardDeg = Math.min(4.5, span * 0.08);
       if (posInSeg < guardDeg || posInSeg > (span - guardDeg)) return { action, value, converted: false, deadzone: true };
       const idx = Math.min(n - 1, Math.max(0, Math.floor(rel / span)));
       return {
@@ -5276,7 +5295,7 @@
       const qParams = new URLSearchParams(window.location.search);
       const autoWebId = qParams.get('mlrs_web_remote');
       if (autoWebId) {
-        const bootFn = () => mountPublishedWebRemoteView(autoWebId, {});
+        const bootFn = () => mountPublishedWebRemoteView(autoWebId, { standaloneQr: true });
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootFn);
         else setTimeout(bootFn, 250);
       }
