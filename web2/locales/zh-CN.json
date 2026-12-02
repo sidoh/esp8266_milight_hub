@@ -250,7 +250,14 @@
     "Controls how many miliseconds must pass between MQTT state updates. Set to 0 to disable throttling.": "控制两次 MQTT 状态更新之间必须经过的毫秒数；设为 0 可禁用节流。",
     "Controls how much time has to pass after the last status update was queued.": "控制最后一次状态更新入队后需要经过的安全间隔时间。",
     "If true, messages sent to state and client status topics will be published with the retain flag.": "启用后，发送到状态和客户端状态主题的消息将带有 Retain 标志发布。",
-    "Number of times the LED will flash when packets are changing": "收发数据包时状态指示灯闪烁的次数。"
+    "Number of times the LED will flash when packets are changing": "收发数据包时状态指示灯闪烁的次数。",
+    "Automatically restart the device after the number of specified minutes. Use 0 to disable.": "运行指定分钟数后自动重启设备（设为 0 禁用）。",
+    "Reboot Now": "立即重启",
+    "MIN": "最低 (MIN)",
+    "LOW": "低 (LOW)",
+    "MID": "中 (MID)",
+    "HIGH": "高 (HIGH)",
+    "MAX": "最高 (MAX)"
   },
   "patterns": [
     [
