@@ -243,7 +243,14 @@
     "Check Latest Version": "Check Latest Version",
     "Backups contain configuration data and devices you've registered with the hub. It does not contain states of lights.": "Backups contain configuration data and devices you've registered with the hub. It does not contain states of lights.",
     "Download Backup": "Download Backup",
-    "Upload Backup": "Upload Backup"
+    "Upload Backup": "Upload Backup",
+    "Topic client status will be sent to.": "Topic client status will be sent to.",
+    "If true, will use a simple enum flag (`connected` or `disconnected`) to indicate status. If false, will send a rich JSON message including IP address, version, etc.": "If true, will use a simple enum flag (`connected` or `disconnected`) to indicate status. If false, will send a rich JSON message including IP address, version, etc.",
+    "If specified along with MQTT settings, will enable HomeAssistant MQTT discovery using the specified discovery prefix. HomeAssistant's default is `homeassistant/`.": "If specified along with MQTT settings, will enable HomeAssistant MQTT discovery using the specified discovery prefix. HomeAssistant's default is `homeassistant/`.",
+    "Controls how many miliseconds must pass between MQTT state updates. Set to 0 to disable throttling.": "Controls how many miliseconds must pass between MQTT state updates. Set to 0 to disable throttling.",
+    "Controls how much time has to pass after the last status update was queued.": "Controls how much time has to pass after the last status update was queued.",
+    "If true, messages sent to state and client status topics will be published with the retain flag.": "If true, messages sent to state and client status topics will be published with the retain flag.",
+    "Number of times the LED will flash when packets are changing": "Number of times the LED will flash when packets are changing"
   },
   "patterns": []
 }
