@@ -196,7 +196,9 @@
     "Edit Faceplate": "Edit Faceplate",
     "Delete": "Delete",
     "Peel Back Stencil": "Peel Back Stencil",
-    "Save Gestures & Touch Zones": "Save Gestures & Touch Zones"
+    "Save Gestures & Touch Zones": "Save Gestures & Touch Zones",
+    "Forces WiFi into the spcified mode. Try using B or G mode if you are having stability issues. Changing this may cause the device to momentarily lose connection to the network.": "Forces WiFi into the spcified mode. Try using B or G mode if you are having stability issues. Changing this may cause the device to momentarily lose connection to the network.",
+    "Forces WiFi into the specified mode. Try using B or G mode if you are having stability issues. Changing this may cause the device to momentarily lose connection to the network.": "Forces WiFi into the specified mode. Try using B or G mode if you are having stability issues. Changing this may cause the device to momentarily lose connection to the network."
   },
   "patterns": []
 }
