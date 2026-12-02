@@ -132,19 +132,10 @@ export function applyDomTranslations(rootNode: Node, lang: LocaleCode) {
 
       if (lang === "en") {
         const restored = restoreEnglish(curVal);
-        if (restored !== curVal) {
-          origTextMap.set(node, restored);
+        origTextMap.set(node, restored);
+        if (node.nodeValue !== restored) {
           node.nodeValue = restored;
-          continue;
         }
-        const cached = origTextMap.get(node);
-        if (cached && cached !== curVal) {
-          const cleanCached = restoreEnglish(cached);
-          origTextMap.set(node, cleanCached);
-          node.nodeValue = cleanCached;
-          continue;
-        }
-        origTextMap.set(node, curVal);
       } else {
         if (!origTextMap.has(node)) {
           origTextMap.set(node, curVal);
@@ -176,15 +167,9 @@ export function applyDomTranslations(rootNode: Node, lang: LocaleCode) {
           const cur = el.getAttribute(attr) || "";
           if (lang === "en") {
             const restoredAttr = restoreEnglish(cur);
-            if (restoredAttr !== cur) {
-              rec![attr] = restoredAttr;
+            rec![attr] = restoredAttr;
+            if (el.getAttribute(attr) !== restoredAttr) {
               el.setAttribute(attr, restoredAttr);
-              return;
-            }
-            if (rec![attr] !== undefined) {
-              const cleanAttr = restoreEnglish(rec![attr]);
-              rec![attr] = cleanAttr;
-              if (el.getAttribute(attr) !== cleanAttr) el.setAttribute(attr, cleanAttr);
             }
           } else {
             if (rec![attr] === undefined) rec![attr] = cur;
@@ -207,7 +192,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     } catch {}
     return "en";
   });
-  const [, setTick] = useState(0);
+  const [renderKey, setRenderKey] = useState(0);
 
   const langRef = useRef<LocaleCode>(lang);
   langRef.current = lang;
@@ -225,7 +210,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     const valid: LocaleCode = DICTS[next] ? next : "en";
     langRef.current = valid;
     setLangState(valid);
-    setTick((n) => n + 1);
+    setRenderKey((k) => k + 1);
     try {
       localStorage.setItem(STORAGE_KEY, valid);
       if ((window as any).MLRS_I18N?.setLanguage) {
@@ -257,7 +242,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
         const nextVal = ev.newValue as LocaleCode;
         langRef.current = nextVal;
         setLangState(nextVal);
-        setTick((n) => n + 1);
+        setRenderKey((k) => k + 1);
         flushNow(nextVal);
       }
     };
@@ -266,7 +251,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
       if (detailLang && DICTS[detailLang] && detailLang !== langRef.current) {
         langRef.current = detailLang;
         setLangState(detailLang);
-        setTick((n) => n + 1);
+        setRenderKey((k) => k + 1);
         flushNow(detailLang);
       }
     };
@@ -282,7 +267,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <I18nContext.Provider value={{ lang, setLang, t: (s) => translateText(s, lang) }}>
-      {children}
+      <React.Fragment key={`${lang}-${renderKey}`}>{children}</React.Fragment>
     </I18nContext.Provider>
   );
 }
