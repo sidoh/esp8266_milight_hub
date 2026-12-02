@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import enDict from "../locales/en.json";
 import zhCNDict from "../locales/zh-CN.json";
 
@@ -70,55 +70,76 @@ const I18nContext = createContext<I18nContextValue>({
 
 const origTextMap = new WeakMap<Node, string>();
 const origAttrMap = new WeakMap<Element, Record<string, string>>();
+let isApplyingDom = false;
 
-function applyDomTranslations(rootNode: Node, lang: LocaleCode) {
-  const walker = document.createTreeWalker(rootNode, NodeFilter.SHOW_TEXT);
-  let node: Node | null;
-  while ((node = walker.nextNode())) {
-    const parent = node.parentElement;
-    if (!parent) continue;
-    const tag = parent.tagName;
-    if (tag === "SCRIPT" || tag === "STYLE" || tag === "CODE" || tag === "PRE" || tag === "TEXTAREA") continue;
-    if (parent.closest("[data-no-i18n='1']") || parent.closest("svg")) continue;
-
-    const val = node.nodeValue || "";
-    if (!val.trim()) continue;
-
-    if (!origTextMap.has(node)) {
-      origTextMap.set(node, val);
-    } else if (lang !== "en") {
-      const prevOrig = origTextMap.get(node)!;
-      const expected = translateText(prevOrig, lang);
-      if (val !== expected && val !== prevOrig) {
-        origTextMap.set(node, val);
-      }
-    } else {
-      origTextMap.set(node, val);
-    }
-
-    const base = origTextMap.get(node)!;
-    const nextVal = lang === "en" ? base : translateText(base, lang);
-    if (node.nodeValue !== nextVal) {
-      node.nodeValue = nextVal;
-    }
+function resolveOriginalText(node: Node, curVal: string, lang: LocaleCode): string {
+  if (!origTextMap.has(node)) {
+    origTextMap.set(node, curVal);
+    return curVal;
   }
+  const prevOrig = origTextMap.get(node)!;
+  if (lang === "en") {
+    // If node still holds a zh-CN translation of prevOrig, restore prevOrig; otherwise update source
+    if (curVal !== prevOrig && translateText(prevOrig, "zh-CN") === curVal) {
+      return prevOrig;
+    }
+    origTextMap.set(node, curVal);
+    return curVal;
+  }
+  const expectedZh = translateText(prevOrig, lang);
+  if (curVal !== expectedZh && curVal !== prevOrig) {
+    origTextMap.set(node, curVal);
+    return curVal;
+  }
+  return prevOrig;
+}
 
-  if (rootNode instanceof Element || rootNode instanceof Document) {
-    rootNode.querySelectorAll("[placeholder],[title],[aria-label]").forEach((el) => {
-      if (el.closest("[data-no-i18n='1']")) return;
-      let rec = origAttrMap.get(el);
-      if (!rec) {
-        rec = {};
-        origAttrMap.set(el, rec);
+export function applyDomTranslations(rootNode: Node, lang: LocaleCode) {
+  if (!rootNode || isApplyingDom) return;
+  isApplyingDom = true;
+  try {
+    const walker = document.createTreeWalker(rootNode, NodeFilter.SHOW_TEXT);
+    let node: Node | null;
+    while ((node = walker.nextNode())) {
+      const parent = node.parentElement;
+      if (!parent) continue;
+      const tag = parent.tagName;
+      if (tag === "SCRIPT" || tag === "STYLE" || tag === "CODE" || tag === "PRE" || tag === "TEXTAREA") continue;
+      if (parent.closest("[data-no-i18n='1']") || parent.closest("svg")) continue;
+
+      const curVal = node.nodeValue || "";
+      if (!curVal.trim()) continue;
+
+      const base = resolveOriginalText(node, curVal, lang);
+      const nextVal = lang === "en" ? base : translateText(base, lang);
+      if (node.nodeValue !== nextVal) {
+        node.nodeValue = nextVal;
       }
-      ["placeholder", "title", "aria-label"].forEach((attr) => {
-        if (!el.hasAttribute(attr)) return;
-        const cur = el.getAttribute(attr) || "";
-        if (rec![attr] === undefined) rec![attr] = cur;
-        const target = lang === "en" ? rec![attr] : translateText(rec![attr], lang);
-        if (cur !== target) el.setAttribute(attr, target);
+    }
+
+    if (rootNode instanceof Element || rootNode instanceof Document) {
+      rootNode.querySelectorAll("[placeholder],[title],[aria-label]").forEach((el) => {
+        if (el.closest("[data-no-i18n='1']")) return;
+        let rec = origAttrMap.get(el);
+        if (!rec) {
+          rec = {};
+          origAttrMap.set(el, rec);
+        }
+        (["placeholder", "title", "aria-label"] as const).forEach((attr) => {
+          if (!el.hasAttribute(attr)) return;
+          const cur = el.getAttribute(attr) || "";
+          if (rec![attr] === undefined) {
+            rec![attr] = cur;
+          } else if (lang === "en" && cur !== rec![attr] && translateText(rec![attr], "zh-CN") !== cur) {
+            rec![attr] = cur;
+          }
+          const target = lang === "en" ? rec![attr] : translateText(rec![attr], lang);
+          if (cur !== target) el.setAttribute(attr, target);
+        });
       });
-    });
+    }
+  } finally {
+    isApplyingDom = false;
   }
 }
 
@@ -131,8 +152,21 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     return "en";
   });
 
+  const langRef = useRef<LocaleCode>(lang);
+  langRef.current = lang;
+
+  const flushNow = (targetLang: LocaleCode) => {
+    document.documentElement.lang = targetLang;
+    if (!document.body) return;
+    applyDomTranslations(document.body, targetLang);
+    requestAnimationFrame(() => {
+      if (document.body) applyDomTranslations(document.body, langRef.current);
+    });
+  };
+
   const setLang = (next: LocaleCode) => {
     const valid: LocaleCode = DICTS[next] ? next : "en";
+    langRef.current = valid;
     setLangState(valid);
     try {
       localStorage.setItem(STORAGE_KEY, valid);
@@ -140,31 +174,19 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
         (window as any).MLRS_I18N.setLanguage(valid);
       }
     } catch {}
+    flushNow(valid);
   };
 
   useEffect(() => {
-    document.documentElement.lang = lang;
-    let applying = false;
+    flushNow(lang);
     let scheduled = false;
 
-    const runPass = () => {
-      if (applying || !document.body) return;
-      applying = true;
-      try {
-        applyDomTranslations(document.body, lang);
-      } finally {
-        applying = false;
-      }
-    };
-
-    runPass();
-
     const obs = new MutationObserver(() => {
-      if (applying || scheduled) return;
+      if (isApplyingDom || scheduled) return;
       scheduled = true;
       Promise.resolve().then(() => {
         scheduled = false;
-        runPass();
+        if (document.body) applyDomTranslations(document.body, langRef.current);
       });
     });
 
@@ -174,13 +196,18 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
 
     const onStorage = (ev: StorageEvent) => {
       if (ev.key === STORAGE_KEY && ev.newValue && DICTS[ev.newValue as LocaleCode]) {
-        setLangState(ev.newValue as LocaleCode);
+        const nextVal = ev.newValue as LocaleCode;
+        langRef.current = nextVal;
+        setLangState(nextVal);
+        flushNow(nextVal);
       }
     };
     const onCustom = (ev: Event) => {
       const detailLang = (ev as CustomEvent)?.detail?.lang as LocaleCode | undefined;
-      if (detailLang && DICTS[detailLang] && detailLang !== lang) {
+      if (detailLang && DICTS[detailLang] && detailLang !== langRef.current) {
+        langRef.current = detailLang;
         setLangState(detailLang);
+        flushNow(detailLang);
       }
     };
 

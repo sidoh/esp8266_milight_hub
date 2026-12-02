@@ -196,7 +196,9 @@
     "Edit Faceplate": "编辑型号外观",
     "Delete": "删除",
     "Peel Back Stencil": "掀开贴膜透视",
-    "Save Gestures & Touch Zones": "保存手势与触控分区设置"
+    "Save Gestures & Touch Zones": "保存手势与触控分区设置",
+    "Forces WiFi into the spcified mode. Try using B or G mode if you are having stability issues. Changing this may cause the device to momentarily lose connection to the network.": "强制指定 WiFi 无线模式；若遇到连接不稳定可尝试 B 或 G 模式（修改时网络连接会短暂中断）。",
+    "Forces WiFi into the specified mode. Try using B or G mode if you are having stability issues. Changing this may cause the device to momentarily lose connection to the network.": "强制指定 WiFi 无线模式；若遇到连接不稳定可尝试 B 或 G 模式（修改时网络连接会短暂中断）。"
   },
   "patterns": [
     [
