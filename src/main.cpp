@@ -817,6 +817,35 @@ void onGroupDeleted(const BulbId& id) {
   }
 }
 
+
+#ifndef EXPAND_AND_QUOTE
+#define EXPAND_AND_QUOTE_STR(s) #s
+#define EXPAND_AND_QUOTE(s) EXPAND_AND_QUOTE_STR(s)
+#endif
+
+void setupMdns() {
+  String mdnsHost = settings.hostname.length() > 0 ? settings.hostname : "milight-hub";
+  #ifdef ESP8266
+    MDNS.close();
+  #elif defined(ESP32)
+    MDNS.end();
+  #endif
+  if (!MDNS.begin(mdnsHost.c_str())) {
+    Serial.println(F("Error setting up MDNS responder"));
+    return;
+  }
+  String espIdStr = String(getESPId());
+  MDNS.addService("http", "tcp", 80);
+  MDNS.addService("milight-hub", "tcp", 80);
+  MDNS.addServiceTxt("milight-hub", "tcp", "version", EXPAND_AND_QUOTE(MILIGHT_HUB_VERSION));
+  MDNS.addServiceTxt("milight-hub", "tcp", "id", espIdStr.c_str());
+  #ifdef ESP32
+    MDNS.addServiceTxt("milight-hub", "tcp", "variant", "esp32");
+  #elif defined(ESP8266)
+    MDNS.addServiceTxt("milight-hub", "tcp", "variant", "esp8266");
+  #endif
+}
+
 void postConnectSetup() {
   if (initialized) return;
   initialized = true;
@@ -824,8 +853,7 @@ void postConnectSetup() {
 
   delete wifiManager;
   wifiManager = NULL;
-
-  MDNS.addService("http", "tcp", 80);
+  setupMdns();
 
   SSDP.setSchemaURL("description.xml");
   SSDP.setHTTPPort(80);
@@ -836,7 +864,7 @@ void postConnectSetup() {
   SSDP.begin();
 
   httpServer = new MiLightHttpServer(settings, milightClient, stateStore, packetSender, radios, transitions);
-  httpServer->onSettingsSaved(applySettings);
+  httpServer->onSettingsSaved([]() { applySettings(); setupMdns(); });
   httpServer->onGroupDeleted(onGroupDeleted);
   httpServer->onAbout(aboutHandler);
   httpServer->on("/description.xml", HTTP_GET, []() {
@@ -901,10 +929,6 @@ void setup() {
 
   ledStatus = new LEDStatus(settings.ledPin);
   ledStatus->continuous(settings.ledModeWifiConfig);
-
-  if (! MDNS.begin("milight-hub")) {
-    Serial.println(F("Error setting up MDNS responder"));
-  }
 
   wifiManager = new WiFiManager();
   wifiManager->setBreakAfterConfig(true);
@@ -1014,7 +1038,10 @@ void loop() {
     for (auto & udpServer : udpServers) {
       udpServer->handleClient();
     }
-    httpServer->handleClient();
+    #ifdef ESP8266
+      MDNS.update();
+      #endif
+      httpServer->handleClient();
     if (mqttClient) {
       mqttClient->handleClient();
       if (mqttClient->isConnected() && bulbStateUpdater) {
