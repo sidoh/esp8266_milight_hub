@@ -317,9 +317,19 @@
     "◀ Prev / Next ▶": "◀ 上一个 / 下一个 ▶",
     "Friendly Name (Room / Person)": "友好名称（房间 / 成员）",
     "Remote Hex ID (Auto-filled on button press)": "遥控器十六进制 ID（按下按键时自动填充）",
-    "Zones": "分区"
+    "Zones": "分区",
+    "61-Model Vector Hardware Catalog": "61 型号矢量硬件库",
+    "Click Edit Faceplate to map any 2.4 GHz Hex ID to its exact white or black MiBoxer handheld or glass wall panel model and MQTT topic prefix.": "点击“编辑面板外观”，可将任意 2.4 GHz 十六进制 ID 映射到对应的白色或黑色 MiBoxer 手持遥控器或玻璃墙面面板型号及 MQTT 主题前缀。",
+    "Inspect 0x3DB0 (1-分区 Suite B0), 0x3DB8 (8-Room Estate B8), and 0x3DB4 (Matte Hybrid B4-B) with standardized icons & Step-Cycle + Hold pads.": "查看 0x3DB0（1 分区套房 B0）、0x3DB8（8 房间居家 B8）与 0x3DB4（混合磨砂 B4-B），配备标准图标与分步循环 + 长按键位。",
+    "Custom stencils pair exclusively with matching physical shells (e.g. B8 stencil onto B8 墙面触控面板) via dropdown or Press Panel to Link.": "定制贴膜仅与匹配的实体底壳配对（如将 B8 贴膜配对至 B8 墙面触控面板），可通过下拉框或“按下面板连接”完成绑定。",
+    "Peel back any custom stencil diagonally to inspect the bare physical glass panel underneath while keeping RF & Virtual reticles synchronized!": "对角揭开任意定制贴膜即可透视下方裸玻璃实体面板，同时保持射频与虚拟定位框同步！",
+    "Peel Back Stencil (55%)": "搸开 Stencil 贴膜 (55%)"
   },
   "patterns": [
+    [
+      "^Peel Back Stencil \\\\((\\d+%?)\\\\)$",
+      "搸开 Stencil 贴膜 ($1)"
+    ],
     [
       "^Open (.+)$",
       "打开 $1"
