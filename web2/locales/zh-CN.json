@@ -277,7 +277,9 @@
     "B8 墙面触控面板": "B8 墙面触控面板",
     "[示范] 3D Suite 1-分区 B0": "[示范] 3D 套房 1 分区 B0",
     "[示范] B8 Petal Zone-1 3D Home": "[示范] B8 花瓣 1 分区 3D 居家",
-    "[示范] 3D Hybrid Matte B4-B": "[示范] 3D 混合磨砂 B4-B"
+    "[示范] 3D Hybrid Matte B4-B": "[示范] 3D 混合磨砂 B4-B",
+    "Multi-Tap Gestures & Segmented Wheel/Sliders": "多击手势与分段色环/滑条",
+    "Turn continuous color rings & sliders into 2 to 12 discrete debounced macro buttons with 1x, 2x, 3x & Long-Hold gestures.": "将连续色环与滑条转换为 2 至 12 个去抖宏按键，支持 1击、2击、3击与长按手势。"
   },
   "patterns": [
     [
