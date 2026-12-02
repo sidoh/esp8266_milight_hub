@@ -188,8 +188,8 @@
     setInterval(async () => {
       if (location.port === '8123') return; // HA uses real-time WebSocket milight_remote_event
       try {
-        const hubOrigin = (location.port === '' || location.port === '80') ? '' : 'http://192.168.7.121';
-        const res = await fetch(hubOrigin + '/about', { cache: 'no-store' });
+        if (location.port && location.port !== '80') return; // 3D Twin receives live RF events via MQTT/SSE without cross-origin /about CORS
+        const res = await fetch('/about', { cache: 'no-store' });
         if (!res.ok) return;
         const data = await res.json();
         const r2 = (data && data.radio2) || {};
@@ -1521,7 +1521,8 @@
   }
 
   function openSampleRemotesBrowser(opts) {
-    let savedListScrollTop = 0;
+    let savedListScrollTop = null;
+    let didInitialScroll = false;
     let sampleKeyHandler = null;
     injectStudioStyles();
     const o = opts || {};
@@ -1531,61 +1532,92 @@
     const baseModels = Cat.MODELS.filter(m => m && !m.isCustom && Cat.isCapacitiveFlatPanel && Cat.isCapacitiveFlatPanel(m));
     const list = baseModels.length ? baseModels : Cat.MODELS.filter(m => m && !m.isCustom);
 
-    let selectedModel = list.find(m => m.id === 'K6') || list.find(m => m.id === 'B8') || list[0];
+    const reqId = o.modelId || (o.model && o.model.id) || '';
+    let selectedModel = (reqId && list.find(m => m.id === reqId)) || list.find(m => m.id === 'K6') || list.find(m => m.id === 'B8') || list[0];
     let selectedTplIdx = 0;
     let capFilter = 'all';
     let testModeActive = true;
-    let testStatus = 'Select a base remote on the left and click a sample template to preview or test.';
+    let stageCompareMode = 'compare'; // 'compare' | 'stencil' | 'factory'
+    let testStatus = 'Tap buttons, scrub sliders, or toggle between Factory Base & Stencil Overlay.';
+
+    const renderFactorySvg = (mod, uid, sizeMode, maxH, maxW) => {
+      try {
+        const raw = Cat.baseRenderModelSvg
+          ? Cat.baseRenderModelSvg(mod, { size: sizeMode || 'large', activeZone: 1, uid })
+          : Cat.renderModelSvg(mod, { size: sizeMode || 'large', activeZone: 1, uid, facia: null, touchZones: null });
+        return String(raw || '').replace(/<svg /, `<svg style="max-height:${maxH};max-width:${maxW || '100%'};width:auto;height:auto;display:block" `);
+      } catch (_e) {
+        return '';
+      }
+    };
 
     const backdrop = document.createElement('div');
     backdrop.className = 'mlrs-modal-backdrop' + (isHostDark() ? ' mlrs-dark' : '');
 
     function renderBrowser() {
+      const dark = isHostDark();
       const prevList = backdrop.querySelector('#mlrsSampleBaseList');
       if (prevList) savedListScrollTop = prevList.scrollTop;
+
       const dims = Cat.getPhysicalDims ? Cat.getPhysicalDims(selectedModel) : { width_mm: 86, height_mm: 86 };
       const caps = describeModelCapabilities(Cat, selectedModel);
-      const templates = Cat.getSamplePresetsForModel ? (Cat.getSamplePresetsForModel(selectedModel) || []) : [];
+      const rawTemplates = Cat.getSamplePresetsForModel ? (Cat.getSamplePresetsForModel(selectedModel) || []) : [];
+      const fallbackTpl = {
+        id: 'default_starter',
+        name: `${selectedModel.id} Starter Layout`,
+        desc: 'Default pad and zone layout ready for custom 1:1 mm stencil design',
+        touch_zones: normalizeTouchZones(null),
+        facia: { enabled: true, theme: selectedModel.finish === 'black' ? 'matte_black' : 'pure_white', pads: {} }
+      };
+      const displayTemplates = rawTemplates.length ? rawTemplates : [fallbackTpl];
+      const safeTplIdx = Math.min(selectedTplIdx, Math.max(0, displayTemplates.length - 1));
+      const activeTpl = displayTemplates[safeTplIdx] || fallbackTpl;
+
       const filteredModels = list.filter(m => {
         if (capFilter === 'all') return true;
         const mCaps = describeModelCapabilities(Cat, m).join(' ').toLowerCase();
         return mCaps.includes(capFilter);
       });
 
-      const activeTpl = templates[Math.min(selectedTplIdx, Math.max(0, templates.length - 1))] || templates[0] || {
-        id: 'default_starter',
-        name: `${selectedModel.id} Starter Layout`,
-        desc: 'Default pad and zone layout ready for custom stencil design',
-        touch_zones: normalizeTouchZones(null),
-        facia: { enabled: true, theme: selectedModel.finish === 'black' ? 'matte_black' : 'pure_white', pads: {} }
-      };
+      const heroFactorySvg = renderFactorySvg(selectedModel, `sample_hero_base_${selectedModel.id}`, 'large', '112px', '112px');
+      const stageFactorySvg = renderFactorySvg(selectedModel, `sample_stage_base_${selectedModel.id}`, 'large', '265px', '240px');
+      const selItemBg = dark ? 'rgba(2,132,199,0.22)' : '#f0f9ff';
 
       backdrop.innerHTML = `
         <div class="mlrs-modal" style="max-width:1440px;height:90vh" onclick="event.stopPropagation()">
           <div class="mlrs-topbar">
             <div>
               <div style="font-size:16px;font-weight:800">🧩 Sample Remotes &amp; Custom Stencil Lab</div>
-              <div style="font-size:12px;color:var(--mlrs-muted-fg);margin-top:2px">Explore base remotes, see their controls (sliders, toggles, step-cycles, zones), test sample templates &amp; save custom POD stencils.</div>
+              <div style="font-size:12px;color:var(--mlrs-muted-fg);margin-top:2px">Select a factory MiBOXER base remote on the left to inspect its original hardware alongside custom 1:1 mm stencil overlays.</div>
             </div>
             <button type="button" class="mlrs-btn" id="mlrsSampleCloseBtn">✕ Close</button>
           </div>
 
-          <div style="display:grid;grid-template-columns:minmax(270px, 340px) 1fr;flex:1;min-height:0;overflow:hidden">
+          <div style="display:grid;grid-template-columns:minmax(290px, 360px) 1fr;flex:1;min-height:0;overflow:hidden">
             <div class="mlrs-col" style="display:flex;flex-direction:column;gap:8px">
-              <div class="mlrs-sec-title" style="margin:0">1. Base Remotes (${filteredModels.length})</div>
+              <div class="mlrs-sec-title" style="margin:0">1. Factory Base Remotes (${filteredModels.length})</div>
               <div style="display:flex;gap:4px;flex-wrap:wrap">
                 <button type="button" class="mlrs-btn ${capFilter === 'all' ? 'active-tab' : ''}" data-cap-f="all" style="padding:3px 8px;font-size:11px">All</button>
                 <button type="button" class="mlrs-btn ${capFilter === 'sliders' ? 'active-tab' : ''}" data-cap-f="sliders" style="padding:3px 8px;font-size:11px">Sliders</button>
                 <button type="button" class="mlrs-btn ${capFilter === 'zone' ? 'active-tab' : ''}" data-cap-f="zone" style="padding:3px 8px;font-size:11px">Zones</button>
               </div>
-              <div id="mlrsSampleBaseList" tabindex="0" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;outline:none">
+              <div id="mlrsSampleBaseList" tabindex="0" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;outline:none;padding-right:2px">
                 ${filteredModels.map(m => {
                   const isSel = m.id === selectedModel.id;
                   const d = Cat.getPhysicalDims ? Cat.getPhysicalDims(m) : { width_mm: 86, height_mm: 86 };
                   const mCaps = describeModelCapabilities(Cat, m);
-                  return `<button type="button" class="mlrs-wf-item" data-pick-base="${m.id}" style="${isSel ? 'border-color:#0284c7 !important;background:#f0f9ff !important' : ''}">
+                  const mTpls = Cat.getSamplePresetsForModel ? (Cat.getSamplePresetsForModel(m) || []) : [];
+                  const tplCount = mTpls.length;
+                  const miniSvg = renderFactorySvg(m, `sample_nav_${m.id}`, 'thumb', '38px', '38px');
+                  return `<button type="button" class="mlrs-wf-item" data-pick-base="${m.id}" style="display:flex;align-items:center;gap:10px;text-align:left;${isSel ? `border-color:#0284c7 !important;background:${selItemBg} !important;box-shadow:0 0 0 1px #0284c7` : ''}">
+                    <span style="width:44px;height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--mlrs-muted);border:1px solid var(--mlrs-border);border-radius:8px;overflow:hidden;padding:2px">
+                      ${miniSvg}
+                    </span>
                     <span style="min-width:0;flex:1">
-                      <span style="display:block;font-size:12.5px;font-weight:800">${m.id} — ${m.name || m.id}</span>
+                      <span style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+                        <span style="font-size:12.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${m.id} — ${m.name || m.id}</span>
+                        <span style="font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;flex-shrink:0;background:${tplCount ? 'rgba(2,132,199,0.14)' : 'var(--mlrs-muted)'};color:${tplCount ? '#0284c7' : 'var(--mlrs-muted-fg)'}">${tplCount ? `${tplCount} stencil${tplCount > 1 ? 's' : ''}` : 'starter'}</span>
+                      </span>
                       <span style="display:block;font-size:10.5px;color:var(--mlrs-muted-fg);margin-top:2px">${d.width_mm}×${d.height_mm} mm • ${mCaps.join(' • ')}</span>
                     </span>
                   </button>`;
@@ -1593,11 +1625,20 @@
               </div>
             </div>
 
-            <div style="padding:14px 18px;overflow-y:auto;background:var(--mlrs-muted);display:flex;flex-direction:column;gap:12px">
-              <div class="mlrs-box-sub" style="background:var(--mlrs-bg);margin:0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-                <div>
-                  <div style="font-size:14px;font-weight:800">${selectedModel.id} (${dims.width_mm}×${dims.height_mm} mm)</div>
-                  <div style="font-size:11.5px;color:var(--mlrs-muted-fg);margin-top:2px">Capabilities: <b>${caps.join('</b>, <b>')}</b>. Zone buttons select active zones on multi-zone remotes; sliders and step-cycle keys can be tailored for room control.</div>
+            <div style="padding:14px 18px;overflow-y:auto;background:var(--mlrs-muted);display:flex;flex-direction:column;gap:14px">
+              <div class="mlrs-box-sub" style="background:var(--mlrs-bg);margin:0;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-left:4px solid #0284c7">
+                <div style="display:flex;align-items:center;gap:14px;min-width:0;flex:1">
+                  <div style="width:124px;height:124px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--mlrs-muted);border:1px solid var(--mlrs-border);border-radius:10px;padding:6px;overflow:hidden" title="Factory MiBOXER ${selectedModel.id} Hardware">
+                    ${heroFactorySvg}
+                  </div>
+                  <div style="min-width:200px;flex:1">
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px">
+                      <span style="font-size:10px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:rgba(2,132,199,0.14);color:#0284c7">Factory Base Hardware</span>
+                      <span style="font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--mlrs-muted);color:var(--mlrs-fg)">${rawTemplates.length ? `${rawTemplates.length} Linked Stencil Sample${rawTemplates.length > 1 ? 's' : ''}` : '1 Starter Layout'}</span>
+                    </div>
+                    <div style="font-size:16px;font-weight:800">${selectedModel.id} — ${selectedModel.name || selectedModel.id} <span style="font-weight:600;font-size:13px;color:var(--mlrs-muted-fg)">(${dims.width_mm}×${dims.height_mm} mm)</span></div>
+                    <div style="font-size:11.5px;color:var(--mlrs-muted-fg);margin-top:4px">Capabilities: <b>${caps.join('</b>, <b>')}</b>. All custom stencils below fit 1:1 over the physical <b>${selectedModel.id}</b> hardware shown on the left.</div>
+                  </div>
                 </div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap">
                   <button type="button" class="mlrs-btn ${testModeActive ? 'active-tab' : ''}" id="mlrsSampleToggleTestBtn">${testModeActive ? '✏️ Design Preview' : '🧪 Test Sample Interactive'}</button>
@@ -1605,8 +1646,14 @@
                 </div>
               </div>
 
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:-4px">
+                <div class="mlrs-sec-title" style="margin:0">2. Custom Stencil Samples Linked to ${selectedModel.id} (${displayTemplates.length})</div>
+                <div style="font-size:11px;color:var(--mlrs-muted-fg)">Click a sample card to compare it side-by-side against the factory <b>${selectedModel.id}</b> below</div>
+              </div>
+
               <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:12px">
-                ${templates.map((tpl, idx) => {
+                ${displayTemplates.map((tpl, idx) => {
+                  const isActCard = idx === safeTplIdx;
                   const svgStr = Cat.renderCapacitiveStencilSvg(selectedModel, {
                     size: 'large',
                     uid: `sample_tpl_${selectedModel.id}_${idx}`,
@@ -1614,16 +1661,20 @@
                     touchZones: tpl.touch_zones,
                     activeZone: 1
                   });
-                  return `<div style="background:var(--mlrs-bg);border:1px solid var(--mlrs-border);border-radius:10px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:8px">
+                  return `<div data-card-tpl="${idx}" style="cursor:pointer;background:var(--mlrs-bg);border:${isActCard ? '2px solid #0284c7' : '1px solid var(--mlrs-border)'};border-radius:10px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;box-shadow:${isActCard ? '0 4px 12px rgba(2,132,199,0.12)' : 'none'}">
                     <div>
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px">
+                        <span style="font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--mlrs-muted);color:var(--mlrs-muted-fg)">Fits Base: ${selectedModel.id}</span>
+                        ${isActCard ? `<span style="font-size:10px;font-weight:800;padding:1px 7px;border-radius:999px;background:#0284c7;color:#fff">Selected on Stage</span>` : ''}
+                      </div>
                       <div style="font-size:13px;font-weight:800">${tpl.name}</div>
                       <div style="font-size:11px;color:var(--mlrs-muted-fg);margin:2px 0 8px">${tpl.desc || 'Sample stencil template'}</div>
-                      <div style="display:flex;align-items:center;justify-content:center;background:var(--mlrs-muted);border-radius:8px;padding:8px;height:230px;overflow:hidden">
-                        ${svgStr.replace(/<svg /, '<svg style="max-height:210px;width:auto;max-width:100%" ')}
+                      <div style="display:flex;align-items:center;justify-content:center;background:var(--mlrs-muted);border-radius:8px;padding:8px;height:220px;overflow:hidden">
+                        ${svgStr.replace(/<svg /, '<svg style="max-height:200px;width:auto;max-width:100%" ')}
                       </div>
                     </div>
                     <div style="display:flex;gap:6px">
-                      <button type="button" class="mlrs-btn" data-test-tpl="${idx}" style="flex:1;justify-content:center;font-size:11.5px">🧪 Test</button>
+                      <button type="button" class="mlrs-btn ${isActCard ? 'active-tab' : ''}" data-test-tpl="${idx}" style="flex:1;justify-content:center;font-size:11.5px">🧪 Test on Stage</button>
                       <button type="button" class="mlrs-btn primary" data-edit-tpl="${idx}" style="flex:1;justify-content:center;font-size:11.5px">✏️ Customise &amp; Save</button>
                     </div>
                   </div>`;
@@ -1631,31 +1682,79 @@
               </div>
 
               <div class="mlrs-box-sub" style="background:var(--mlrs-bg);margin:0">
-                <div style="font-size:11.5px;font-weight:700;margin-bottom:6px">Interactive Sample Stage (${testModeActive ? 'Interactive Test Active' : 'Template Preview'}) — ${testStatus}</div>
-                <div id="mlrsSampleStage" style="display:flex;align-items:center;justify-content:center;min-height:280px"></div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+                  <div id="mlrsSampleStageTitle" style="font-size:11.5px;font-weight:700">3. Interactive Sample Stage (${testModeActive ? 'Interactive Test Active' : 'Template Preview'}) — ${testStatus}</div>
+                  <div style="display:flex;gap:4px;flex-wrap:wrap">
+                    <button type="button" class="mlrs-btn ${stageCompareMode === 'compare' ? 'active-tab' : ''}" data-stage-view="compare" style="padding:3px 9px;font-size:11px">⚖️ Side-by-Side Compare</button>
+                    <button type="button" class="mlrs-btn ${stageCompareMode === 'stencil' ? 'active-tab' : ''}" data-stage-view="stencil" style="padding:3px 9px;font-size:11px">🎨 Stencil Overlay</button>
+                    <button type="button" class="mlrs-btn ${stageCompareMode === 'factory' ? 'active-tab' : ''}" data-stage-view="factory" style="padding:3px 9px;font-size:11px">🏭 Factory Base (${selectedModel.id})</button>
+                  </div>
+                </div>
+
+                ${stageCompareMode === 'compare' ? `
+                  <div style="display:grid;grid-template-columns:minmax(220px, 1fr) auto minmax(260px, 1.25fr);align-items:center;gap:14px;background:var(--mlrs-muted);border-radius:10px;padding:14px">
+                    <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+                      <span style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;padding:2px 9px;border-radius:999px;background:var(--mlrs-bg);border:1px solid var(--mlrs-border)">Factory Base: ${selectedModel.id}</span>
+                      <div style="display:flex;align-items:center;justify-content:center;min-height:280px;width:100%">
+                        ${stageFactorySvg}
+                      </div>
+                    </div>
+                    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;color:#0284c7;font-weight:800;font-size:12px;text-align:center">
+                      <span style="font-size:22px;line-height:1">➔</span>
+                      <span>+ 1:1 Stencil</span>
+                    </div>
+                    <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+                      <span style="font-size:10.5px;font-weight:800;padding:2px 10px;border-radius:999px;background:#0284c7;color:#fff">Interactive Stencil: ${activeTpl.name}</span>
+                      <div id="mlrsSampleStage" style="display:flex;align-items:center;justify-content:center;min-height:280px;width:100%"></div>
+                    </div>
+                  </div>
+                ` : stageCompareMode === 'factory' ? `
+                  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:290px;background:var(--mlrs-muted);border-radius:10px;padding:14px;gap:8px">
+                    <span style="font-size:11px;font-weight:800;padding:2px 10px;border-radius:999px;background:var(--mlrs-bg);border:1px solid var(--mlrs-border)">Unskinned Factory Hardware — ${selectedModel.id} (${dims.width_mm}×${dims.height_mm} mm)</span>
+                    ${renderFactorySvg(selectedModel, `sample_only_base_${selectedModel.id}`, 'large', '285px', '285px')}
+                  </div>
+                ` : `
+                  <div id="mlrsSampleStage" style="display:flex;align-items:center;justify-content:center;min-height:290px;background:var(--mlrs-muted);border-radius:10px;padding:12px"></div>
+                `}
               </div>
             </div>
           </div>
         </div>
       `;
 
+      const listBoxAfter = backdrop.querySelector('#mlrsSampleBaseList');
+      if (listBoxAfter) {
+        if (!didInitialScroll) {
+          didInitialScroll = true;
+          const activeBtn = listBoxAfter.querySelector(`[data-pick-base="${selectedModel.id}"]`);
+          if (activeBtn) {
+            const btnTop = activeBtn.offsetTop - listBoxAfter.offsetTop;
+            listBoxAfter.scrollTop = Math.max(0, btnTop - Math.floor(listBoxAfter.clientHeight / 2) + 24);
+          }
+        } else if (savedListScrollTop !== null) {
+          listBoxAfter.scrollTop = savedListScrollTop;
+        }
+      }
+
       const stageEl = backdrop.querySelector('#mlrsSampleStage');
       if (stageEl) {
         mountInteractiveStage(stageEl, {
           model: selectedModel,
           uid: 'sample_browser_stage',
-          maxHeight: '320px',
-          squareHeight: '300px',
+          maxHeight: stageCompareMode === 'compare' ? '275px' : '320px',
+          squareHeight: stageCompareMode === 'compare' ? '265px' : '300px',
           facia: activeTpl.facia,
           touchZones: activeTpl.touch_zones,
           editMode: !testModeActive,
           onSelectPad: (pk) => {
             testStatus = `Inspected slot "${pk}" on ${selectedModel.id} — click "Customise & Save for POD" to edit & save.`;
-            const stEl = backdrop.querySelector('#mlrsSampleStage')?.parentElement?.querySelector('div');
-            if (stEl) stEl.textContent = `Interactive Sample Stage (${testModeActive ? 'Interactive Test Active' : 'Template Preview'}) — ${testStatus}`;
+            const stEl = backdrop.querySelector('#mlrsSampleStageTitle');
+            if (stEl) stEl.textContent = `3. Interactive Sample Stage (${testModeActive ? 'Interactive Test Active' : 'Template Preview'}) — ${testStatus}`;
           },
           onAction: (act, val, z, msg) => {
             testStatus = msg ? `${msg} (Z${z}, ${act}=${val})` : `Z${z} • ${act}=${val}`;
+            const stEl = backdrop.querySelector('#mlrsSampleStageTitle');
+            if (stEl) stEl.textContent = `3. Interactive Sample Stage (${testModeActive ? 'Interactive Test Active' : 'Template Preview'}) — ${testStatus}`;
           }
         });
       }
@@ -1720,6 +1819,7 @@
         };
         window.addEventListener('keydown', sampleKeyHandler, true);
       }
+
       backdrop.querySelectorAll('[data-cap-f]').forEach(b => {
         b.onclick = () => { capFilter = b.getAttribute('data-cap-f'); renderBrowser(); };
       });
@@ -1729,11 +1829,21 @@
           if (found) { selectedModel = found; selectedTplIdx = 0; testStatus = `Switched to ${found.id}`; renderBrowser(); }
         };
       });
+      backdrop.querySelectorAll('[data-stage-view]').forEach(b => {
+        b.onclick = () => {
+          stageCompareMode = b.getAttribute('data-stage-view') || 'compare';
+          renderBrowser();
+        };
+      });
       const tBtn = backdrop.querySelector('#mlrsSampleToggleTestBtn');
-      if (tBtn) tBtn.onclick = () => { testModeActive = !testModeActive; renderBrowser(); };
+      if (tBtn) tBtn.onclick = () => {
+        testModeActive = !testModeActive;
+        if (stageCompareMode === 'factory') stageCompareMode = 'compare';
+        renderBrowser();
+      };
 
       const launchDesignerWithTpl = (tplObj) => {
-        backdrop.remove();
+        closeModal();
         openFaciaDesigner({
           model: selectedModel,
           hexId: o.hexId || '0x0000',
@@ -1749,36 +1859,33 @@
       const cBtn = backdrop.querySelector('#mlrsSampleCustomizeBtn');
       if (cBtn) cBtn.onclick = () => launchDesignerWithTpl(activeTpl);
 
+      backdrop.querySelectorAll('[data-card-tpl]').forEach(card => {
+        card.onclick = (ev) => {
+          if (ev.target && ev.target.closest('button')) return;
+          selectedTplIdx = Number(card.getAttribute('data-card-tpl')) || 0;
+          const tpl = displayTemplates[selectedTplIdx] || activeTpl;
+          testStatus = `Selected "${tpl.name}" for ${selectedModel.id}`;
+          renderBrowser();
+        };
+      });
       backdrop.querySelectorAll('[data-edit-tpl]').forEach(b => {
-        b.onclick = () => {
-          const tpl = templates[Number(b.getAttribute('data-edit-tpl'))] || activeTpl;
+        b.onclick = (ev) => {
+          ev.stopPropagation();
+          const tpl = displayTemplates[Number(b.getAttribute('data-edit-tpl'))] || activeTpl;
           launchDesignerWithTpl(tpl);
         };
       });
       backdrop.querySelectorAll('[data-test-tpl]').forEach(b => {
-        b.onclick = () => {
+        b.onclick = (ev) => {
+          ev.stopPropagation();
           selectedTplIdx = Number(b.getAttribute('data-test-tpl')) || 0;
-          const tpl = templates[selectedTplIdx] || activeTpl;
+          const tpl = displayTemplates[selectedTplIdx] || activeTpl;
           testModeActive = true;
+          if (stageCompareMode === 'factory') stageCompareMode = 'compare';
           testStatus = `Testing "${tpl.name}" — tap buttons, cycle steps, or scrub sliders.`;
           renderBrowser();
           const stg = backdrop.querySelector('#mlrsSampleStage');
           if (stg && stg.scrollIntoView) stg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          return;
-          if (stageEl) {
-            mountInteractiveStage(stageEl, {
-              model: selectedModel,
-              uid: 'sample_browser_stage',
-              maxHeight: '320px',
-              squareHeight: '300px',
-              facia: tpl.facia,
-              touchZones: tpl.touch_zones,
-              editMode: false,
-              onAction: (act, val, z, msg) => {
-                testStatus = msg ? `${msg} (Z${z}, ${act}=${val})` : `Z${z} • ${act}=${val}`;
-              }
-            });
-          }
         };
       });
     }
@@ -1787,7 +1894,6 @@
     renderBrowser();
     return backdrop;
   }
-
 
   // [PATCH_LIVE_PHONE_QR_3D_V1]
   function mlrsResolveBuiltInSampleEntry(pubId) {
