@@ -267,9 +267,27 @@
     "All (Z0)": "全部 (Z0)",
     "Hold Night": "长按夜灯",
     "Next M": "下一模式",
-    "Click any button, wheel slice, or bar slot — or press your physical remote": "点击任意按键、色环或滑条，或按下实体遥控器按键"
+    "Click any button, wheel slice, or bar slot — or press your physical remote": "点击任意按键、色环或滑条，或按下实体遥控器按键",
+    "Open Gestures & Segments": "打开手势与分段",
+    "上一步": "上一步",
+    "下一步": "下一步",
+    "隐藏导览": "隐藏导览",
+    "Configured Remotes & Wall Panels (7)": "已配置的遥控器与面板 (7)",
+    "主控 8 分区遥控器": "主控 8 分区遥控器",
+    "B8 墙面触控面板": "B8 墙面触控面板",
+    "[示范] 3D Suite 1-分区 B0": "[示范] 3D 套房 1 分区 B0",
+    "[示范] B8 Petal Zone-1 3D Home": "[示范] B8 花瓣 1 分区 3D 居家",
+    "[示范] 3D Hybrid Matte B4-B": "[示范] 3D 混合磨砂 B4-B"
   },
   "patterns": [
+    [
+      "^Open (.+)$",
+      "打开 $1"
+    ],
+    [
+      "^Configured Remotes & (?:Wall Panels|墙面触控面板s?) \\\\((\\\\d+)\\\\)$",
+      "已配置的遥控器与面板 ($1)"
+    ],
     [
       "^Overlay (0x[0-9A-Fa-f]+)$",
       "关联贴膜 $1"
