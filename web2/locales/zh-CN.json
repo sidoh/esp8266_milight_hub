@@ -198,7 +198,16 @@
     "Peel Back Stencil": "掀开贴膜透视",
     "Save Gestures & Touch Zones": "保存手势与触控分区设置",
     "Forces WiFi into the spcified mode. Try using B or G mode if you are having stability issues. Changing this may cause the device to momentarily lose connection to the network.": "强制指定 WiFi 无线模式；若遇到连接不稳定可尝试 B 或 G 模式（修改时网络连接会短暂中断）。",
-    "Forces WiFi into the specified mode. Try using B or G mode if you are having stability issues. Changing this may cause the device to momentarily lose connection to the network.": "强制指定 WiFi 无线模式；若遇到连接不稳定可尝试 B 或 G 模式（修改时网络连接会短暂中断）。"
+    "Forces WiFi into the specified mode. Try using B or G mode if you are having stability issues. Changing this may cause the device to momentarily lose connection to the network.": "强制指定 WiFi 无线模式；若遇到连接不稳定可尝试 B 或 G 模式（修改时网络连接会短暂中断）。",
+    ", b: Set": ", b: 设置",
+    "& VariantProps": "& VariantProps",
+    "= FieldPath": "= FieldPath",
+    "(child as React.ReactElement": "(child as React.ReactElement",
+    "Flush Interval": "刷新间隔",
+    "Debounce Delay": "防抖延迟",
+    "Rate Limit": "速率限制",
+    "Transition Period": "过渡时长",
+    "Automatic Mode Switching": "自动模式切换"
   },
   "patterns": [
     [
