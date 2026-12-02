@@ -184,7 +184,7 @@
     "3× Triple Tap": "3× 三连击",
     "Hold OFF": "长按关灯",
     "🎛️ 1. Zones & Pads": "🎛️ 1. 分区与触控键位",
-    "2. Hardware Link": "2. 硬件绑定",
+    "2. Hardware Link": "2. 硬件链路与射频",
     "Active Zone": "当前控制分区",
     "ACTIVE ZONE": "当前控制分区",
     "Color Ring (Hue)": "色环 (Hue)",
@@ -257,9 +257,31 @@
     "LOW": "低 (LOW)",
     "MID": "中 (MID)",
     "HIGH": "高 (HIGH)",
-    "MAX": "最高 (MAX)"
+    "MAX": "最高 (MAX)",
+    "Physical RF": "实体射频 (Physical RF)",
+    "Virtual UI Click": "虚拟点击 (Virtual UI)",
+    "Dual-Radio 2.4 GHz Live Sniffer": "双射频 2.4 GHz 实时监听器",
+    "Radio #2 listens continuously for physical MiBoxer remotes & wall panels (flashing Green RF) while virtual clicks transmit & publish MQTT (flashing Amber UI).": "射频 #2 持续监听实体 MiBoxer 遥控器与墙面面板（绿色闪烁），虚拟点击则发射 2.4G 并发布 MQTT（橙色闪烁）。",
+    "Fire Virtual Test": "发送虚拟测试",
+    "Waiting for 2.4GHz remote press...": "等待 2.4GHz 实体遥控器按键...",
+    "All (Z0)": "全部 (Z0)",
+    "Hold Night": "长按夜灯",
+    "Next M": "下一模式",
+    "Click any button, wheel slice, or bar slot — or press your physical remote": "点击任意按键、色环或滑条，或按下实体遥控器按键"
   },
   "patterns": [
+    [
+      "^Overlay (0x[0-9A-Fa-f]+)$",
+      "关联贴膜 $1"
+    ],
+    [
+      "^3\\\\. RF & MQTT Log \\\\((\\\\d+)\\\\)$",
+      "3. 射频与 MQTT 日志 ($1)"
+    ],
+    [
+      "^Configured Remotes & Wall Panels \\\\((\\\\d+)\\\\)$",
+      "已配置的遥控器与面板 ($1)"
+    ],
     [
       "^MiLight Hub:\\s*(.+)$",
       "MiLight 射频网关：$1"

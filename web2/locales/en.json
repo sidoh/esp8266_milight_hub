@@ -257,7 +257,17 @@
     "LOW": "LOW",
     "MID": "MID",
     "HIGH": "HIGH",
-    "MAX": "MAX"
+    "MAX": "MAX",
+    "Physical RF": "Physical RF",
+    "Virtual UI Click": "Virtual UI Click",
+    "Dual-Radio 2.4 GHz Live Sniffer": "Dual-Radio 2.4 GHz Live Sniffer",
+    "Radio #2 listens continuously for physical MiBoxer remotes & wall panels (flashing Green RF) while virtual clicks transmit & publish MQTT (flashing Amber UI).": "Radio #2 listens continuously for physical MiBoxer remotes & wall panels (flashing Green RF) while virtual clicks transmit & publish MQTT (flashing Amber UI).",
+    "Fire Virtual Test": "Fire Virtual Test",
+    "Waiting for 2.4GHz remote press...": "Waiting for 2.4GHz remote press...",
+    "All (Z0)": "All (Z0)",
+    "Hold Night": "Hold Night",
+    "Next M": "Next M",
+    "Click any button, wheel slice, or bar slot — or press your physical remote": "Click any button, wheel slice, or bar slot — or press your physical remote"
   },
   "patterns": []
 }
