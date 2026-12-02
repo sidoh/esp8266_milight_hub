@@ -1,3 +1,6 @@
+#ifdef ESP32
+#include <WiFi.h>
+#endif
 #include <stddef.h>
 #include <MqttClient.h>
 #include <TokenIterator.h>
@@ -37,7 +40,12 @@ void MqttClient::onConnect(OnConnectFn fn) {
 }
 
 void MqttClient::begin() {
-#ifdef MQTT_DEBUG
+#ifdef ESP32
+  if (WiFi.getMode() == WIFI_MODE_NULL || WiFi.status() != WL_CONNECTED) {
+    return;
+  }
+#endif
+  #ifdef MQTT_DEBUG
   printf_P(
     PSTR("MqttClient - Connecting to: %s\nparsed:%s:%u\n"),
     settings._mqttServer.c_str(),
@@ -56,6 +64,11 @@ void MqttClient::begin() {
 }
 
 bool MqttClient::connect() {
+#ifdef ESP32
+  if (WiFi.getMode() == WIFI_MODE_NULL || WiFi.status() != WL_CONNECTED) return false;
+  tcpClient.stop();
+  tcpClient.setTimeout(2);
+#endif
   char nameBuffer[30];
   sprintf_P(nameBuffer, PSTR("milight-hub-%u"), getESPId());
 
@@ -101,25 +114,38 @@ void MqttClient::sendBirthMessage() {
 }
 
 void MqttClient::reconnect() {
-  if (lastConnectAttempt > 0 && (millis() - lastConnectAttempt) < MQTT_CONNECTION_ATTEMPT_FREQUENCY) {
+  if (mqttClient.connected()) {
+    failedConnectStreak = 0;
     return;
   }
 
-  if (! mqttClient.connected()) {
-    if (connect()) {
-      subscribe();
-      sendBirthMessage();
-
-#ifdef MQTT_DEBUG
-      Serial.println(F("MqttClient - Successfully connected to MQTT server"));
-#endif
-    } else {
-      Serial.print(F("ERROR: Failed to connect to MQTT server rc="));
-      Serial.println(mqttClient.state());
-    }
+  // Exponential backoff when MQTT broker/OPI is offline: 5s -> 10s -> 20s -> 30s max
+  unsigned long backoffMs = MQTT_CONNECTION_ATTEMPT_FREQUENCY;
+  if (failedConnectStreak >= 3) {
+    backoffMs = 30000UL;
+  } else if (failedConnectStreak == 2) {
+    backoffMs = 20000UL;
+  } else if (failedConnectStreak == 1) {
+    backoffMs = 10000UL;
   }
 
+  if (lastConnectAttempt > 0 && (millis() - lastConnectAttempt) < backoffMs) {
+    return;
+  }
   lastConnectAttempt = millis();
+
+  if (connect()) {
+    failedConnectStreak = 0;
+    subscribe();
+    sendBirthMessage();
+#ifdef MQTT_DEBUG
+    Serial.println(F("MqttClient - Successfully connected to MQTT server"));
+#endif
+  } else {
+    if (failedConnectStreak < 10) failedConnectStreak++;
+    Serial.printf_P(PSTR("WARN: MQTT broker unreachable (rc=%d, streak=%u, next retry %lus)\n"),
+      mqttClient.state(), failedConnectStreak, backoffMs / 1000UL);
+  }
 }
 
 void MqttClient::handleClient() {
@@ -160,6 +186,7 @@ void MqttClient::subscribe() {
 }
 
 void MqttClient::send(const char* topic, const char* message, const bool retain) {
+  if (!mqttClient.connected()) return;
   size_t len = strlen(message);
   size_t topicLen = strlen(topic);
 
@@ -193,7 +220,7 @@ void MqttClient::publish(
   const char* message,
   const bool _retain
 ) {
-  if (_topic.length() == 0) {
+  if (_topic.length() == 0 || !mqttClient.connected()) {
     return;
   }
 
@@ -326,5 +353,6 @@ MqttConnectionStatus MqttClient::getConnectionStatus() {
 }
 
 const __FlashStringHelper* MqttClient::getConnectionStatusString() {
-  return MQTT_STATUS_STRINGS.at(this->mqttClient.state());
+  auto it = MQTT_STATUS_STRINGS.find(this->mqttClient.state());
+  return (it != MQTT_STATUS_STRINGS.end()) ? it->second : FPSTR("Disconnected");
 }
