@@ -108,18 +108,20 @@ int NRF24MiLightRadio::read(uint8_t frame[], size_t &frame_length)
 }
 
 int NRF24MiLightRadio::write(uint8_t frame[], size_t frame_length) {
-  if (frame_length > sizeof(_out_packet) - 1) {
+  if (frame_length == 0 || frame_length > sizeof(_out_packet) - 1) {
     return -1;
   }
 
+  _pl1167.setMaxPacketLength((uint8_t)(frame_length + 1));
+
   memcpy(_out_packet + 1, frame, frame_length);
-  _out_packet[0] = frame_length;
+  _out_packet[0] = (uint8_t)frame_length;
 
   int retval = resend();
   if (retval < 0) {
     return retval;
   }
-  return frame_length;
+  return (int)frame_length;
 }
 
 int NRF24MiLightRadio::resend() {

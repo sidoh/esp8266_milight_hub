@@ -433,7 +433,12 @@ void MiLightHttpServer::handleFirmwareUpload() {
   HTTPUpload &upload = server.upload();
   if (upload.status == UPLOAD_FILE_START) {
     Serial.printf("Update: %s\n", upload.filename.c_str());
-    if (!Update.begin(UPDATE_SIZE_UNKNOWN)) { // start with max available size
+    #ifdef ESP32
+      extern volatile bool g_pauseCore0Radio;
+      g_pauseCore0Radio = true;
+      delay(25);
+#endif
+      if (!Update.begin(UPDATE_SIZE_UNKNOWN)) { // start with max available size
       Update.printError(Serial);
     }
   } else if (upload.status == UPLOAD_FILE_WRITE) {
@@ -759,31 +764,50 @@ void MiLightHttpServer::handleWsEvent(uint8_t num, WStype_t type, uint8_t *paylo
 }
 
 void MiLightHttpServer::handlePacketSent(uint8_t *packet, const MiLightRemoteConfig& config, const BulbId& bulbId, const JsonObject& result) {
-  if (numWsClients > 0) {
-    DynamicJsonDocument output(1024);
+  if (wsServer.connectedClients() > 0 || numWsClients > 0) {
+    // If this packet was sent on a ZoneBridge virtual target (e.g. virtual RGBW),
+    // map the WebSocket state broadcast back to the user's visible source zone (e.g. 0x125C fut089 grp 7)!
+    BulbId effectiveBulbId = bulbId;
+    for (size_t i = 0; i < settings.zoneBridges.size(); i++) {
+      const ZoneBridgeConfig& zb = settings.zoneBridges[i];
+      if (zb.targetDeviceId == bulbId.deviceId &&
+          zb.targetType == bulbId.deviceType &&
+          zb.targetGroup == bulbId.groupId) {
+        effectiveBulbId = BulbId(zb.sourceDeviceId, zb.sourceGroup, zb.sourceType);
+        break;
+      }
+    }
+
+    DynamicJsonDocument output(4096);
 
     output[F("t")] = F("packet");
-    output[F("u")].set(result);
+    JsonObject uObj = output.createNestedObject(F("u"));
+    for (JsonPair kv : result) {
+      if (strcmp(kv.key().c_str(), "v2_dec") != 0) {
+        uObj[kv.key()] = kv.value();
+      }
+    }
 
     JsonObject device = output.createNestedObject(F("d"));
-    device[F("di")] = bulbId.deviceId;
-    device[F("gi")] = bulbId.groupId;
-    device[F("rt")] = MiLightRemoteTypeHelpers::remoteTypeToString(bulbId.deviceType);
+    device[F("di")] = effectiveBulbId.deviceId;
+    device[F("gi")] = effectiveBulbId.groupId;
+    device[F("rt")] = MiLightRemoteTypeHelpers::remoteTypeToString(effectiveBulbId.deviceType);
 
     JsonArray responsePacket = output.createNestedArray(F("p"));
     for (size_t i = 0; i < config.packetFormatter->getPacketLength(); ++i) {
       responsePacket.add(packet[i]);
     }
 
-    const GroupState* bulbState = this->stateStore->get(bulbId);
+    const GroupState* bulbState = this->stateStore->get(effectiveBulbId);
     if (bulbState != nullptr) {
       JsonObject state = output.createNestedObject(F("s"));
-      bulbState->applyState(state, bulbId, NORMALIZED_GROUP_STATE_FIELDS);
+      bulbState->applyState(state, effectiveBulbId, NORMALIZED_GROUP_STATE_FIELDS);
     }
 
-    char responseBuffer[300];
-    serializeJson(output, responseBuffer);
-    wsServer.broadcastTXT(reinterpret_cast<uint8_t*>(responseBuffer));
+    String serialized;
+    serialized.reserve(384);
+    serializeJson(output, serialized);
+    wsServer.broadcastTXT(serialized);
   }
 }
 
@@ -1260,15 +1284,15 @@ static bool saveStudioMetaDoc(const DynamicJsonDocument& metaDoc) {
 }
 
 void MiLightHttpServer::handleListRemotes(RequestContext& request) {
-  DynamicJsonDocument doc(24576);
+  DynamicJsonDocument doc(4096);
   JsonArray arr = doc.to<JsonArray>();
   RemoteRegistry::instance().serializeRemotes(arr);
 
-  DynamicJsonDocument metaDoc(16384);
+  DynamicJsonDocument metaDoc(4096);
   loadStudioMetaDoc(metaDoc);
   JsonObject metaRoot = metaDoc.as<JsonObject>();
 
-  DynamicJsonDocument cmDoc(24576);
+  DynamicJsonDocument cmDoc(4096);
   loadCustomModelsDoc(cmDoc);
   JsonArray cmArr = cmDoc.as<JsonArray>();
 
@@ -1325,7 +1349,7 @@ void MiLightHttpServer::handleUpsertRemote(RequestContext& request) {
   if (ok && (body.containsKey("facia") || body.containsKey("calibration"))) {
     String hx = normalizeHexKey(item.deviceId);
     if (hx.length() > 0) {
-      DynamicJsonDocument metaDoc(16384);
+      DynamicJsonDocument metaDoc(4096);
       loadStudioMetaDoc(metaDoc);
       JsonObject metaRoot = metaDoc.as<JsonObject>();
       JsonObject entry = metaRoot.containsKey(hx) ? metaRoot[hx].as<JsonObject>() : metaRoot.createNestedObject(hx);
@@ -1355,7 +1379,7 @@ void MiLightHttpServer::handleDeleteRemote(RequestContext& request) {
   bool ok = RemoteRegistry::instance().remove(devId);
   if (devId > 0) {
     String hx = normalizeHexKey(devId);
-    DynamicJsonDocument metaDoc(16384);
+    DynamicJsonDocument metaDoc(4096);
     loadStudioMetaDoc(metaDoc);
     JsonObject metaRoot = metaDoc.as<JsonObject>();
     if (metaRoot.containsKey(hx)) {
@@ -1368,7 +1392,7 @@ void MiLightHttpServer::handleDeleteRemote(RequestContext& request) {
 }
 
 void MiLightHttpServer::handleStudioMetaGet(RequestContext& request) {
-  DynamicJsonDocument metaDoc(16384);
+  DynamicJsonDocument metaDoc(4096);
   loadStudioMetaDoc(metaDoc);
   String out;
   serializeJson(metaDoc, out);
@@ -1411,7 +1435,7 @@ static bool areShellsCompatibleServer(const String& customVisualModel, const Dyn
 
 void MiLightHttpServer::handleStudioMetaPost(RequestContext& request) {
   JsonVariant bodyVar = request.getJsonBody();
-  DynamicJsonDocument metaDoc(16384);
+  DynamicJsonDocument metaDoc(4096);
   loadStudioMetaDoc(metaDoc);
   JsonObject metaRoot = metaDoc.as<JsonObject>();
 
@@ -1441,7 +1465,7 @@ void MiLightHttpServer::handleStudioMetaPost(RequestContext& request) {
         for (const auto& r : RemoteRegistry::instance().remotes) {
           if (r.deviceId == devId || normalizeHexKey(r.deviceId, "") == hx) { cVis = r.visualModel; break; }
         }
-        DynamicJsonDocument cmCheck(24576);
+        DynamicJsonDocument cmCheck(4096);
         loadCustomModelsDoc(cmCheck);
         if (!areShellsCompatibleServer(cVis, cmCheck, linkId)) {
           server.sendHeader("Access-Control-Allow-Origin", "*");
@@ -1478,7 +1502,7 @@ void MiLightHttpServer::handleStudioMetaPost(RequestContext& request) {
 }
 
 void MiLightHttpServer::handleCustomModelsGet(RequestContext& request) {
-  DynamicJsonDocument cmDoc(24576);
+  DynamicJsonDocument cmDoc(4096);
   loadCustomModelsDoc(cmDoc);
   String out;
   serializeJson(cmDoc, out);
@@ -1497,7 +1521,7 @@ void MiLightHttpServer::handleCustomModelsPost(RequestContext& request) {
     return;
   }
 
-  DynamicJsonDocument cmDoc(24576);
+  DynamicJsonDocument cmDoc(4096);
   loadCustomModelsDoc(cmDoc);
   JsonArray arr = cmDoc.as<JsonArray>();
 
@@ -1538,7 +1562,7 @@ void MiLightHttpServer::handleCustomModelsDelete(RequestContext& request) {
     return;
   }
 
-  DynamicJsonDocument cmDoc(24576);
+  DynamicJsonDocument cmDoc(4096);
   loadCustomModelsDoc(cmDoc);
   JsonArray arr = cmDoc.as<JsonArray>();
 

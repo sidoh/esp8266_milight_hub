@@ -6,7 +6,7 @@
 #ifndef _MILIGHT_RADIO_CONFIG
 #define _MILIGHT_RADIO_CONFIG
 
-#define MILIGHT_MAX_PACKET_LENGTH 9
+#define MILIGHT_MAX_PACKET_LENGTH 12
 
 class MiLightRadioConfig {
 public:

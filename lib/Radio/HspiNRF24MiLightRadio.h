@@ -28,6 +28,7 @@ public:
   static uint32_t rawFifoHits;
   static uint32_t crcPassCount;
   static uint32_t crcFailCount;
+  static char lastCrcFailSample[64];
   static bool reverseSyncwordOrder;
   void setCePin(uint8_t cePin) { _cePin = cePin; }
   uint8_t debugReadReg(uint8_t reg) { return readReg(reg); }

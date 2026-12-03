@@ -51,6 +51,43 @@ void Settings::updateDeviceIds(JsonArray arr) {
   }
 }
 
+void Settings::updateZoneBridges(JsonArray arr) {
+  zoneBridges.clear();
+  if (arr.isNull()) return;
+
+  for (size_t i = 0; i < arr.size(); i++) {
+    JsonObject obj = arr[i];
+    if (obj.isNull()) continue;
+
+    ZoneBridgeConfig cfg;
+    cfg.sourceDeviceId = obj["source_device_id"].is<const char*>()
+      ? parseInt<uint16_t>(obj["source_device_id"].as<String>())
+      : obj["source_device_id"].as<uint16_t>();
+    cfg.sourceType = MiLightRemoteTypeHelpers::remoteTypeFromString(obj["source_type"].as<String>());
+    cfg.sourceGroup = obj["source_group"] | 0;
+    cfg.targetDeviceId = obj["target_device_id"].is<const char*>()
+      ? parseInt<uint16_t>(obj["target_device_id"].as<String>())
+      : obj["target_device_id"].as<uint16_t>();
+    cfg.targetType = MiLightRemoteTypeHelpers::remoteTypeFromString(obj["target_type"].as<String>());
+    cfg.targetGroup = obj["target_group"] | 1;
+    cfg.whiteMode = obj.containsKey("white_mode") ? obj["white_mode"].as<String>() : String("pure_white");
+
+    if (cfg.sourceType != REMOTE_TYPE_UNKNOWN && cfg.targetType != REMOTE_TYPE_UNKNOWN && cfg.sourceGroup > 0) {
+      zoneBridges.push_back(cfg);
+    }
+  }
+}
+
+const ZoneBridgeConfig* Settings::findZoneBridge(uint16_t deviceId, MiLightRemoteType type, uint8_t groupId) const {
+  for (size_t i = 0; i < zoneBridges.size(); i++) {
+    const ZoneBridgeConfig& b = zoneBridges[i];
+    if (b.sourceDeviceId == deviceId && b.sourceType == type && b.sourceGroup == groupId) {
+      return &b;
+    }
+  }
+  return nullptr;
+}
+
 void Settings::updateGatewayConfigs(JsonArray arr) {
   gatewayConfigs.clear();
 
@@ -153,6 +190,10 @@ void Settings::patch(JsonObject parsedSettings) {
   if (parsedSettings.containsKey(FPSTR(SettingsKeys::GATEWAY_CONFIGS))) {
     JsonArray arr = parsedSettings[FPSTR(SettingsKeys::GATEWAY_CONFIGS)];
     updateGatewayConfigs(arr);
+  }
+  if (parsedSettings.containsKey(FPSTR(SettingsKeys::ZONE_BRIDGES))) {
+    JsonArray arr = parsedSettings[FPSTR(SettingsKeys::ZONE_BRIDGES)];
+    updateZoneBridges(arr);
   }
   if (parsedSettings.containsKey(FPSTR(SettingsKeys::GROUP_STATE_FIELDS))) {
     JsonArray arr = parsedSettings[FPSTR(SettingsKeys::GROUP_STATE_FIELDS)];
@@ -368,6 +409,18 @@ void Settings::serialize(Print& stream, const bool prettyPrint) const {
     elmt.add(this->gatewayConfigs[i]->deviceId);
     elmt.add(this->gatewayConfigs[i]->port);
     elmt.add(this->gatewayConfigs[i]->protocolVersion);
+  }
+
+  JsonArray zoneBridgesArr = root.createNestedArray(FPSTR(SettingsKeys::ZONE_BRIDGES));
+  for (size_t i = 0; i < this->zoneBridges.size(); i++) {
+    JsonObject zb = zoneBridgesArr.createNestedObject();
+    zb["source_device_id"] = this->zoneBridges[i].sourceDeviceId;
+    zb["source_type"] = MiLightRemoteTypeHelpers::remoteTypeToString(this->zoneBridges[i].sourceType);
+    zb["source_group"] = this->zoneBridges[i].sourceGroup;
+    zb["target_device_id"] = this->zoneBridges[i].targetDeviceId;
+    zb["target_type"] = MiLightRemoteTypeHelpers::remoteTypeToString(this->zoneBridges[i].targetType);
+    zb["target_group"] = this->zoneBridges[i].targetGroup;
+    zb["white_mode"] = this->zoneBridges[i].whiteMode;
   }
 
   JsonArray groupStateFieldArr = root.createNestedArray(FPSTR(SettingsKeys::GROUP_STATE_FIELDS));

@@ -11,7 +11,10 @@ enum MiLightRemoteType {
   REMOTE_TYPE_FUT089  = 4,
   REMOTE_TYPE_FUT091  = 5,
   REMOTE_TYPE_FUT020  = 6,
-  REMOTE_TYPE_FUT100  = 7
+  REMOTE_TYPE_FUT100  = 7,
+  REMOTE_TYPE_FUT021  = 8,
+  REMOTE_TYPE_FUT093  = 9,
+  REMOTE_TYPE_FUT090  = 10
 };
 
 class MiLightRemoteTypeHelpers {

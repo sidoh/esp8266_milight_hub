@@ -12,7 +12,10 @@ const MiLightRemoteConfig* MiLightRemoteConfig::ALL_REMOTES[] = {
   &FUT089Config, // 8-group rgb+cct (b8, fut089)
   &FUT091Config,
   &FUT020Config,
-  &FUT100Config
+  &FUT100Config,
+  &FUT021Config,
+  &FUT093Config,
+  &FUT090Config
 };
 
 const size_t MiLightRemoteConfig::NUM_REMOTES = size(ALL_REMOTES);
@@ -114,4 +117,28 @@ const MiLightRemoteConfig FUT100Config(
   REMOTE_TYPE_FUT100,
   "fut100",
   100
+);
+
+const MiLightRemoteConfig FUT021Config(
+  new FUT021PacketFormatter(),
+  MiLightRadioConfig::ALL_CONFIGS[4],
+  REMOTE_TYPE_FUT021,
+  "fut021",
+  0
+);
+
+const MiLightRemoteConfig FUT093Config(
+  new FUT093PacketFormatter(),
+  MiLightRadioConfig::ALL_CONFIGS[2],
+  REMOTE_TYPE_FUT093,
+  "fut093",
+  0
+);
+
+const MiLightRemoteConfig FUT090Config(
+  new FUT090PacketFormatter(),
+  MiLightRadioConfig::ALL_CONFIGS[2],
+  REMOTE_TYPE_FUT090,
+  "fut090",
+  99
 );
