@@ -1,3 +1,4 @@
+import { I18nProvider } from "@/lib/i18n";
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { MainNav } from "@/components/ui/main-nav";
@@ -42,6 +43,7 @@ export default function App() {
     : PAGES["/dashboard"];
 
   return (
+    <I18nProvider>
     <LightProvider>
       <SettingsProvider>
         <WebSocketProvider>
@@ -57,6 +59,7 @@ export default function App() {
         </WebSocketProvider>
       </SettingsProvider>
     </LightProvider>
+    </I18nProvider>
   );
 }
 
