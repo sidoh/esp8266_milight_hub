@@ -15,13 +15,14 @@ static uint32_t hashPayload(const uint8_t* pkt, size_t len) {
 uint32_t HspiNRF24MiLightRadio::rawFifoHits = 0;
 uint32_t HspiNRF24MiLightRadio::crcPassCount = 0;
 uint32_t HspiNRF24MiLightRadio::crcFailCount = 0;
+char HspiNRF24MiLightRadio::lastCrcFailSample[64] = "none";
 bool HspiNRF24MiLightRadio::reverseSyncwordOrder = false;
 
 HspiNRF24MiLightRadio::HspiNRF24MiLightRadio(
   SPIClass& spi, uint8_t cePin, uint8_t csnPin, const MiLightRadioConfig& config
 ) : _spi(spi), _cePin(cePin), _csnPin(csnPin), _config(config)
-  , _rxLen((uint8_t)(config.packetLength + 1 + 2))
-  , _chanCursor(1) // Park on MID channel (ch 39 -> 2441 MHz, clean between Wi-Fi ch 1 & ch 11!)
+  , _rxLen((uint8_t)((config.packetLength == 9) ? 14 : (config.packetLength + 1 + 2)))
+  , _chanCursor(1)
   , _lastHopUs(0)
   , _prevPacketId(0), _prevPacketMs(0)
   , _candHash(0), _candMs(0)
@@ -82,15 +83,15 @@ void HspiNRF24MiLightRadio::flushRx() {
 int HspiNRF24MiLightRadio::begin() {
   _waiting = false;
   digitalWrite(_cePin, LOW);
-  writeReg(0x00, 0x03); // PWR_UP=1, PRIM_RX=1, CRC disabled
+  writeReg(0x00, 0x03);
   delay(5);
-  writeReg(0x01, 0x00); // EN_AA = 0
-  writeReg(0x02, 0x02); // Pipe 1 only
+  writeReg(0x01, 0x00);
+  writeReg(0x02, 0x02);
   writeReg(0x03, (MiLightRadioConfig::SYNCWORD_LENGTH == 5) ? 0x03 : 0x02);
-  writeReg(0x04, 0x00); // SETUP_RETR = 0
-  writeReg(0x06, 0x07); // 1Mbps, 0dBm + LNA_HCURR
-  writeReg(0x1C, 0x00); // DYNPD = 0
-  writeReg(0x1D, 0x00); // FEATURE = 0
+  writeReg(0x04, 0x00);
+  writeReg(0x06, 0x07);
+  writeReg(0x1C, 0x00);
+  writeReg(0x1D, 0x00);
   return configure();
 }
 
@@ -101,7 +102,6 @@ int HspiNRF24MiLightRadio::configure() {
   writeReg(0x02, 0x02);
   writeSyncwordReg(0x0B, _config.syncwordBytes, MiLightRadioConfig::SYNCWORD_LENGTH);
   writeReg(0x12, _rxLen);
-  // Fixed listen channel matching upstream NRF24MiLightRadio (ch[1] = MID, zero hop blackouts!)
   writeReg(0x05, 2 + _config.channels[1]);
   flushRx();
   writeReg(0x07, 0x70);
@@ -129,6 +129,7 @@ bool HspiNRF24MiLightRadio::available() {
 
     rawFifoHits++;
     uint8_t tmp[32];
+    memset(tmp, 0, sizeof(tmp));
     size_t readLen = (_rxLen <= sizeof(tmp)) ? _rxLen : sizeof(tmp);
     readPayload(tmp, readLen);
     writeReg(0x07, 0x40);
@@ -137,43 +138,48 @@ bool HspiNRF24MiLightRadio::available() {
       tmp[i] = reverseBits(tmp[i]);
     }
 
-    if (readLen >= 3) {
-      uint16_t crc = calcCrc(tmp, readLen - 2);
-      uint16_t recvCrc = ((uint16_t)tmp[readLen - 1] << 8) | tmp[readLen - 2];
-      size_t payloadLen = readLen - 2;
+    uint8_t declaredLen = tmp[0];
+    bool crcOk = false;
+    size_t validPayloadBytes = 0;
 
-      if (crc == recvCrc && payloadLen > 0 && payloadLen == (size_t)(tmp[0] + 1U) && payloadLen <= sizeof(_packet)) {
-        crcPassCount++;
-        uint32_t pktHash = hashPayload(tmp, payloadLen);
-        uint32_t nowMs = millis();
-
-        if (pktHash == _prevPacketId && (nowMs - _prevPacketMs < 140)) {
-          _dupes_received++;
-          continue;
-        }
-
-        // Require 2 matching frames on fixed MID channel (every B8 burst sends 10+ frames on ch 39!)
-        if (pktHash == _candHash && (nowMs - _candMs < 140)) {
-          _prevPacketId = pktHash;
-          _prevPacketMs = nowMs;
-          _candHash = 0;
-          memcpy(_packet, tmp, payloadLen);
-          _dupes_received = 255;
-          _waiting = true;
-          return true;
-        } else {
-          _candHash = pktHash;
-          _candMs = nowMs;
-        }
-      } else {
-        crcFailCount++;
-        // Match upstream PL1167_nRF24::internal_receive() — re-arm Pipe 1 bit-sync after a bad CRC!
-        digitalWrite(_cePin, LOW);
-        flushRx();
-        writeReg(0x07, 0x70);
-        digitalWrite(_cePin, HIGH);
-        break;
+    if (declaredLen >= 5 && declaredLen <= 11 && (size_t)(declaredLen + 3U) <= readLen) {
+      size_t pLen = (size_t)declaredLen + 1U;
+      uint16_t crc = calcCrc(tmp, pLen);
+      uint16_t recvCrc = ((uint16_t)tmp[pLen + 1] << 8) | tmp[pLen];
+      if (crc == recvCrc) {
+        crcOk = true;
+        validPayloadBytes = pLen;
       }
+    }
+
+    if (crcOk && validPayloadBytes > 1 && validPayloadBytes <= sizeof(_packet)) {
+      crcPassCount++;
+      uint32_t pktHash = hashPayload(tmp, validPayloadBytes);
+      uint32_t nowMs = millis();
+
+      if (pktHash == _prevPacketId && (nowMs - _prevPacketMs < 120)) {
+        _dupes_received++;
+        continue;
+      }
+
+      _prevPacketId = pktHash;
+      _prevPacketMs = nowMs;
+      memcpy(_packet, tmp, validPayloadBytes);
+      _dupes_received = 255;
+      _waiting = true;
+      return true;
+    } else {
+      crcFailCount++;
+      snprintf(
+        lastCrcFailSample, sizeof(lastCrcFailSample),
+        "%02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X",
+        tmp[0], tmp[1], tmp[2], tmp[3], tmp[4], tmp[5], tmp[6], tmp[7], tmp[8], tmp[9], tmp[10], tmp[11]
+      );
+      digitalWrite(_cePin, LOW);
+      flushRx();
+      writeReg(0x07, 0x70);
+      digitalWrite(_cePin, HIGH);
+      break;
     }
   }
 
@@ -186,8 +192,7 @@ int HspiNRF24MiLightRadio::read(uint8_t frame[], size_t &frame_length) {
     return -1;
   }
   size_t pktLen = _packet[0];
-  if (pktLen > MILIGHT_MAX_PACKET_LENGTH) pktLen = MILIGHT_MAX_PACKET_LENGTH;
-  // Always write full pktLen (up to 9 bytes) and update frame_length to pktLen
+  if (pktLen > 12) pktLen = 12;
   frame_length = pktLen;
   memcpy(frame, _packet + 1, pktLen);
   _waiting = false;

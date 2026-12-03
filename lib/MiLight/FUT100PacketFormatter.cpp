@@ -24,7 +24,7 @@ void FUT100PacketFormatter::modeSpeedUp() {
 }
 
 void FUT100PacketFormatter::updateMode(uint8_t mode) {
-  command(FUT100_MODE, mode);
+  command(FUT100_MODE, (mode >= 1) ? (mode - 1) : 0);
 }
 
 void FUT100PacketFormatter::updateBrightness(uint8_t brightness) {
@@ -139,6 +139,9 @@ BulbId FUT100PacketFormatter::parsePacket(const uint8_t *packet, JsonObject resu
     }
   } else if (cmd == FUT100_COLOR) {
     result[GroupStateFieldNames::HUE] = Units::rescale<uint16_t, uint16_t>(arg, 360, 255.0);
+  } else if (cmd == 0x03) {
+    uint8_t coolPct = constrain(arg, 0, 100);
+    result[GroupStateFieldNames::COLOR_TEMP] = Units::whiteValToMireds(100 - coolPct, 100);
   } else if (cmd == FUT100_BRIGHTNESS) {
     result[GroupStateFieldNames::BRIGHTNESS] = Units::rescale<uint8_t, uint8_t>(constrain(arg, 0, 100), 255, 100);
   } else if (cmd == FUT100_KELVIN) { 
@@ -149,7 +152,7 @@ BulbId FUT100PacketFormatter::parsePacket(const uint8_t *packet, JsonObject resu
       result[GroupStateFieldNames::COLOR_TEMP] = Units::whiteValToMireds(100 - arg, 100);
     }
   } else if (cmd == FUT100_MODE) {
-    result[GroupStateFieldNames::MODE] = arg;
+    result[GroupStateFieldNames::MODE] = arg + 1;
   } else {
     result["button_id"] = cmd;
     result["argument"] = arg;

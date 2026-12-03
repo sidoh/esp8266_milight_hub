@@ -196,7 +196,7 @@ BulbId RgbCctPacketFormatter::parsePacket(const uint8_t *packet, JsonObject resu
   } else if (command == RGB_CCT_SATURATION) {
     result[GroupStateFieldNames::SATURATION] = constrain(arg - RGB_CCT_SATURATION_OFFSET, 0, 100);
   } else if (command == RGB_CCT_MODE) {
-    result[GroupStateFieldNames::MODE] = arg;
+    result[GroupStateFieldNames::MODE] = (arg) + 1;
   } else {
     result["button_id"] = rawCmdByte;
     result["argument"] = arg;

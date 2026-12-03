@@ -11,6 +11,9 @@ V2PacketFormatter::V2PacketFormatter(const MiLightRemoteType deviceType, uint8_t
 { }
 
 bool V2PacketFormatter::canHandle(const uint8_t *packet, const size_t packetLen) {
+  if (packetLen != V2_PACKET_LEN) {
+    return false;
+  }
   uint8_t packetCopy[V2_PACKET_LEN];
   memcpy(packetCopy, packet, V2_PACKET_LEN);
   V2RFEncoding::decodeV2Packet(packetCopy);

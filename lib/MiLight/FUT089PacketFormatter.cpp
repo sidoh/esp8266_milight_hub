@@ -12,7 +12,7 @@ void FUT089PacketFormatter::modeSpeedUp() {
 }
 
 void FUT089PacketFormatter::updateMode(uint8_t mode) {
-  command(FUT089_MODE, mode);
+  command(FUT089_MODE, (mode >= 1) ? (mode - 1) : 0);
 }
 
 void FUT089PacketFormatter::updateBrightness(uint8_t brightness) {
@@ -175,6 +175,9 @@ BulbId FUT089PacketFormatter::parsePacket(const uint8_t *packet, JsonObject resu
     uint8_t rescaledColor = (arg - FUT089_COLOR_OFFSET) % 0x100;
     uint16_t hue = Units::rescale<uint16_t, uint16_t>(rescaledColor, 360, 255.0);
     result[GroupStateFieldNames::HUE] = hue;
+  } else if (command == 0x03) {
+    uint8_t coolPct = constrain(arg, 0, 100);
+    result[GroupStateFieldNames::COLOR_TEMP] = Units::whiteValToMireds(100 - coolPct, 100);
   } else if (command == FUT089_BRIGHTNESS) {
     uint8_t level = constrain(arg, 0, 100);
     result[GroupStateFieldNames::BRIGHTNESS] = Units::rescale<uint8_t, uint8_t>(level, 255, 100);
@@ -186,7 +189,7 @@ BulbId FUT089PacketFormatter::parsePacket(const uint8_t *packet, JsonObject resu
       result[GroupStateFieldNames::COLOR_TEMP] = Units::whiteValToMireds(100 - arg, 100);
     }
   } else if (command == FUT089_MODE) {
-    result[GroupStateFieldNames::MODE] = arg;
+    result[GroupStateFieldNames::MODE] = arg + 1;
   } else {
     result["button_id"] = rawCmdByte;
     result["argument"] = arg;
