@@ -3,7 +3,7 @@
 - Date / Time:
 - Tester / Location:
 - Hub IP: 192.168.7.121 (:80 HTTP / :81 WS)
-- Branch / Commit: pr/remote-protocols-all15 / 9c362ec (or 1b9d33a)
+- Branch / Commit: pr/remote-protocols-all15 / 9c362ec (or 1b9d33a / 4fc6a6d)
 - Pre-Test /about: patch_rev= | dual_rx_active= | csn_pin=15 | ce_pin=16 | free_heap=
 - Log File: tools/ios-remote-test-YYYY-MM-DD.jsonl
 
