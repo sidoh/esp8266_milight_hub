@@ -191,6 +191,7 @@ export default function RemotesPage() {
   const pairCandidateIdRef = useRef<number>(0);
   pairStepRef.current = pairStep;
   pairCandidateIdRef.current = pairCandidateId;
+  const [catalogTick, setCatalogTick] = useState<number>(0);
   const wsPairCtx = useWebSocketContext();
   useEffect(() => {
     const msg: any = wsPairCtx?.lastMessage;
@@ -306,10 +307,10 @@ export default function RemotesPage() {
       });
     (async () => {
       for (let attempt = 0; attempt < 3 && !window.MiBoxerCatalog; attempt++) {
-        await loadScript(`/miboxer_catalog.js?v=256_${attempt}`);
+        await loadScript(`/miboxer_catalog.js?v=v15_${attempt}`);
       }
       for (let attempt = 0; attempt < 3 && !(window as any).MiLightRemoteStudio; attempt++) {
-        await loadScript(`/remote-studio.js?v=256_${attempt}`);
+        await loadScript(`/remote-studio.js?v=v15_${attempt}`);
       }
       await window.MiBoxerCatalog?.syncCustomModelsFromHub?.("");
       setCatalogReady(true);
