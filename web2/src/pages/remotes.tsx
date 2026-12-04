@@ -162,6 +162,11 @@ export default function RemotesPage() {
   const [remotes, setRemotes] = useState<RegisteredRemote[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [activeZone, setActiveZone] = useState<number>(1);
+  const [zoneBridges, setZoneBridges] = useState<any[]>([]);
+  const [routingBusy, setRoutingBusy] = useState<boolean>(false);
+  const [relayTargetMap, setRelayTargetMap] = useState<Record<number, number>>({});
+  const zoneBridgesRef = useRef<any[]>([]);
+  zoneBridgesRef.current = zoneBridges;
   const [lastRf, setLastRf] = useState<RemoteEventItem | null>(null);
   const [logs, setLogs] = useState<string[]>([]);
   const [svgCaption, setSvgCaption] = useState<string>("Click any button, wheel slice, or bar slot — or press your physical remote");
@@ -1039,7 +1044,7 @@ export default function RemotesPage() {
         name: currentRemote.name,
         topic_prefix: currentRemote.topic_prefix,
         num_zones: currentRemote.num_zones,
-        active: true,
+        active: currentRemote.active !== false,
         gestures: editGestures,
         child_lock: editChildLock,
         touch_zones: editTouch,
@@ -1123,6 +1128,105 @@ export default function RemotesPage() {
       ].filter(Boolean)
     : [];
 
+  useEffect(() => {
+    fetch("/settings")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((s) => { if (s && Array.isArray(s.zone_bridges)) setZoneBridges(s.zone_bridges); })
+      .catch(() => {});
+  }, [remotes]);
+
+  const getRemoteBridges = (devId: number) =>
+    zoneBridges.filter((b: any) => Number(b.source_device_id) === Number(devId));
+
+  const getDefaultRelayTarget = (srcRem: RegisteredRemote | null | undefined): RegisteredRemote | undefined => {
+    if (!srcRem) return undefined;
+    const existing = getRemoteBridges(srcRem.device_id)[0];
+    if (existing) {
+      const found = remotes.find((r) => r.device_id === Number(existing.target_device_id));
+      if (found) return found;
+    }
+    const mappedId = relayTargetMap[srcRem.device_id];
+    if (mappedId) {
+      const found = remotes.find((r) => r.device_id === mappedId && r.device_id !== srcRem.device_id);
+      if (found) return found;
+    }
+    return (
+      remotes.find((r) => r.device_id !== srcRem.device_id && !String(r.visual_model || "").startsWith("CUST_") && r.remote_type === srcRem.remote_type) ||
+      remotes.find((r) => r.device_id !== srcRem.device_id && !String(r.visual_model || "").startsWith("CUST_")) ||
+      remotes.find((r) => r.device_id !== srcRem.device_id)
+    );
+  };
+
+  const applyRoutingMode = async (mode: "rf_relay" | "virtual_only" | "both", targetIdOverride?: number) => {
+    if (!currentRemote || routingBusy) return;
+    setRoutingBusy(true);
+    try {
+      const targetRem = targetIdOverride !== undefined
+        ? remotes.find((r) => r.device_id === Number(targetIdOverride))
+        : getDefaultRelayTarget(currentRemote);
+      if ((mode === "rf_relay" || mode === "both") && (!targetRem || targetRem.device_id === currentRemote.device_id)) {
+        alert("Select another target remote (e.g. 0x125C) to relay RF packets to.");
+        setRoutingBusy(false);
+        return;
+      }
+      if (targetRem) {
+        setRelayTargetMap((prev) => ({ ...prev, [currentRemote.device_id]: targetRem.device_id }));
+      }
+      const setRes = await fetch("/settings");
+      const settingsObj = await setRes.json();
+      let nextBridges = (Array.isArray(settingsObj.zone_bridges) ? settingsObj.zone_bridges : []).filter(
+        (b: any) => Number(b.source_device_id) !== currentRemote.device_id
+      );
+      if ((mode === "rf_relay" || mode === "both") && targetRem) {
+        const maxZ = Number(currentRemote.num_zones) || 8;
+        const tgtMaxZ = Number(targetRem.num_zones) || 8;
+        for (let z = 0; z <= maxZ; z++) {
+          nextBridges.push({
+            source_device_id: currentRemote.device_id,
+            source_type: currentRemote.remote_type,
+            source_group: z,
+            target_device_id: targetRem.device_id,
+            target_type: targetRem.remote_type,
+            target_group: z === 0 ? 0 : Math.min(z, tgtMaxZ),
+            white_mode: "pure_white_v2",
+          });
+        }
+      }
+      settingsObj.zone_bridges = nextBridges;
+      if (mode === "rf_relay" && Array.isArray(settingsObj.device_ids)) {
+        settingsObj.device_ids = settingsObj.device_ids.filter((id: any) => Number(id) !== currentRemote.device_id);
+      }
+      await fetch("/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(settingsObj),
+      });
+      const nextActive = mode !== "rf_relay";
+      const nextRemotes = remotes.map((r) =>
+        r.device_id === currentRemote.device_id ? { ...r, active: nextActive } : r
+      );
+      await fetch("/api/remotes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...currentRemote, active: nextActive }),
+      });
+      setZoneBridges(nextBridges);
+      setRemotes(nextRemotes);
+      setLogs((prev) => ["[" + new Date().toLocaleTimeString() + "] Output mode -> " + mode + (targetRem ? " (" + targetRem.hex_id + ")" : ""), ...prev.slice(0, 49)]);
+    } catch (err) {
+      console.error("Failed to switch output mode", err);
+    } finally {
+      setRoutingBusy(false);
+    }
+  };
+
+  const curBridges = currentRemote ? getRemoteBridges(currentRemote.device_id) : [];
+  const curHasRelay = curBridges.length > 0;
+  const curMqttActive = currentRemote ? currentRemote.active !== false : true;
+  const curRoutingMode: "rf_relay" | "virtual_only" | "both" =
+    curHasRelay && !curMqttActive ? "rf_relay" : curHasRelay && curMqttActive ? "both" : "virtual_only";
+  const curRelayTarget = getDefaultRelayTarget(currentRemote);
+
   tourActionsRef.current = { sendVirtualTx, openConfigurator, openMacroStudio };
 
   return (
@@ -1170,7 +1274,7 @@ export default function RemotesPage() {
                     <div>
                       <div className="font-semibold text-sm">{r.name}</div>
                       <div className="text-xs text-muted-foreground font-mono">
-                        {r.visual_model} • {r.hex_id} • {r.num_zones}Z {hasMulti ? "• 2x/3x" : ""}
+                        {r.visual_model} • {r.hex_id} • {r.num_zones}Z {hasMulti ? "• 2x/3x" : ""}{(() => { const rb = getRemoteBridges(r.device_id); const th = rb[0] ? ("0x" + Number(rb[0].target_device_id).toString(16).toUpperCase().padStart(4, "0")) : ""; if (rb.length > 0 && r.active === false) return <span className="ml-1.5 inline-block rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-sans font-bold text-emerald-700 dark:text-emerald-300">Live → {th}</span>; if (rb.length > 0 && r.active !== false) return <span className="ml-1.5 inline-block rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-sans font-bold text-amber-700 dark:text-amber-300">Both → {th}</span>; if (r.active === false) return <span className="ml-1.5 inline-block rounded bg-muted px-1.5 py-0.5 text-[10px] font-sans font-semibold text-muted-foreground">Muted</span>; return null; })()}
                         {(r.linked_device_id && remotes.some((p) => p.device_id === r.linked_device_id && areRemotesCompat(r, p))) ? (
                           <span className="ml-1.5 text-emerald-600 dark:text-emerald-400 font-sans font-semibold">
                             🔗 {r.linked_hex_id}
@@ -1226,7 +1330,27 @@ export default function RemotesPage() {
         </div>
 
         {/* RIGHT COLUMN */}
-        <div className="lg:col-span-8">
+        <div className="lg:col-span-8 flex flex-col gap-2.5 min-h-0 lg:overflow-y-auto">
+          {currentRemote && remotes.length > 1 && (
+            <div className="rounded-xl border bg-card px-3.5 py-2.5 shadow-xs flex flex-wrap items-center justify-between gap-2.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground mr-1">Output Mode:</span>
+                <button type="button" disabled={routingBusy} onClick={() => applyRoutingMode("rf_relay")} className={"px-2.5 py-1 rounded-md text-xs font-semibold border transition cursor-pointer " + (curRoutingMode === "rf_relay" ? "bg-emerald-600 text-white border-emerald-600 shadow-xs" : "bg-background hover:bg-accent text-foreground border-border")}>🏠 Live Lights Only</button>
+                <button type="button" disabled={routingBusy} onClick={() => applyRoutingMode("virtual_only")} className={"px-2.5 py-1 rounded-md text-xs font-semibold border transition cursor-pointer " + (curRoutingMode === "virtual_only" ? "bg-sky-600 text-white border-sky-600 shadow-xs" : "bg-background hover:bg-accent text-foreground border-border")}>🌐 Virtual / Demo Only</button>
+                <button type="button" disabled={routingBusy} onClick={() => applyRoutingMode("both")} className={"px-2.5 py-1 rounded-md text-xs font-semibold border transition cursor-pointer " + (curRoutingMode === "both" ? "bg-amber-600 text-white border-amber-600 shadow-xs" : "bg-background hover:bg-accent text-foreground border-border")}>⚡ Both (Live + Virtual)</button>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="text-muted-foreground font-medium">RF Target:</span>
+                <select disabled={routingBusy} value={curRelayTarget?.device_id ?? ""} onChange={(e) => { const nextTgt = Number(e.target.value); setRelayTargetMap((prev) => ({ ...prev, [currentRemote.device_id]: nextTgt })); if (curRoutingMode === "rf_relay" || curRoutingMode === "both") applyRoutingMode(curRoutingMode, nextTgt); }} className="h-7 rounded-md border bg-background px-2 text-xs font-mono font-semibold">
+                  {remotes.filter((r) => r.device_id !== currentRemote.device_id).map((r) => (<option key={r.device_id} value={r.device_id}>{r.name} ({r.hex_id} • {r.remote_type})</option>))}
+                </select>
+              </div>
+              <div className="w-full text-[11px] text-muted-foreground flex items-center justify-between border-t pt-1.5 mt-0.5">
+                <span>{curRoutingMode === "rf_relay" && curRelayTarget ? "Relaying " + currentRemote.hex_id + " Zones 0–" + currentRemote.num_zones + " → " + curRelayTarget.name + " (" + curRelayTarget.hex_id + "). 3D Virtual House / MQTT is muted." : curRoutingMode === "both" && curRelayTarget ? "Relaying " + currentRemote.hex_id + " → " + curRelayTarget.name + " (" + curRelayTarget.hex_id + ") AND publishing MQTT to " + currentRemote.topic_prefix + "." : "Publishing " + currentRemote.hex_id + " presses to " + currentRemote.topic_prefix + " (3D Virtual House / HA). Hardware RF relay is off."}</span>
+                {routingBusy && <span className="font-semibold text-primary">Saving...</span>}
+              </div>
+            </div>
+          )}
           <Card>
             <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 border-b pb-4">
               <div>

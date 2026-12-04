@@ -1439,7 +1439,11 @@ export function SmartLightingStudio() {
 
       {/* MiBoxer 2.4GHz Catalog Modal */}
       <Dialog open={catalogOpen} onOpenChange={setCatalogOpen}>
-        <DialogContent aria-describedby={undefined} style={{ display: "flex", flexDirection: "column", overflow: "hidden" }} className="max-w-6xl w-[96vw] max-h-[90vh] overflow-hidden p-4 sm:p-6 bg-slate-50 dark:bg-slate-900">
+        <DialogContent
+          aria-describedby={undefined}
+          onPointerDownOutside={(e) => { if ((e.target as HTMLElement)?.closest?.('[data-specs-portal="1"]')) e.preventDefault(); }}
+          onInteractOutside={(e) => { if ((e.target as HTMLElement)?.closest?.('[data-specs-portal="1"]')) e.preventDefault(); }}
+          onFocusOutside={(e) => { if ((e.target as HTMLElement)?.closest?.('[data-specs-portal="1"]')) e.preventDefault(); }} className="max-w-6xl w-[96vw] max-h-[90vh] overflow-y-auto p-4 sm:p-6 bg-slate-50 dark:bg-slate-900">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-base sm:text-lg font-extrabold">
               <CheckCircle2 size={18} className="text-rose-600 shrink-0" />
@@ -1448,8 +1452,7 @@ export function SmartLightingStudio() {
                 : "MiBoxer 2.4GHz Luminaires, Strip Controllers & Sensors"}
             </DialogTitle>
           </DialogHeader>
-          <div className="flex-1 min-h-0 overflow-y-auto pr-1">
-            <FixtureCatalogGrid
+          <FixtureCatalogGrid
             lang={lang}
             zones={zoneOptions}
             targetZoneKey={catalogTargetZoneKey}
@@ -1457,7 +1460,6 @@ export function SmartLightingStudio() {
             assignedFixtureByZone={primarySkuMap}
             onAssignFixture={handleAssignFixture}
           />
-          </div>
         </DialogContent>
       </Dialog>
 

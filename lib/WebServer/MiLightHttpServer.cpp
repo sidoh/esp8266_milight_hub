@@ -1135,54 +1135,59 @@ void MiLightHttpServer::handleCreateBackup(RequestContext &request) {
 
 
 void MiLightHttpServer::handleListGroups() {
+  // ESP32_ATOMIC_LIST_GROUPS: avoid lwIP RST from server.client().stop() on chunked sockets
   this->stateStore->flush();
-
-  server.setContentLength(CONTENT_LENGTH_UNKNOWN);
-  server.send(200, "application/json");
-
-  StaticJsonDocument<1024> stateBuffer;
-  WiFiClient client = server.client();
-
-  // open array
-  server.sendContent("[");
-
-  bool firstGroup = true;
+#ifdef ESP32
+  DynamicJsonDocument outDoc(16384);
+  JsonArray arr = outDoc.to<JsonArray>();
   for (auto & group : settings.groupIdAliases) {
-    stateBuffer.clear();
-
-    JsonObject device = stateBuffer.createNestedObject(F("device"));
-
+    JsonObject item = arr.createNestedObject();
+    JsonObject device = item.createNestedObject(F("device"));
     device[F("alias")] = group.first;
     device[F("id")] = group.second.id;
     device[F("device_id")] = group.second.bulbId.deviceId;
     device[F("group_id")] = group.second.bulbId.groupId;
     device[F("device_type")] = MiLightRemoteTypeHelpers::remoteTypeToString(group.second.bulbId.deviceType);
-    
     GroupState* state = this->stateStore->get(group.second.bulbId);
-    JsonObject outputState = stateBuffer.createNestedObject(F("state"));
-
+    JsonObject outputState = item.createNestedObject(F("state"));
     if (state != nullptr) {
       state->applyState(outputState, group.second.bulbId, NORMALIZED_GROUP_STATE_FIELDS);
     }
-
-    client.printf("%zx\r\n", measureJson(stateBuffer)+(firstGroup ? 0 : 1));
-
-    if (!firstGroup) {
-      client.print(',');
+  }
+  String body;
+  serializeJson(arr, body);
+  server.send(200, "application/json", body);
+  return;
+#else
+  server.setContentLength(CONTENT_LENGTH_UNKNOWN);
+  server.send(200, "application/json");
+  StaticJsonDocument<1024> stateBuffer;
+  WiFiClient client = server.client();
+  server.sendContent("[");
+  bool firstGroup = true;
+  for (auto & group : settings.groupIdAliases) {
+    stateBuffer.clear();
+    JsonObject device = stateBuffer.createNestedObject(F("device"));
+    device[F("alias")] = group.first;
+    device[F("id")] = group.second.id;
+    device[F("device_id")] = group.second.bulbId.deviceId;
+    device[F("group_id")] = group.second.bulbId.groupId;
+    device[F("device_type")] = MiLightRemoteTypeHelpers::remoteTypeToString(group.second.bulbId.deviceType);
+    GroupState* state = this->stateStore->get(group.second.bulbId);
+    JsonObject outputState = stateBuffer.createNestedObject(F("state"));
+    if (state != nullptr) {
+      state->applyState(outputState, group.second.bulbId, NORMALIZED_GROUP_STATE_FIELDS);
     }
+    client.printf("%zx\r\n", measureJson(stateBuffer)+(firstGroup ? 0 : 1));
+    if (!firstGroup) client.print(',');
     serializeJson(stateBuffer, client);
     client.printf_P(PSTR("\r\n"));
-
     firstGroup = false;
     yield();
   }
-
-  // close array
   server.sendContent("]");
-
-  // stop chunked streaming
   server.sendContent("");
-  server.client().stop();
+#endif
 }
 
 void MiLightHttpServer::handleBatchUpdateGroups(RequestContext& request) {
@@ -1313,7 +1318,10 @@ void MiLightHttpServer::handleUpsertRemote(RequestContext& request) {
   }
 
   RegisteredRemote item;
-  const RegisteredRemote* existing = RemoteRegistry::instance().find(devId);
+  const RegisteredRemote* existing = nullptr;
+  for (const auto& r : RemoteRegistry::instance().remotes) {
+    if (r.deviceId == devId) { existing = &r; break; }
+  }
   if (existing != nullptr) {
     item = *existing; // Preserve existing gestures & touch_zones if caller only updates name/model!
   }

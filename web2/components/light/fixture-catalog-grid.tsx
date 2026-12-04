@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import * as React from 'react';
 import { useState, useMemo } from 'react';
 import { ENRICHED_24GHZ_CATALOG, EnrichedCatalogFixture } from './offline-catalog-thumbs';
@@ -479,13 +480,15 @@ export const FixtureCatalogGrid: React.FC<FixtureCatalogGridProps> = (props) => 
       </div>
 
       {/* Bilingual Technical Specification Modal */}
-      {detailItem && (
+      {detailItem && typeof document !== "undefined" && createPortal((
         <div
+          data-specs-portal="1"
           onClick={() => setDetailItem(null)}
           style={{
             position: 'fixed',
             inset: 0,
-            zIndex: 9999,
+            zIndex: 99999,
+            pointerEvents: 'auto',
             backgroundColor: 'rgba(15, 23, 42, 0.62)',
             display: 'flex',
             alignItems: 'center',
@@ -614,7 +617,7 @@ export const FixtureCatalogGrid: React.FC<FixtureCatalogGridProps> = (props) => 
             </div>
           </div>
         </div>
-      )}
+      ), document.body)}
     </div>
   );
 };
