@@ -6,8 +6,12 @@
 #include <RgbCctPacketFormatter.h>
 #include <CctPacketFormatter.h>
 #include <FUT089PacketFormatter.h>
+#include <FUT100PacketFormatter.h>
 #include <FUT091PacketFormatter.h>
 #include <FUT020PacketFormatter.h>
+#include <FUT021PacketFormatter.h>
+#include <FUT093PacketFormatter.h>
+#include <FUT090PacketFormatter.h>
 #include <PacketFormatter.h>
 
 #ifndef _MILIGHT_REMOTE_CONFIG_H
@@ -45,9 +49,13 @@ public:
 extern const MiLightRemoteConfig FUT096Config; //rgbw
 extern const MiLightRemoteConfig FUT007Config; //cct
 extern const MiLightRemoteConfig FUT092Config; //rgb+cct
-extern const MiLightRemoteConfig FUT089Config; //rgb+cct B8 / FUT089
+extern const MiLightRemoteConfig FUT089Config;
+extern const MiLightRemoteConfig FUT100Config;
+extern const MiLightRemoteConfig FUT021Config; //rgb+cct B8 / FUT089
 extern const MiLightRemoteConfig FUT098Config; //rgb
 extern const MiLightRemoteConfig FUT091Config; //v2 cct
 extern const MiLightRemoteConfig FUT020Config;
+extern const MiLightRemoteConfig FUT093Config;
+extern const MiLightRemoteConfig FUT090Config;
 
 #endif

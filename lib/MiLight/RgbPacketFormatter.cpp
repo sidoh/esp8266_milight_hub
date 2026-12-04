@@ -85,7 +85,7 @@ void RgbPacketFormatter::previousMode() {
 }
 
 BulbId RgbPacketFormatter::parsePacket(const uint8_t* packet, JsonObject result) {
-  uint8_t command = packet[RGB_COMMAND_INDEX] & 0x7F;
+  uint8_t command = packet[RGB_COMMAND_INDEX] & 0x0F;
 
   BulbId bulbId(
     (packet[1] << 8) | packet[2],

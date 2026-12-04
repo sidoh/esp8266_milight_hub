@@ -109,6 +109,9 @@ public:
 
   // Clear the repeats override so that the default is used
   void clearRepeatsOverride();
+  void setInternalOrigin(bool internalOrigin);
+  void setBypassBridge(bool bypass);
+  size_t takeLastNewPacketsEnqueued();
 
   uint8_t parseStatus(JsonVariant object);
   JsonVariant extractStatus(JsonObject object);
@@ -138,6 +141,14 @@ protected:
 
   // If set, override the number of packet repeats used.
   size_t repeatsOverride;
+  bool internalOriginFlag;
+  bool bypassBridgeFlag;
+  bool inMasterFanoutFlag;
+  const MiLightRemoteConfig* requestedRemote;
+  uint16_t requestedDeviceId;
+  uint8_t requestedGroupId;
+  const ZoneBridgeConfig* activeBridge;
+  size_t newPacketsEnqueuedAccum;
 
   void flushPacket();
 };

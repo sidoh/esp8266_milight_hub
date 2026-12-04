@@ -1,3 +1,4 @@
+import { LanguageSwitcher } from "@/lib/i18n";
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { NavLink, Link } from "@/components/ui/link";
@@ -42,9 +43,11 @@ export function MainNav({
           >
             <NavLink href="#/dashboard">Dashboard</NavLink>
             <NavLink href="#/sniffer">Sniffer</NavLink>
+            <NavLink href="#/remotes">Remotes</NavLink>
           </nav>
         </div>
         <div className="flex items-center space-x-4">
+          <LanguageSwitcher />
           <ThemeSwitcher />
           <Link
             href="#/settings"

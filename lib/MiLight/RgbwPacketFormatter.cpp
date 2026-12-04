@@ -147,7 +147,7 @@ BulbId RgbwPacketFormatter::parsePacket(const uint8_t* packet, JsonObject result
   } else if (command == RGBW_SPEED_UP) {
     result[GroupStateFieldNames::COMMAND] = MiLightCommandNames::MODE_SPEED_UP;
   } else if (command == RGBW_DISCO_MODE) {
-    result[GroupStateFieldNames::MODE] = packet[0] & ~RGBW_PROTOCOL_ID_BYTE;
+    result[GroupStateFieldNames::MODE] = (packet[0] & ~RGBW_PROTOCOL_ID_BYTE) + 1;
   } else {
     result["button_id"] = command;
   }

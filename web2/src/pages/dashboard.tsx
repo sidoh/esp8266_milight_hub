@@ -1,10 +1,8 @@
 import React from "react";
-import { LightList } from "@/components/light/light-list";
+import { SmartLightingStudio } from "@/components/light/smart-lighting-studio";
 
 export function Dashboard() {
-  return (
-    <div className="flex flex-col items-center justify-center">
-      <LightList />
-    </div>
-  );
+  return <SmartLightingStudio />;
 }
+
+export default Dashboard;
