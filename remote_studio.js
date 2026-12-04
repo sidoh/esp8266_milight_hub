@@ -434,11 +434,22 @@
     window.__mlrsRfSniffPollerStarted = true;
     let lastRxCount = -1;
     let lastSniffedSeen = '';
-    setInterval(async () => {
+    (function mlrsSafeSingleFlightAbout() {
+      let busy = false;
+      async function tick() {
+        if (busy || document.hidden || window.__mlrsWeb2PollerActive || (location.port && location.port !== '80')) {
+          setTimeout(tick, 4000);
+          return;
+        }
+        busy = true;
+        const ctl = new AbortController();
+        const tid = setTimeout(() => ctl.abort(), 1800);
+        try {
+          
       if (location.port === '8123') return; // HA uses real-time WebSocket milight_remote_event
       try {
         if (location.port && location.port !== '80') return; // 3D Twin receives live RF events via MQTT/SSE without cross-origin /about CORS
-        const res = await fetch('/about', { cache: 'no-store' });
+        const res = await fetch('/about', { cache: 'no-store', signal: ctl.signal });
         if (!res.ok) return;
         const data = await res.json();
         const r2 = (data && data.radio2) || {};
@@ -459,7 +470,15 @@
           }
         }
       } catch (_) {}
-    }, 650);
+    
+        } finally {
+          clearTimeout(tid);
+          busy = false;
+          setTimeout(tick, 4500);
+        }
+      }
+      setTimeout(tick, 2500);
+    })();
   }
 
   window.mlrsLifecycleHelpers = {

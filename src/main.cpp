@@ -953,7 +953,7 @@ void aboutHandler(JsonDocument& json) {
   r2["csn_pin"] = g_radio2Scan.csnPin;
   r2["ce_pin"] = g_radio2Scan.cePin;
   r2["rev_syncword"] = HspiNRF24MiLightRadio::reverseSyncwordOrder;
-  r2["patch_rev"] = "all-proto-v13";
+  r2["patch_rev"] = "all-proto-v15";
     r2["last_crc_fail"] = (const char*)HspiNRF24MiLightRadio::lastCrcFailSample;
     r2["raw_fifo_hits"] = HspiNRF24MiLightRadio::rawFifoHits;
   r2["crc_pass"] = HspiNRF24MiLightRadio::crcPassCount;

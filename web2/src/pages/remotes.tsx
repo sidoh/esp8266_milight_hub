@@ -1,3 +1,4 @@
+import { useWebSocketContext } from "@/lib/websocket";
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -190,6 +191,34 @@ export default function RemotesPage() {
   const pairCandidateIdRef = useRef<number>(0);
   pairStepRef.current = pairStep;
   pairCandidateIdRef.current = pairCandidateId;
+  const wsPairCtx = useWebSocketContext();
+  useEffect(() => {
+    const msg: any = wsPairCtx?.lastMessage;
+    if (!msg || msg.t !== "packet" || !msg.d || !modalOpen) return;
+    const devId = Number(msg.d.di || 0);
+    const rt = String(msg.d.rt || "fut089");
+    const gi = Number(msg.d.gi ?? 0);
+    const st = String(msg.u?.state || msg.s?.state || "").toLowerCase();
+    if (!devId) return;
+    const hexStr = "0x" + devId.toString(16).toUpperCase().padStart(4, "0");
+    if (pairStepRef.current === 0) {
+      setPairCandidateId(devId);
+      setPairStep(1);
+      setWHex(hexStr);
+      setWProto(rt);
+      setWPrefix("milight/actions/rem_" + devId.toString(16).toLowerCase().padStart(4, "0"));
+      setModalSniffBanner(`Step 1/3 Locked onto ${hexStr} (${rt})! Now press ANY [ON] or Zone button on that same remote.`);
+    } else if (devId === pairCandidateIdRef.current) {
+      if (pairStepRef.current === 1 && st === "on") {
+        setPairStep(2);
+        if (gi >= 5) setWZones(8);
+        setModalSniffBanner(`Step 2/3 Verified [ON] on ${hexStr}! Finally press [OFF] to finish verification.`);
+      } else if (pairStepRef.current === 2 && st === "off") {
+        setPairStep(3);
+        setModalSniffBanner(`3/3 Verified ${hexStr} (${rt})! Ready to Save.`);
+      }
+    }
+  }, [wsPairCtx?.lastMessage, modalOpen]);
   const [editChildLock, setEditChildLock] = useState<{ enabled: boolean; timeout_sec: number; sequence: string }>({
     enabled: false,
     timeout_sec: 300,
@@ -742,15 +771,29 @@ export default function RemotesPage() {
 
   // Poll /api/remotes/last_seen @ 320ms
   useEffect(() => {
-    const timer = setInterval(async () => {
+    (window as any).__mlrsWeb2PollerActive = true;
+    let cancelled = false;
+    let pollTimer: ReturnType<typeof setTimeout> | null = null;
+    let inFlight = false;
+
+    const pollOnce = async () => {
+      if (cancelled || inFlight) return;
+      if (typeof document !== "undefined" && document.hidden) {
+        pollTimer = setTimeout(pollOnce, 2000);
+        return;
+      }
+      inFlight = true;
+      const ctl = new AbortController();
+      const abortId = setTimeout(() => ctl.abort(), 1800);
       try {
-        const res = await fetch("/api/remotes/last_seen");
+      try {
+        const res = await fetch("/api/remotes/last_seen", { signal: ctl.signal, cache: "no-store" });
         const data = await res.json();
         if (!data || !data.seq) return;
         if (seenSeqRef.current === -1) {
           seenSeqRef.current = Number(data.seq);
           if (data.device_id) setLastRf(data);
-          return;
+          if (!modalOpen || pairStepRef.current !== 0) return;
         }
         if (Number(data.seq) <= seenSeqRef.current) return;
 
@@ -873,8 +916,22 @@ export default function RemotesPage() {
           }
         }
       } catch (_) {}
-    }, 320);
-    return () => clearInterval(timer);
+    
+      } finally {
+        clearTimeout(abortId);
+        inFlight = false;
+        if (!cancelled) {
+          pollTimer = setTimeout(pollOnce, (modalOpen ? 420 : 1300));
+        }
+      }
+    };
+
+    pollOnce();
+    return () => {
+      cancelled = true;
+      (window as any).__mlrsWeb2PollerActive = false;
+      if (pollTimer) clearTimeout(pollTimer);
+    };
   }, [pulseFaceplate]);
 
   useEffect(() => {

@@ -181,6 +181,9 @@ BulbId FUT089PacketFormatter::parsePacket(const uint8_t *packet, JsonObject resu
   } else if (command == FUT089_BRIGHTNESS) {
     uint8_t level = constrain(arg, 0, 100);
     result[GroupStateFieldNames::BRIGHTNESS] = Units::rescale<uint8_t, uint8_t>(level, 255, 100);
+  } else if (command == 0x04) {
+    // Dedicated saturation slider frame emitted by iOS / V6 bridges (arg 0..100 inverted)
+    result[GroupStateFieldNames::SATURATION] = 100 - constrain(arg, 0, 100);
   } else if (command == FUT089_SATURATION) {
     const GroupState* state = stateStore->get(bulbId);
     if (state != NULL && state->getBulbMode() == BULB_MODE_COLOR) {

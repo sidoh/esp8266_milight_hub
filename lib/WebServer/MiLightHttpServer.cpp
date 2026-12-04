@@ -1321,6 +1321,7 @@ void MiLightHttpServer::handleListRemotes(RequestContext& request) {
   serializeJson(doc, out);
   request.response.setCode(200);
   server.sendHeader("Access-Control-Allow-Origin", "*");
+  server.sendHeader("Connection", "close");
   server.send(200, APPLICATION_JSON, out.c_str());
 }
 
@@ -1599,22 +1600,58 @@ void MiLightHttpServer::handleCustomModelsDelete(RequestContext& request) {
 }
 
 void MiLightHttpServer::handleLastSeenRemote(RequestContext& request) {
-  DynamicJsonDocument doc(4096);
+  StaticJsonDocument<2560> doc;
   JsonObject obj = doc.to<JsonObject>();
   RemoteRegistry::instance().serializeLastSeen(obj);
   String out;
+  out.reserve(1024);
   serializeJson(doc, out);
+  server.sendHeader("Access-Control-Allow-Origin", "*");
+  server.sendHeader("Cache-Control", "no-store");
+  server.sendHeader("Connection", "close");
   server.send(200, APPLICATION_JSON, out.c_str());
 }
 
 void MiLightHttpServer::handleVirtualRemoteSend(RequestContext& request) {
   JsonObject body = request.getJsonBody().as<JsonObject>();
-  uint16_t devId = body["device_id"] | 0x125C;
-  String rType = body["remote_type"] | "fut089";
-  uint8_t grp = body["group_id"] | 1;
-  String action = body["action"] | "on";
-  int32_t val = body["value"] | 0;
+
+  uint16_t devId = 0x125C;
+  if (body.containsKey("device_id") && !body["device_id"].isNull()) {
+    if (body["device_id"].is<const char*>()) {
+      const char* s = body["device_id"];
+      devId = static_cast<uint16_t>(strtoul(s, nullptr, (strncmp(s, "0x", 2) == 0 || strncmp(s, "0X", 2) == 0) ? 16 : 10));
+    } else {
+      devId = body["device_id"].as<uint16_t>();
+    }
+  } else if (body.containsKey("hex") || body.containsKey("hex_id")) {
+    const char* hexStr = body["hex"] | (body["hex_id"] | "");
+    if (hexStr && hexStr[0] != '\0') {
+      devId = static_cast<uint16_t>(strtoul(hexStr, nullptr, 16));
+    }
+  }
+
+  String rType = "";
+  if (body.containsKey("remote_type")) rType = body["remote_type"].as<String>();
+  else if (body.containsKey("protocol")) rType = body["protocol"].as<String>();
+  else if (body.containsKey("type")) rType = body["type"].as<String>();
+
+  if (rType.length() == 0) {
+    const RegisteredRemote* reg = RemoteRegistry::instance().find(devId);
+    rType = (reg != nullptr && reg->remoteType.length() > 0) ? reg->remoteType : String("fut089");
+  }
+
+  uint8_t grp = 1;
+  if (body.containsKey("group_id") && !body["group_id"].isNull()) {
+    grp = body["group_id"].as<uint8_t>();
+  } else if (body.containsKey("zone") && !body["zone"].isNull()) {
+    grp = body["zone"].as<uint8_t>();
+  }
+
+  String action = body["action"] | (body["command"] | "on");
+  int32_t val = body["value"] | (body["arg"] | 0);
 
   RemoteRegistry::instance().virtualSend(devId, rType, grp, action, val);
+  server.sendHeader("Access-Control-Allow-Origin", "*");
+  server.sendHeader("Connection", "close");
   server.send(200, APPLICATION_JSON, "{\"success\":true}");
 }

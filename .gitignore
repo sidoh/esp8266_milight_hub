@@ -20,3 +20,16 @@
 /test/remote/espmh.env
 lib/Environment/wifi_credentials.h
 .idea
+# Local RF certification logs & scratch image caches
+logs/
+tools/protocol-matrix/
+tools/miboxer-catalog/images_eu/
+tools/miboxer-catalog/images_eu_real/
+tools/miboxer-catalog/ios_picker_remote_images/
+tools/miboxer-catalog/removed_review/
+tools/miboxer-catalog/*dropped_audit.json
+tools/ios_remote_test_ui.mjs
+tools/remote_test_ui.mjs
+tools/log_ios_remotes.mjs
+tools/iphone_photo_drop_tunnel.mjs
+tools/start-photo-drop.ps1
