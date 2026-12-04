@@ -1,0 +1,2190 @@
+{
+  "generatedAt": "2026-12-03T21:16:19.294Z",
+  "count": 75,
+  "droppedCount": 39,
+  "dropped": [
+    {
+      "title": "MiBoxer",
+      "reason": "Website icon / payment badge"
+    },
+    {
+      "title": "20 Type Magnetic Driver",
+      "reason": "Non-2.4GHz protocol (LoRa / DMX / DALI / Passive hardware)"
+    },
+    {
+      "title": "26 Type Foldable Magnetic Grille Light RGB+CCT&Dual white",
+      "reason": "No 2.4GHz confirmation in title or product page"
+    },
+    {
+      "title": "26 Type Magnetic Floodlight RGB+CCT&Dual white",
+      "reason": "No 2.4GHz confirmation in title or product page"
+    },
+    {
+      "title": "26 Type Magnetic Grille Light RGB+CCT&Dual white",
+      "reason": "No 2.4GHz confirmation in title or product page"
+    },
+    {
+      "title": "26 Type Magnetic Spotlight RGB+CCT&Dual white",
+      "reason": "No 2.4GHz confirmation in title or product page"
+    },
+    {
+      "title": "D5-DW25 25W RGB+CCT LED Downlight(DMX&RDM)",
+      "reason": "Non-2.4GHz protocol (LoRa / DMX / DALI / Passive hardware)"
+    },
+    {
+      "title": "DL-POW3 DALI Bus Power Supply (PUSH to DALI)",
+      "reason": "Non-2.4GHz protocol (LoRa / DMX / DALI / Passive hardware)"
+    },
+    {
+      "title": "MR100-26B 100W Magnetic Lamp Power Driver (AC180~265V)",
+      "reason": "Non-2.4GHz protocol (LoRa / DMX / DALI / Passive hardware)"
+    },
+    {
+      "title": "MR200-26B 200W Magnetic Lamp Power Driver (AC180~265V)",
+      "reason": "Non-2.4GHz protocol (LoRa / DMX / DALI / Passive hardware)"
+    },
+    {
+      "title": "26 style surface mounted rail",
+      "reason": "No 2.4GHz confirmation in title or product page"
+    },
+    {
+      "title": "Magnetic Pendant Light",
+      "reason": "No 2.4GHz confirmation in title or product page"
+    },
+    {
+      "title": "Magnetic Spotlight",
+      "reason": "No 2.4GHz confirmation in title or product page"
+    },
+    {
+      "title": "LC2-SP03 3W Dual White LED Spotlight (2 Wires)",
+      "reason": "No 2.4GHz confirmation in title or product page"
+    },
+    {
+      "title": "FUT108 4W RGB+CCT Candle Light",
+      "reason": "No 2.4GHz confirmation in title or product page"
+    },
+    {
+      "title": "FUT109 4W Dual White Candle Light",
+      "reason": "No 2.4GHz confirmation in title or product page"
+    },
+    {
+      "title": "FUT105 12W RGB+CCT LED Bulb",
+      "reason": "No 2.4GHz confirmation in title or product page"
+    },
+    {
+      "title": "Foldable Magnetic Grille Light",
+      "reason": "No 2.4GHz confirmation in title or product page"
+    },
+    {
+      "title": "Magnetic Grille Light",
+      "reason": "No 2.4GHz confirmation in title or product page"
+    },
+    {
+      "title": "Magnetic Floodlight",
+      "reason": "No 2.4GHz confirmation in title or product page"
+    },
+    {
+      "title": "SL2-12 3W Dual White LED Spotlight",
+      "reason": "No 2.4GHz confirmation in title or product page"
+    },
+    {
+      "title": "SL4-12 3W RGBW LED Spotlight",
+      "reason": "No 2.4GHz confirmation in title or product page"
+    },
+    {
+      "title": "Bank",
+      "reason": "Website icon / payment badge"
+    },
+    {
+      "title": "paypal",
+      "reason": "Website icon / payment badge"
+    },
+    {
+      "title": "visa",
+      "reason": "Website icon / payment badge"
+    },
+    {
+      "title": "mastercard",
+      "reason": "Website icon / payment badge"
+    },
+    {
+      "title": "PW02 18W RGB+CCT PAR56 LED Pool Light (LoRa 433MHz)",
+      "reason": "Non-2.4GHz protocol (LoRa / DMX / DALI / Passive hardware)"
+    },
+    {
+      "title": "PW01 27W RGB+CCT PAR56 LED Pool Light (LoRa 433MHz)",
+      "reason": "Non-2.4GHz protocol (LoRa / DMX / DALI / Passive hardware)"
+    },
+    {
+      "title": "UW01 15W RGB+CCT Wall-mounted Underwater Light (LoRa 433MHz)",
+      "reason": "Non-2.4GHz protocol (LoRa / DMX / DALI / Passive hardware)"
+    },
+    {
+      "title": "UW02 27W RGB+CCT Wall-mounted Underwater Light (LoRa 433MHz)",
+      "reason": "Non-2.4GHz protocol (LoRa / DMX / DALI / Passive hardware)"
+    },
+    {
+      "title": "UW03 9W RGB+CCT LED Underwater Light (LoRa 433MHz)",
+      "reason": "Non-2.4GHz protocol (LoRa / DMX / DALI / Passive hardware)"
+    },
+    {
+      "title": "RL5-24 24W RGB+CCT LED Wall Washer Light (DC24V-48V)",
+      "reason": "No 2.4GHz confirmation in title or product page"
+    },
+    {
+      "title": "UG4-03A-XL 3W RGBW LED Underground Light (DMX512)",
+      "reason": "Non-2.4GHz protocol (LoRa / DMX / DALI / Passive hardware)"
+    },
+    {
+      "title": "UG4-05A-XL 5W RGBW LED Underground Light (DMX512)",
+      "reason": "Non-2.4GHz protocol (LoRa / DMX / DALI / Passive hardware)"
+    },
+    {
+      "title": "UG4-09A-XL 9W RGBW LED Underground Light (DMX512)",
+      "reason": "Non-2.4GHz protocol (LoRa / DMX / DALI / Passive hardware)"
+    },
+    {
+      "title": "RD-9L 9W RGB+CCT LED Underground Light (LoRa 433MHz)",
+      "reason": "Non-2.4GHz protocol (LoRa / DMX / DALI / Passive hardware)"
+    },
+    {
+      "title": "UW4-09A-XL 9W RGBW LED Underwater Light (DMX512)",
+      "reason": "Non-2.4GHz protocol (LoRa / DMX / DALI / Passive hardware)"
+    },
+    {
+      "title": "SYS-RD1 5W RGB+CCT LED Underground Light (Subordinate Lamp)",
+      "reason": "No 2.4GHz confirmation in title or product page"
+    },
+    {
+      "title": "SYS-RD2 9W RGB+CCT LED Underground Light (Subordinate Lamp)",
+      "reason": "No 2.4GHz confirmation in title or product page"
+    }
+  ],
+  "items": [
+    {
+      "sku": "FUT075",
+      "title": "FUT075 9W Deep Anti-glare LED CCT Downlight (2.4GHz)",
+      "cleanName": "9W Deep Anti-glare LED CCT Downlight (2.4GHz)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/075-300x300.webp",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut075-b-br-9w-deep-anti-glare-led-cct-downlight-2-4ghz.webp",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/075-300x300.webp"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUT076",
+      "title": "FUT076 9W Deep Anti-glare LED CCT Downlight (2.4GHz)",
+      "cleanName": "9W Deep Anti-glare LED CCT Downlight (2.4GHz)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/076-300x300.webp",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut076-b-br-9w-deep-anti-glare-led-cct-downlight-2-4ghz.webp",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/076-300x300.webp"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUT079",
+      "title": "FUT079 9W Waterproof RGB+CCT LED Downlight (2.4GHz)",
+      "cleanName": "9W Waterproof RGB+CCT LED Downlight (2.4GHz)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/2024/08/079z1-300x300.webp",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut079-b-br-9w-waterproof-rgb-cct-led-downlight-2-4ghz.webp",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/2024/08/079z1-300x300.webp"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUT081",
+      "title": "FUT081 18W Deep Anti-glare LED RGB+CCT Downlight (2.4GHz)",
+      "cleanName": "18W Deep Anti-glare LED RGB+CCT Downlight (2.4GHz)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/2024/12/fut081-300x300.webp",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut081-b-br-18w-deep-anti-glare-led-rgb-cct-downlight-2-4ghz.webp",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/2024/12/fut081-300x300.webp"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUT082",
+      "title": "FUT082 18W Waterproof RGB+CCT LED Downlight (2.4GHz)",
+      "cleanName": "18W Waterproof RGB+CCT LED Downlight (2.4GHz)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/2024/12/fut082_4-300x300.webp",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut082-b-br-18w-waterproof-rgb-cct-led-downlight-2-4ghz.webp",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/2024/12/fut082_4-300x300.webp"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUT083",
+      "title": "FUT083 9W Anti-glare Dual White LED Downlight (2.4GHz)",
+      "cleanName": "9W Anti-glare Dual White LED Downlight (2.4GHz)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/2024/10/7-1-300x300.webp",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut083-b-br-9w-anti-glare-dual-white-led-downlight-2-4ghz.webp",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/2024/10/7-1-300x300.webp"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUT112",
+      "title": "FUT112 6W MR16 RGB+CCT LED Spotlight (2.4G)",
+      "cleanName": "6W MR16 RGB+CCT LED Spotlight (2.4G)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/2025/08/1122-300x300.webp",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut112-b-br-6w-mr16-rgb-cct-led-spotlight-2-4g.webp",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/2025/08/1122-300x300.webp"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "TS5-30W-",
+      "title": "TS5-30W-ZR 30W RGB+CCT Track Spotlight (Zigbee 3.0 + 2.4G)",
+      "cleanName": "ZR 30W RGB+CCT Track Spotlight (Zigbee 3.0 + 2.4G)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/01-66-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-ts5-30w-zr-b-br-30w-rgb-cct-track-spotlight-zigbee-3-0-2-4g.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/01-66-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "2.4G",
+      "title": "RGB+CCT Magnetic Spotlight (Zigbee 3.0 + 2.4G)",
+      "cleanName": "RGB+CCT Magnetic Spotlight (Zigbee 3.0 + 2.4G)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/Magnetic-spotlight-1-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__rgb-cct-magnetic-spotlight-zigbee-3-0-2-4g.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/Magnetic-spotlight-1-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUT103ZR",
+      "title": "FUT103ZR 4W GU10 RGB+CCT LED Spotlight (Zigbee 3.0 + 2.4G)",
+      "cleanName": "4W GU10 RGB+CCT LED Spotlight (Zigbee 3.0 + 2.4G)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/a1-97-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut103zr-b-br-4w-gu10-rgb-cct-led-spotlight-zigbee-3-0-2-4g.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/a1-97-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "LL1-18",
+      "title": "LL1-18 18W RGB+CCT LED Linear Light (2.4GHz)",
+      "cleanName": "18W RGB+CCT LED Linear Light (2.4GHz)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/LL1-18-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-ll1-18-b-br-18w-rgb-cct-led-linear-light-2-4ghz.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/LL1-18-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUT103",
+      "title": "FUT103 4W GU10 RGB+CCT LED Spotlight (2.4G)",
+      "cleanName": "4W GU10 RGB+CCT LED Spotlight (2.4G)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu1-3-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut103-b-br-4w-gu10-rgb-cct-led-spotlight-2-4g.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu1-3-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUT104",
+      "title": "FUT104 4W MR16 RGB+CCT LED Spotlight (2.4G)",
+      "cleanName": "4W MR16 RGB+CCT LED Spotlight (2.4G)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu1-1-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut104-b-br-4w-mr16-rgb-cct-led-spotlight-2-4g.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu1-1-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUT106",
+      "title": "FUT106 6W GU10 RGB+CCT LED Spotlight (2.4G)",
+      "cleanName": "6W GU10 RGB+CCT LED Spotlight (2.4G)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu1-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut106-b-br-6w-gu10-rgb-cct-led-spotlight-2-4g.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu1-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUT106ZR",
+      "title": "FUT106ZR 6W GU10 RGB+CCT LED Spotlight (Zigbee 3.0 + 2.4G)",
+      "cleanName": "6W GU10 RGB+CCT LED Spotlight (Zigbee 3.0 + 2.4G)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/A1-98-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut106zr-b-br-6w-gu10-rgb-cct-led-spotlight-zigbee-3-0-2-4g.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/A1-98-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUT107",
+      "title": "FUT107 6W GU10 Dual White LED Spotlight (2.4G)",
+      "cleanName": "6W GU10 Dual White LED Spotlight (2.4G)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/%E4%B8%BB%E5%9B%BE2-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut107-b-br-6w-gu10-dual-white-led-spotlight-2-4g.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/%E4%B8%BB%E5%9B%BE2-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUT013",
+      "title": "FUT013 5W E14 RGB+CCT LED Bulb (2.4G)",
+      "cleanName": "5W E14 RGB+CCT LED Bulb (2.4G)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu1-4-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut013-b-br-5w-e14-rgb-cct-led-bulb-2-4g.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu1-4-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUT014",
+      "title": "FUT014 6W RGB+CCT LED Bulb (2.4G)",
+      "cleanName": "6W RGB+CCT LED Bulb (2.4G)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu1-5-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut014-b-br-6w-rgb-cct-led-bulb-2-4g.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu1-5-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUT110",
+      "title": "FUT110 4W RGB+CCT LED Bulb (2.4G)",
+      "cleanName": "4W RGB+CCT LED Bulb (2.4G)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/1-E27-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut110-b-br-4w-rgb-cct-led-bulb-2-4g.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/1-E27-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUT017",
+      "title": "FUT017 6W Dual White LED Bulb (2.4G)",
+      "cleanName": "6W Dual White LED Bulb (2.4G)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu1-6-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut017-b-br-6w-dual-white-led-bulb-2-4g.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu1-6-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUT111",
+      "title": "FUT111 4W Dual White LED Bulb (2.4G)",
+      "cleanName": "4W Dual White LED Bulb (2.4G)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/1-E27-1-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut111-b-br-4w-dual-white-led-bulb-2-4g.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/1-E27-1-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUT019",
+      "title": "FUT019 9W Dual White LED Bulb (2.4GHz)",
+      "cleanName": "9W Dual White LED Bulb (2.4GHz)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu1-34-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut019-b-br-9w-dual-white-led-bulb-2-4ghz.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu1-34-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUT012",
+      "title": "FUT012 9W RGB+CCT LED Bulb (2.4G)",
+      "cleanName": "9W RGB+CCT LED Bulb (2.4G)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu1-300x300.png",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut012-b-br-9w-rgb-cct-led-bulb-2-4g.png",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu1-300x300.png"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUT105ZR",
+      "title": "FUT105ZR 12W RGB+CCT LED Bulb (Zigbee 3.0 + 2.4G)",
+      "cleanName": "12W RGB+CCT LED Bulb (Zigbee 3.0 + 2.4G)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/fawefd-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut105zr-b-br-12w-rgb-cct-led-bulb-zigbee-3-0-2-4g.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/fawefd-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "PL1",
+      "title": "PL1 40W 0/1-10V Single Color Panel Light Driver(2.4GHz)",
+      "cleanName": "40W 0/1-10V Single Color Panel Light Driver(2.4GHz)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/2025/01/pl1x1-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-pl1-b-br-40w-0-1-10v-single-color-panel-light-driver-2-4ghz.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/2025/01/pl1x1-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "PL2",
+      "title": "PL2 40W Color Temperature Panel Light Driver(2.4GHz)",
+      "cleanName": "40W Color Temperature Panel Light Driver(2.4GHz)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/pl2-300x300.webp",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-pl2-b-br-40w-color-temperature-panel-light-driver-2-4ghz.webp",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/pl2-300x300.webp"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "PL5",
+      "title": "PL5 40W RGB+CCT Panel Light Driver(2.4GHz)",
+      "cleanName": "40W RGB+CCT Panel Light Driver(2.4GHz)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/pl5-panel-300x300.webp",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-pl5-b-br-40w-rgb-cct-panel-light-driver-2-4ghz.webp",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/pl5-panel-300x300.webp"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "MF2-12A-",
+      "title": "MF2-12A-ZL (Upgraded) 12W Dual White Magnetic Floodlight (Zigbee 3.0 + 2.4G)",
+      "cleanName": "ZL (Upgraded) 12W Dual White Magnetic Floodlight (Zigbee 3.0 + 2.4G)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/magnetic_floodlight-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-mf2-12a-zl-upgraded-b-br-12w-dual-white-magnetic-floodlight-zi.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/magnetic_floodlight-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "MF2-24A-",
+      "title": "MF2-24A-ZL (Upgraded) 24W Dual White Magnetic Floodlight (Zigbee 3.0 + 2.4G)",
+      "cleanName": "ZL (Upgraded) 24W Dual White Magnetic Floodlight (Zigbee 3.0 + 2.4G)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/magnetic_floodlight_L-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-mf2-24a-zl-upgraded-b-br-24w-dual-white-magnetic-floodlight-zi.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/magnetic_floodlight_L-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUT066",
+      "title": "FUT066 12W RGB+CCT LED Downlight (2.4GHz)",
+      "cleanName": "12W RGB+CCT LED Downlight (2.4GHz)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu1-37-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut066-b-br-12w-rgb-cct-led-downlight-2-4ghz.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu1-37-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUT066ZR",
+      "title": "FUT066ZR 12W RGB+CCT LED Downlight (Zigbee 3.0 + 2.4G)",
+      "cleanName": "12W RGB+CCT LED Downlight (Zigbee 3.0 + 2.4G)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/a1-99-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut066zr-b-br-12w-rgb-cct-led-downlight-zigbee-3-0-2-4g.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/a1-99-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUT071",
+      "title": "FUT071 12W Anti-glare RGB+CCT LED Downlight (2.4GHz)",
+      "cleanName": "12W Anti-glare RGB+CCT LED Downlight (2.4GHz)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu1-32-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut071-b-br-12w-anti-glare-rgb-cct-led-downlight-2-4ghz.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu1-32-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUT069",
+      "title": "FUT069 15W RGB+CCT Waterproof LED Downlight (2.4GHz)",
+      "cleanName": "15W RGB+CCT Waterproof LED Downlight (2.4GHz)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu1-30-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut069-b-br-15w-rgb-cct-waterproof-led-downlight-2-4ghz.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu1-30-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUT065",
+      "title": "FUT065 18W RGB+CCT LED Downlight (2.4GHz)",
+      "cleanName": "18W RGB+CCT LED Downlight (2.4GHz)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu1-27-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut065-b-br-18w-rgb-cct-led-downlight-2-4ghz.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu1-27-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUT068ZR",
+      "title": "FUT068ZR 6W RGB+CCT LED Downlight (Zigbee 3.0 + 2.4G)",
+      "cleanName": "6W RGB+CCT LED Downlight (Zigbee 3.0 + 2.4G)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/FUT068ZR_ZT-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut068zr-b-br-6w-rgb-cct-led-downlight-zigbee-3-0-2-4g.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/FUT068ZR_ZT-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUT070",
+      "title": "FUT070 6W Anti-glare RGB+CCT LED Downlight (2.4GHz)",
+      "cleanName": "6W Anti-glare RGB+CCT LED Downlight (2.4GHz)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu1-35-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut070-b-br-6w-anti-glare-rgb-cct-led-downlight-2-4ghz.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu1-35-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUT068",
+      "title": "FUT068 6W RGB+CCT LED Downlight (2.4GHz)",
+      "cleanName": "6W RGB+CCT LED Downlight (2.4GHz)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu1-29-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut068-b-br-6w-rgb-cct-led-downlight-2-4ghz.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu1-29-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUT060",
+      "title": "FUT060 25W RGB+CCT LED Downlight (2.4GHz)",
+      "cleanName": "25W RGB+CCT LED Downlight (2.4GHz)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu1-22-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut060-b-br-25w-rgb-cct-led-downlight-2-4ghz.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu1-22-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUT063",
+      "title": "FUT063 6W RGB+CCT Waterproof LED Downlight (2.4GHz)",
+      "cleanName": "6W RGB+CCT Waterproof LED Downlight (2.4GHz)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu1-25-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut063-b-br-6w-rgb-cct-waterproof-led-downlight-2-4ghz.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu1-25-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUT062",
+      "title": "FUT062 9W RGB+CCT LED Ceiling Spotlight (2.4GHz)",
+      "cleanName": "9W RGB+CCT LED Ceiling Spotlight (2.4GHz)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu1-24-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut062-b-br-9w-rgb-cct-led-ceiling-spotlight-2-4ghz.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu1-24-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUT061",
+      "title": "FUT061 9W RGB+CCT LED Downlight (2.4GHz)",
+      "cleanName": "9W RGB+CCT LED Downlight (2.4GHz)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu1-23-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut061-b-br-9w-rgb-cct-led-downlight-2-4ghz.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu1-23-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUT064",
+      "title": "FUT064 9W RGB+CCT Square LED Downlight (2.4GHz)",
+      "cleanName": "9W RGB+CCT Square LED Downlight (2.4GHz)",
+      "category": "household-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu1-26-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/household-lighting__b-fut064-b-br-9w-rgb-cct-square-led-downlight-2-4ghz.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu1-26-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUTC12",
+      "title": "FUTC12 50W RGB+CCT Smart LED Garden Light (2.4GHz)",
+      "cleanName": "50W RGB+CCT Smart LED Garden Light (2.4GHz)",
+      "category": "outdoor-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/2025/06/c12-300x300.webp",
+      "localImage": "tools/miboxer-catalog/images/outdoor-lighting__b-futc12-b-br-50w-rgb-cct-smart-led-garden-light-2-4ghz.webp",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/2025/06/c12-300x300.webp"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUTC13",
+      "title": "FUTC13 100W RGB+CCT Smart LED Garden Light (2.4GHz)",
+      "cleanName": "100W RGB+CCT Smart LED Garden Light (2.4GHz)",
+      "category": "outdoor-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/2025/06/c131-1-300x300.webp",
+      "localImage": "tools/miboxer-catalog/images/outdoor-lighting__b-futc13-b-br-100w-rgb-cct-smart-led-garden-light-2-4ghz.webp",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/2025/06/c131-1-300x300.webp"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUTC13ZR",
+      "title": "FUTC13ZR 100W RGB+CCT Smart LED Garden Light (Zigbee 3.0 + 2.4GHz)",
+      "cleanName": "100W RGB+CCT Smart LED Garden Light (Zigbee 3.0 + 2.4GHz)",
+      "category": "outdoor-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/2025/06/c131-300x300.webp",
+      "localImage": "tools/miboxer-catalog/images/outdoor-lighting__b-futc13zr-b-br-100w-rgb-cct-smart-led-garden-light-zigbee-3-0-2.webp",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/2025/06/c131-300x300.webp"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUTC14",
+      "title": "FUTC14 6W RGB+CCT Smart LED Garden Light (2.4GHz)",
+      "cleanName": "6W RGB+CCT Smart LED Garden Light (2.4GHz)",
+      "category": "outdoor-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/2025/09/futc15-300x300.webp",
+      "localImage": "tools/miboxer-catalog/images/outdoor-lighting__b-futc14-b-br-6w-rgb-cct-smart-led-garden-light-2-4ghz.webp",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/2025/09/futc15-300x300.webp"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUTC16",
+      "title": "FUTC16 12W RGB+CCT Smart LED Garden Light (2.4GHz)",
+      "cleanName": "12W RGB+CCT Smart LED Garden Light (2.4GHz)",
+      "category": "outdoor-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/2025/09/c161-300x300.webp",
+      "localImage": "tools/miboxer-catalog/images/outdoor-lighting__b-futc16-b-br-12w-rgb-cct-smart-led-garden-light-2-4ghz.webp",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/2025/09/c161-300x300.webp"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUTT07ZR",
+      "title": "FUTT07ZR 100W RGB+CCT LED Floodlight (Zigbee 3.0 + 2.4G)",
+      "cleanName": "100W RGB+CCT LED Floodlight (Zigbee 3.0 + 2.4G)",
+      "category": "outdoor-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu1-20-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/outdoor-lighting__b-futt07zr-b-br-100w-rgb-cct-led-floodlight-zigbee-3-0-2-4g.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu1-20-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "RP1",
+      "title": "RP1 2.4G RF Repeater",
+      "cleanName": "2.4G RF Repeater",
+      "category": "outdoor-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/RP1-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/outdoor-lighting__b-rp1-b-br-2-4g-rf-repeater.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/RP1-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUTT05",
+      "title": "FUTT05 10W RGB+CCT LED Floodlight (2.4GHz)",
+      "cleanName": "10W RGB+CCT LED Floodlight (2.4GHz)",
+      "category": "outdoor-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu1-19-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/outdoor-lighting__b-futt05-b-br-10w-rgb-cct-led-floodlight-2-4ghz.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu1-19-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUTT04",
+      "title": "FUTT04 20W RGB+CCT LED Floodlight (2.4GHz)",
+      "cleanName": "20W RGB+CCT LED Floodlight (2.4GHz)",
+      "category": "outdoor-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu1-18-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/outdoor-lighting__b-futt04-b-br-20w-rgb-cct-led-floodlight-2-4ghz.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu1-18-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUTT03",
+      "title": "FUTT03 30W RGB+CCT LED Floodlight (2.4GHz)",
+      "cleanName": "30W RGB+CCT LED Floodlight (2.4GHz)",
+      "category": "outdoor-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu1-17-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/outdoor-lighting__b-futt03-b-br-30w-rgb-cct-led-floodlight-2-4ghz.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu1-17-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUTT03Z",
+      "title": "FUTT03Z 30W RGB+CCT LED Floodlight (Zigbee 3.0)",
+      "cleanName": "30W RGB+CCT LED Floodlight (Zigbee 3.0)",
+      "category": "outdoor-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/FUTT03Z-1-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/outdoor-lighting__b-futt03z-b-br-30w-rgb-cct-led-floodlight-zigbee-3-0.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/FUTT03Z-1-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUTT02",
+      "title": "FUTT02 50W RGB+CCT LED Floodlight (2.4GHz)",
+      "cleanName": "50W RGB+CCT LED Floodlight (2.4GHz)",
+      "category": "outdoor-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu1-16-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/outdoor-lighting__b-futt02-b-br-50w-rgb-cct-led-floodlight-2-4ghz.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu1-16-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUTC02ZR",
+      "title": "FUTC02ZR 9W RGB+CCT LED Garden Light (Zigbee 3.0 + 2.4G)",
+      "cleanName": "9W RGB+CCT LED Garden Light (Zigbee 3.0 + 2.4G)",
+      "category": "outdoor-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/A1-104-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/outdoor-lighting__b-futc02zr-b-br-9w-rgb-cct-led-garden-light-zigbee-3-0-2-4g.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/A1-104-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUTT02Z",
+      "title": "FUTT02Z 50W RGB+CCT LED Floodlight (Zigbee 3.0)",
+      "cleanName": "50W RGB+CCT LED Floodlight (Zigbee 3.0)",
+      "category": "outdoor-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/FUTT05Z-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/outdoor-lighting__b-futt02z-b-br-50w-rgb-cct-led-floodlight-zigbee-3-0.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/FUTT05Z-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUTT08",
+      "title": "FUTT08 200W RGB+CCT LED Floodlight (2.4GHz)",
+      "cleanName": "200W RGB+CCT LED Floodlight (2.4GHz)",
+      "category": "outdoor-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu1-21-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/outdoor-lighting__b-futt08-b-br-200w-rgb-cct-led-floodlight-2-4ghz.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu1-21-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUTC04ZR",
+      "title": "FUTC04ZR 6W RGB+CCT LED Garden Light (Zigbee 3.0 + 2.4G)",
+      "cleanName": "6W RGB+CCT LED Garden Light (Zigbee 3.0 + 2.4G)",
+      "category": "outdoor-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/A1-103-e1670241342654-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/outdoor-lighting__b-futc04zr-b-br-6w-rgb-cct-led-garden-light-zigbee-3-0-2-4g.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/A1-103-e1670241342654-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUTC04",
+      "title": "FUTC04 6W RGB+CCT Smart LED Garden Light (2.4GHz)",
+      "cleanName": "6W RGB+CCT Smart LED Garden Light (2.4GHz)",
+      "category": "outdoor-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu1-8-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/outdoor-lighting__b-futc04-b-br-6w-rgb-cct-smart-led-garden-light-2-4ghz.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu1-8-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUTC08",
+      "title": "FUTC08 6W RGB+CCT Smart LED Garden Light (DC24V)",
+      "cleanName": "6W RGB+CCT Smart LED Garden Light (DC24V)",
+      "category": "outdoor-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu1-13-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/outdoor-lighting__b-futc08-b-br-6w-rgb-cct-smart-led-garden-light-dc24v.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu1-13-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUTC03ZR",
+      "title": "FUTC03ZR 15W RGB+CCT LED Garden Light (Zigbee 3.0 + 2.4G)",
+      "cleanName": "15W RGB+CCT LED Garden Light (Zigbee 3.0 + 2.4G)",
+      "category": "outdoor-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/A1-105-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/outdoor-lighting__b-futc03zr-b-br-15w-rgb-cct-led-garden-light-zigbee-3-0-2-4g.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/A1-105-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUTC08A",
+      "title": "FUTC08A 6W RGB+CCT LED Garden Light+Power Cable Kit",
+      "cleanName": "6W RGB+CCT LED Garden Light+Power Cable Kit",
+      "category": "outdoor-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu1-14-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/outdoor-lighting__b-futc08a-b-br-6w-rgb-cct-led-garden-light-power-cable-kit.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu1-14-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUTC02",
+      "title": "FUTC02 9W RGB+CCT Smart LED Garden Light (2.4GHz)",
+      "cleanName": "9W RGB+CCT Smart LED Garden Light (2.4GHz)",
+      "category": "outdoor-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu1-7-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/outdoor-lighting__b-futc02-b-br-9w-rgb-cct-smart-led-garden-light-2-4ghz.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu1-7-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUTC05ZR",
+      "title": "FUTC05ZR 25W RGB+CCT LED Garden Light (Zigbee 3.0 + 2.4G)",
+      "cleanName": "25W RGB+CCT LED Garden Light (Zigbee 3.0 + 2.4G)",
+      "category": "outdoor-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/A1-106-e1670293065896-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/outdoor-lighting__b-futc05zr-b-br-25w-rgb-cct-led-garden-light-zigbee-3-0-2-4g.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/A1-106-e1670293065896-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUTC11ZR",
+      "title": "FUTC11ZR 12W RGB+CCT LED Garden Light (Zigbee 3.0 + 2.4G)",
+      "cleanName": "12W RGB+CCT LED Garden Light (Zigbee 3.0 + 2.4G)",
+      "category": "outdoor-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/FUTC11-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/outdoor-lighting__b-futc11zr-b-br-12w-rgb-cct-led-garden-light-zigbee-3-0-2-4g.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/FUTC11-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUTC03",
+      "title": "FUTC03 15W RGB+CCT Smart LED Garden Light (2.4GHz)",
+      "cleanName": "15W RGB+CCT Smart LED Garden Light (2.4GHz)",
+      "category": "outdoor-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu1-9-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/outdoor-lighting__b-futc03-b-br-15w-rgb-cct-smart-led-garden-light-2-4ghz.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu1-9-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUTC03Z",
+      "title": "FUTC03Z 15W RGB+CCT LED Garden Light (Zigbee 3.0)",
+      "cleanName": "15W RGB+CCT LED Garden Light (Zigbee 3.0)",
+      "category": "outdoor-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/FUTC03Z-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/outdoor-lighting__b-futc03z-b-br-15w-rgb-cct-led-garden-light-zigbee-3-0.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/FUTC03Z-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUTC10ZR",
+      "title": "FUTC10ZR 15W RGB+CCT LED Garden Light (Zigbee 3.0+2.4G) DC24V",
+      "cleanName": "15W RGB+CCT LED Garden Light (Zigbee 3.0+2.4G) DC24V",
+      "category": "outdoor-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/FUTC10Z-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/outdoor-lighting__b-futc10zr-b-br-15w-rgb-cct-led-garden-light-zigbee-3-0-2-4g-dc2.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/FUTC10Z-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUTC05",
+      "title": "FUTC05 25W RGB+CCT Smart LED Garden Light (2.4GHz)",
+      "cleanName": "25W RGB+CCT Smart LED Garden Light (2.4GHz)",
+      "category": "outdoor-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu1-11-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/outdoor-lighting__b-futc05-b-br-25w-rgb-cct-smart-led-garden-light-2-4ghz.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu1-11-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUTC05Z",
+      "title": "FUTC05Z 25W RGB+CCT LED Garden Light (Zigbee 3.0)",
+      "cleanName": "25W RGB+CCT LED Garden Light (Zigbee 3.0)",
+      "category": "outdoor-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/FUTC05Z-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/outdoor-lighting__b-futc05z-b-br-25w-rgb-cct-led-garden-light-zigbee-3-0.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/FUTC05Z-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUTC06",
+      "title": "FUTC06 50W RGB+CCT Smart LED Garden Light (2.4GHz)",
+      "cleanName": "50W RGB+CCT Smart LED Garden Light (2.4GHz)",
+      "category": "outdoor-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu1-10-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/outdoor-lighting__b-futc06-b-br-50w-rgb-cct-smart-led-garden-light-2-4ghz.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu1-10-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "FUTC07",
+      "title": "FUTC07 100W RGB+CCT Smart LED Garden Light (2.4GHz)",
+      "cleanName": "100W RGB+CCT Smart LED Garden Light (2.4GHz)",
+      "category": "outdoor-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu1-12-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/outdoor-lighting__b-futc07-b-br-100w-rgb-cct-smart-led-garden-light-2-4ghz.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu1-12-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "RL1-24",
+      "title": "RL1-24 24W RGB+CCT LED Wall Washer Light (2.4GHz)",
+      "cleanName": "24W RGB+CCT LED Wall Washer Light (2.4GHz)",
+      "category": "outdoor-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/543dfhgfd-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/outdoor-lighting__b-rl1-24-b-br-24w-rgb-cct-led-wall-washer-light-2-4ghz.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/543dfhgfd-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "RL2-48",
+      "title": "RL2-48 48W RGB+CCT LED Wall Washer Light (2.4GHz)",
+      "cleanName": "48W RGB+CCT LED Wall Washer Light (2.4GHz)",
+      "category": "outdoor-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/zhutu-3-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/outdoor-lighting__b-rl2-48-b-br-48w-rgb-cct-led-wall-washer-light-2-4ghz.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/zhutu-3-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    },
+    {
+      "sku": "WA5-12S-",
+      "title": "WA5-12S-ZR 12W RGB+CCT LED Square Wall Light (Zigbee 3.0 + 2.4G)",
+      "cleanName": "ZR 12W RGB+CCT LED Square Wall Light (Zigbee 3.0 + 2.4G)",
+      "category": "outdoor-lighting",
+      "productUrl": "",
+      "imageUrl": "https://miboxer.com/wp-content/uploads/WA5-09S-ZL-300x300.jpg",
+      "localImage": "tools/miboxer-catalog/images/outdoor-lighting__b-wa5-12s-zr-b-br-12w-rgb-cct-led-square-wall-light-zigbee-3-0-2.jpg",
+      "galleryUrls": [
+        "https://miboxer.com/wp-content/uploads/WA5-09S-ZL-300x300.jpg"
+      ],
+      "manualPdfUrl": "",
+      "supports24GHz": true,
+      "protocolLabel": "2.4GHz RF",
+      "capabilities": [
+        "rgb_cct"
+      ],
+      "compatibleRemotes": [],
+      "keySpecs": {
+        "controlDistance": "30m"
+      },
+      "specs": {
+        "Protocol": "2.4GHz RF",
+        "Control Distance": "30m"
+      },
+      "features": []
+    }
+  ]
+}

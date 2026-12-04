@@ -19,7 +19,11 @@
 #define _SETTINGS_H_INCLUDED
 
 #ifndef MILIGHT_HUB_SETTINGS_BUFFER_SIZE
+#ifdef ESP32
+#define MILIGHT_HUB_SETTINGS_BUFFER_SIZE 16384
+#else
 #define MILIGHT_HUB_SETTINGS_BUFFER_SIZE 4096
+#endif
 #endif
 
 #define XQUOTE(x) #x
@@ -84,6 +88,16 @@ static const std::vector<GroupStateField> DEFAULT_GROUP_STATE_FIELDS({
   GroupStateField::COLOR_MODE
 });
 
+struct ZoneBridgeConfig {
+  uint16_t sourceDeviceId;
+  MiLightRemoteType sourceType;
+  uint8_t sourceGroup;
+  uint16_t targetDeviceId;
+  MiLightRemoteType targetType;
+  uint8_t targetGroup;
+  String whiteMode;
+};
+
 struct GatewayConfig {
   GatewayConfig(uint16_t deviceId, uint16_t port, uint8_t protocolVersion);
 
@@ -142,6 +156,7 @@ namespace SettingsKeys {
   static const char GATEWAY_CONFIGS[] PROGMEM = "gateway_configs";
   static const char GROUP_STATE_FIELDS[] PROGMEM = "group_state_fields";
   static const char GROUP_ID_ALIASES[] PROGMEM = "group_id_aliases";
+  static const char ZONE_BRIDGES[] PROGMEM = "zone_bridges";
 }
 
 class Settings {
@@ -210,6 +225,8 @@ public:
   void serialize(Print& stream, const bool prettyPrint = false) const;
   void updateDeviceIds(JsonArray arr);
   void updateGatewayConfigs(JsonArray arr);
+  void updateZoneBridges(JsonArray arr);
+  const ZoneBridgeConfig* findZoneBridge(uint16_t deviceId, MiLightRemoteType type, uint8_t groupId) const;
   void patch(JsonObject obj);
   String mqttServer();
   uint16_t mqttPort();
@@ -256,6 +273,7 @@ public:
   std::vector<RF24Channel> rf24Channels;
   std::vector<GroupStateField> groupStateFields;
   std::vector<std::shared_ptr<GatewayConfig>> gatewayConfigs;
+  std::vector<ZoneBridgeConfig> zoneBridges;
   RF24Channel rf24ListenChannel;
   String wifiStaticIP;
   String wifiStaticIPNetmask;

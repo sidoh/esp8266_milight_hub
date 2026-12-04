@@ -1,3 +1,4 @@
+import { I18nProvider } from "@/lib/i18n";
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { MainNav } from "@/components/ui/main-nav";
@@ -8,6 +9,7 @@ import SettingsPage from "./pages/settings/settings-index";
 import { Toaster } from "@/components/ui/toaster";
 import { WebSocketProvider } from "@/lib/websocket";
 import SnifferPage from "./pages/sniffer";
+import RemotesPage from "./pages/remotes";
 import { SettingsProvider } from "@/lib/settings";
 import { LightProvider } from "@/lib/light-state";
 
@@ -16,6 +18,7 @@ const PAGES = {
   "/not-found": NotFound,
   "/settings": SettingsPage,
   "/sniffer": SnifferPage,
+  "/remotes": RemotesPage,
 };
 
 export default function App() {
@@ -42,6 +45,7 @@ export default function App() {
     : PAGES["/dashboard"];
 
   return (
+    <I18nProvider>
     <LightProvider>
       <SettingsProvider>
         <WebSocketProvider>
@@ -57,6 +61,7 @@ export default function App() {
         </WebSocketProvider>
       </SettingsProvider>
     </LightProvider>
+    </I18nProvider>
   );
 }
 

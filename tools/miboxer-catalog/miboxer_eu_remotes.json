@@ -1,0 +1,759 @@
+[
+  {
+    "id": "ios-app-fut089-8zone",
+    "sku": "APP-8Z (FUT089)",
+    "name": "MiBoxer / Tuya App — 8-Zone RGB+CCT Panel",
+    "zonesLabel": "8-Zone App UI",
+    "expectedProto": "fut089 (8-Zone RGB+CCT)",
+    "productUrl": "",
+    "imageUrl": ""
+  },
+  {
+    "id": "ios-app-fut092-4zone",
+    "sku": "APP-4Z (FUT092)",
+    "name": "MiBoxer / Tuya App — 4-Zone RGB+CCT Panel",
+    "zonesLabel": "4-Zone App UI",
+    "expectedProto": "fut092 (4-Zone RGB+CCT)",
+    "productUrl": "",
+    "imageUrl": ""
+  },
+  {
+    "id": "ios-app-spi-pixel",
+    "sku": "APP-SPI (C10/B9)",
+    "name": "MiBoxer App — Addressable SPI / Pixel Remote UI",
+    "zonesLabel": "SPI / Multi-Scene",
+    "expectedProto": "spi / fut100-spi",
+    "productUrl": "",
+    "imageUrl": ""
+  },
+  {
+    "id": "b0-b",
+    "sku": "B0-B",
+    "name": "B0-B",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "fut088 (1-Zone RGB+CCT)",
+    "productUrl": "https://miboxer.eu/product/b0-b/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "b0-w",
+    "sku": "B0-W",
+    "name": "B0-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "fut088 (1-Zone RGB+CCT)",
+    "productUrl": "https://miboxer.eu/product/b0-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "b1-b",
+    "sku": "B1-B",
+    "name": "B1-B",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "fut087 / dimmer",
+    "productUrl": "https://miboxer.eu/product/b1-b/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "b1-w",
+    "sku": "B1-W",
+    "name": "B1-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "fut087 / dimmer",
+    "productUrl": "https://miboxer.eu/product/b1-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "b2-w",
+    "sku": "B2-W",
+    "name": "B2-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "cct / fut007 / k-series",
+    "productUrl": "https://miboxer.eu/product/b2-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "b4-b",
+    "sku": "B4-B",
+    "name": "B4-B",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "fut092 (4-Zone RGB+CCT)",
+    "productUrl": "https://miboxer.eu/product/b4-b/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "b4-w",
+    "sku": "B4-W",
+    "name": "B4-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "fut092 (4-Zone RGB+CCT)",
+    "productUrl": "https://miboxer.eu/product/b4-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "b5-b",
+    "sku": "B5-B",
+    "name": "B5-B",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "2.4GHz RF (verify decoded device_type)",
+    "productUrl": "https://miboxer.eu/product/b5-b/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "b5-w",
+    "sku": "B5-W",
+    "name": "B5-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "2.4GHz RF (verify decoded device_type)",
+    "productUrl": "https://miboxer.eu/product/b5-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "b6-b",
+    "sku": "B6-B",
+    "name": "B6-B",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "spi / fut100-spi",
+    "productUrl": "https://miboxer.eu/product/b6-b/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "b6-w",
+    "sku": "B6-W",
+    "name": "B6-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "spi / fut100-spi",
+    "productUrl": "https://miboxer.eu/product/b6-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "b8-w",
+    "sku": "B8-W",
+    "name": "B8-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "fut089 (8-Zone RGB+CCT)",
+    "productUrl": "https://miboxer.eu/product/b8-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "b9-w",
+    "sku": "B9-W",
+    "name": "B9-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "spi / fut100-spi",
+    "productUrl": "https://miboxer.eu/product/b9-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "c1-b",
+    "sku": "C1-B",
+    "name": "C1-B",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "cct / fut007 / k-series",
+    "productUrl": "https://miboxer.eu/product/c1-b/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "c1-w",
+    "sku": "C1-W",
+    "name": "C1-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "cct / fut007 / k-series",
+    "productUrl": "https://miboxer.eu/product/c1-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "c10-b",
+    "sku": "C10-B",
+    "name": "C10-B",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "cct / fut007 / k-series",
+    "productUrl": "https://miboxer.eu/product/c10-b/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "c10-w",
+    "sku": "C10-W",
+    "name": "C10-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "cct / fut007 / k-series",
+    "productUrl": "https://miboxer.eu/product/c10-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "c2-b",
+    "sku": "C2-B",
+    "name": "C2-B",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "2.4GHz RF (verify decoded device_type)",
+    "productUrl": "https://miboxer.eu/product/c2-b/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "c2-w",
+    "sku": "C2-W",
+    "name": "C2-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "2.4GHz RF (verify decoded device_type)",
+    "productUrl": "https://miboxer.eu/product/c2-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "c3-b",
+    "sku": "C3-B",
+    "name": "C3-B",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "cct / fut007 / k-series",
+    "productUrl": "https://miboxer.eu/product/c3-b/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "c3-w",
+    "sku": "C3-W",
+    "name": "C3-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "cct / fut007 / k-series",
+    "productUrl": "https://miboxer.eu/product/c3-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "c3p-b",
+    "sku": "C3P-B",
+    "name": "C3P-B",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "cct / fut007 / k-series",
+    "productUrl": "https://miboxer.eu/product/c3p-b/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "c3p-w",
+    "sku": "C3P-W",
+    "name": "C3P-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "cct / fut007 / k-series",
+    "productUrl": "https://miboxer.eu/product/c3p-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "c4-b",
+    "sku": "C4-B",
+    "name": "C4-B",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "2.4GHz RF (verify decoded device_type)",
+    "productUrl": "https://miboxer.eu/product/c4-b/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "c4-w",
+    "sku": "C4-W",
+    "name": "C4-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "2.4GHz RF (verify decoded device_type)",
+    "productUrl": "https://miboxer.eu/product/c4-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "c5-b",
+    "sku": "C5-B",
+    "name": "C5-B",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "fut092 (4-Zone RGB+CCT)",
+    "productUrl": "https://miboxer.eu/product/c5-b/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "c5-w",
+    "sku": "C5-W",
+    "name": "C5-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "fut092 (4-Zone RGB+CCT)",
+    "productUrl": "https://miboxer.eu/product/c5-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "c6-b",
+    "sku": "C6-B",
+    "name": "C6-B",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "spi / fut100-spi",
+    "productUrl": "https://miboxer.eu/product/c6-b/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "c6-w",
+    "sku": "C6-W",
+    "name": "C6-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "spi / fut100-spi",
+    "productUrl": "https://miboxer.eu/product/c6-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "c8-b",
+    "sku": "C8-B",
+    "name": "C8-B",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "fut089 (8-Zone RGB+CCT)",
+    "productUrl": "https://miboxer.eu/product/c8-b/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "c8-w",
+    "sku": "C8-W",
+    "name": "C8-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "fut089 (8-Zone RGB+CCT)",
+    "productUrl": "https://miboxer.eu/product/c8-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "c9-b",
+    "sku": "C9-B",
+    "name": "C9-B",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "spi / fut100-spi",
+    "productUrl": "https://miboxer.eu/product/c9-b/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "esr2t-b",
+    "sku": "ESR2T-B",
+    "name": "ESR2T-B",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "2.4GHz RF (verify decoded device_type)",
+    "productUrl": "https://miboxer.eu/product/esr2t-b/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "esr2t-w",
+    "sku": "ESR2T-W",
+    "name": "ESR2T-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "2.4GHz RF (verify decoded device_type)",
+    "productUrl": "https://miboxer.eu/product/esr2t-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "fut088-w",
+    "sku": "FUT088-W",
+    "name": "FUT088-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "fut088 (1-Zone RGB+CCT)",
+    "productUrl": "https://miboxer.eu/product/fut088-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "fut089-w",
+    "sku": "FUT089-W",
+    "name": "FUT089-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "fut089 (8-Zone RGB+CCT)",
+    "productUrl": "https://miboxer.eu/product/fut089-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "fut092-b",
+    "sku": "FUT092-B",
+    "name": "FUT092-B",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "fut092 (4-Zone RGB+CCT)",
+    "productUrl": "https://miboxer.eu/product/fut092-b/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "fut092-w",
+    "sku": "FUT092-W",
+    "name": "FUT092-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "fut092 (4-Zone RGB+CCT)",
+    "productUrl": "https://miboxer.eu/product/fut092-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "fut100-w",
+    "sku": "FUT100-W",
+    "name": "FUT100-W",
+    "zonesLabel": "100-Zone",
+    "expectedProto": "fut100 (100-Zone RGB+CCT)",
+    "productUrl": "https://miboxer.eu/product/fut100-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "k0-b",
+    "sku": "K0-B",
+    "name": "K0-B",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "cct / fut007 / k-series",
+    "productUrl": "https://miboxer.eu/product/k0-b/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "k0-w",
+    "sku": "K0-W",
+    "name": "K0-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "cct / fut007 / k-series",
+    "productUrl": "https://miboxer.eu/product/k0-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "k0s-b",
+    "sku": "K0S-B",
+    "name": "K0S-B",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "cct / fut007 / k-series",
+    "productUrl": "https://miboxer.eu/product/k0s-b/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "k0s-w",
+    "sku": "K0S-W",
+    "name": "K0S-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "cct / fut007 / k-series",
+    "productUrl": "https://miboxer.eu/product/k0s-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "k1-b",
+    "sku": "K1-B",
+    "name": "K1-B",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "cct / fut007 / k-series",
+    "productUrl": "https://miboxer.eu/product/k1-b/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "k1-w",
+    "sku": "K1-W",
+    "name": "K1-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "cct / fut007 / k-series",
+    "productUrl": "https://miboxer.eu/product/k1-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "k2-b",
+    "sku": "K2-B",
+    "name": "K2-B",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "cct / fut007 / k-series",
+    "productUrl": "https://miboxer.eu/product/k2-b/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "k2-w",
+    "sku": "K2-W",
+    "name": "K2-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "cct / fut007 / k-series",
+    "productUrl": "https://miboxer.eu/product/k2-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "k3-b",
+    "sku": "K3-B",
+    "name": "K3-B",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "cct / fut007 / k-series",
+    "productUrl": "https://miboxer.eu/product/k3-b/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "k3-w",
+    "sku": "K3-W",
+    "name": "K3-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "cct / fut007 / k-series",
+    "productUrl": "https://miboxer.eu/product/k3-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "k3p-b",
+    "sku": "K3P-B",
+    "name": "K3P-B",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "cct / fut007 / k-series",
+    "productUrl": "https://miboxer.eu/product/k3p-b/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "k3p-w",
+    "sku": "K3P-W",
+    "name": "K3P-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "cct / fut007 / k-series",
+    "productUrl": "https://miboxer.eu/product/k3p-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "k4-b",
+    "sku": "K4-B",
+    "name": "K4-B",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "fut087 / dimmer",
+    "productUrl": "https://miboxer.eu/product/k4-b/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "k4-w",
+    "sku": "K4-W",
+    "name": "K4-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "fut087 / dimmer",
+    "productUrl": "https://miboxer.eu/product/k4-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "k5-b",
+    "sku": "K5-B",
+    "name": "K5-B",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "2.4GHz RF (verify decoded device_type)",
+    "productUrl": "https://miboxer.eu/product/k5-b/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "k6-b",
+    "sku": "K6-B",
+    "name": "K6-B",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "2.4GHz RF (verify decoded device_type)",
+    "productUrl": "https://miboxer.eu/product/k6-b/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "push1",
+    "sku": "PUSH1",
+    "name": "PUSH1",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "2.4GHz RF (verify decoded device_type)",
+    "productUrl": "https://miboxer.eu/product/push1/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "push1-3",
+    "sku": "PUSH1-3",
+    "name": "PUSH1-3",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "2.4GHz RF (verify decoded device_type)",
+    "productUrl": "https://miboxer.eu/product/push1-3/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "push2",
+    "sku": "PUSH2",
+    "name": "PUSH2",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "2.4GHz RF (verify decoded device_type)",
+    "productUrl": "https://miboxer.eu/product/push2/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "push2-3",
+    "sku": "PUSH2-3",
+    "name": "PUSH2-3",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "2.4GHz RF (verify decoded device_type)",
+    "productUrl": "https://miboxer.eu/product/push2-3/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "push3",
+    "sku": "PUSH3",
+    "name": "PUSH3",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "2.4GHz RF (verify decoded device_type)",
+    "productUrl": "https://miboxer.eu/product/push3/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "push3-2",
+    "sku": "PUSH3-2",
+    "name": "PUSH3-2",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "2.4GHz RF (verify decoded device_type)",
+    "productUrl": "https://miboxer.eu/product/push3-2/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "s1-w",
+    "sku": "S1-W",
+    "name": "S1-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "s1 / s2 rainbow-sunrise",
+    "productUrl": "https://miboxer.eu/product/s1-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "s2-w",
+    "sku": "S2-W",
+    "name": "S2-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "s1 / s2 rainbow-sunrise",
+    "productUrl": "https://miboxer.eu/product/s2-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "t1-w",
+    "sku": "T1-W",
+    "name": "T1-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "fut087 / dimmer",
+    "productUrl": "https://miboxer.eu/product/t1-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "t2-w",
+    "sku": "T2-W",
+    "name": "T2-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "cct / fut007 / k-series",
+    "productUrl": "https://miboxer.eu/product/t2-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "t3-w",
+    "sku": "T3-W",
+    "name": "T3-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "fut096 / rgbw (4-Zone RGBW)",
+    "productUrl": "https://miboxer.eu/product/t3-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "t4-w",
+    "sku": "T4-W",
+    "name": "T4-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "fut092 (4-Zone RGB+CCT)",
+    "productUrl": "https://miboxer.eu/product/t4-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "y1-b",
+    "sku": "Y1-B",
+    "name": "Y1-B",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "2.4GHz RF (verify decoded device_type)",
+    "productUrl": "https://miboxer.eu/product/y1-b/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "y1-w",
+    "sku": "Y1-W",
+    "name": "Y1-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "2.4GHz RF (verify decoded device_type)",
+    "productUrl": "https://miboxer.eu/product/y1-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "y2-b",
+    "sku": "Y2-B",
+    "name": "Y2-B",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "2.4GHz RF (verify decoded device_type)",
+    "productUrl": "https://miboxer.eu/product/y2-b/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "y2-w",
+    "sku": "Y2-W",
+    "name": "Y2-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "2.4GHz RF (verify decoded device_type)",
+    "productUrl": "https://miboxer.eu/product/y2-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "y3-b",
+    "sku": "Y3-B",
+    "name": "Y3-B",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "2.4GHz RF (verify decoded device_type)",
+    "productUrl": "https://miboxer.eu/product/y3-b/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  },
+  {
+    "id": "y3-w",
+    "sku": "Y3-W",
+    "name": "Y3-W",
+    "zonesLabel": "1-Zone / Master",
+    "expectedProto": "2.4GHz RF (verify decoded device_type)",
+    "productUrl": "https://miboxer.eu/product/y3-w/",
+    "imageUrl": "",
+    "remoteImageUrl": ""
+  }
+]

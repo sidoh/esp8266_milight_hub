@@ -44,6 +44,18 @@ enum MqttConnectionStatus : int {
   ConnectUnauthorized   = MQTT_CONNECT_UNAUTHORIZED
 };
 
+#ifdef ESP32
+class FastConnectWiFiClient : public WiFiClient {
+public:
+  int connect(IPAddress ip, uint16_t port) override {
+    return WiFiClient::connect(ip, port, 250);
+  }
+  int connect(const char *host, uint16_t port) override {
+    return WiFiClient::connect(host, port, 250);
+  }
+};
+#endif
+
 class MqttClient {
 public:
   using OnConnectFn = std::function<void()>;
@@ -65,12 +77,17 @@ public:
   String bindTopicString(const String& topicPattern, const BulbId& bulbId);
 
 private:
+#ifdef ESP32
+  FastConnectWiFiClient tcpClient;
+#else
   WiFiClient tcpClient;
+#endif
   PubSubClient mqttClient;
   MiLightClient*& milightClient;
   Settings& settings;
   char* domain;
   unsigned long lastConnectAttempt;
+  uint8_t failedConnectStreak = 0;
   OnConnectFn onConnectFn;
   bool connected;
 

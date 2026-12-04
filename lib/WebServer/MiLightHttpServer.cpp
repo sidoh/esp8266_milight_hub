@@ -1,8 +1,11 @@
+#include "MiBoxerCatalogAsset.h"
+#include "RemoteStudioAsset.h"
 #include <FS.h>
 #include <WiFiUdp.h>
 #include <IntParsing.h>
 #include <Settings.h>
 #include <MiLightHttpServer.h>
+#include <RemoteRegistry.h>
 #include <MiLightRadioConfig.h>
 #include <string.h>
 #include <TokenIterator.h>
@@ -27,6 +30,104 @@ void MiLightHttpServer::begin() {
   server
     .buildHandler("/")
     .onSimple(HTTP_GET, std::bind(&MiLightHttpServer::handleServe_P, this, index_html_gz, index_html_gz_len, "text/html"));
+
+  server
+    .buildHandler("/remotes-ui")
+    .onSimple(HTTP_GET, [this](const UrlTokenBindings*) { server.sendHeader("Location", "/#/remotes", true); server.send(302, "text/plain", ""); });
+
+  server
+    .buildHandler("/miboxer_catalog.js")
+    .onSimple(HTTP_GET, std::bind(&MiLightHttpServer::handleServe_P, this, miboxer_catalog_js_gz, miboxer_catalog_js_gz_len, "application/javascript"));
+
+  server
+    .buildHandler("/remote-studio.js")
+    .onSimple(HTTP_GET, [this](const UrlTokenBindings*) {
+      server.sendHeader("Access-Control-Allow-Origin", "*");
+      server.sendHeader("Cache-Control", "no-cache");
+      this->handleServe_P(remote_studio_js_gz, remote_studio_js_gz_len, "application/javascript");
+    });
+
+  server
+    .buildHandler("/api/remotes/download")
+    .onSimple(HTTP_POST, [this](const UrlTokenBindings*) {
+      String fn = server.arg("filename");
+      if (fn.length() == 0) fn = "stencil_1to1.svg";
+      String cleanFn = "";
+      for (size_t i = 0; i < fn.length() && cleanFn.length() < 64; i++) {
+        char c = fn.charAt(i);
+        if (isalnum(c) || c == '.' || c == '_' || c == '-') cleanFn += c;
+        else cleanFn += '_';
+      }
+      String content = server.arg("content");
+      server.sendHeader("Access-Control-Allow-Origin", "*");
+      server.sendHeader("Content-Disposition", String("attachment; filename=\"") + cleanFn + "\"");
+      server.sendHeader("Cache-Control", "no-store");
+      server.sendHeader("Connection", "close");
+      server.send(200, "application/octet-stream", content);
+    });
+
+  server
+    .buildHandler("/api/remotes/lock")
+    .onSimple(HTTP_POST, [this](const UrlTokenBindings*) {
+      StaticJsonDocument<256> doc;
+      deserializeJson(doc, server.arg("plain"));
+      uint16_t devId = doc["device_id"] | 0;
+      bool lockNow = doc["locked"] | true;
+      if (devId != 0) {
+        RemoteRegistry::instance().setRemoteLockState(devId, lockNow);
+      }
+      server.sendHeader("Access-Control-Allow-Origin", "*");
+      server.send(200, "application/json", "{\"ok\":true}");
+    });
+
+  server
+    .buildHandler("/api/remotes")
+    .on(HTTP_GET, std::bind(&MiLightHttpServer::handleListRemotes, this, _1))
+    .on(HTTP_POST, std::bind(&MiLightHttpServer::handleUpsertRemote, this, _1));
+
+  server
+    .buildHandler("/api/remotes/delete")
+    .on(HTTP_POST, std::bind(&MiLightHttpServer::handleDeleteRemote, this, _1));
+
+  server
+    .buildHandler("/api/remotes/last_seen")
+    .on(HTTP_GET, std::bind(&MiLightHttpServer::handleLastSeenRemote, this, _1));
+
+  server
+    .buildHandler("/api/remotes/virtual_send")
+    .on(HTTP_POST, std::bind(&MiLightHttpServer::handleVirtualRemoteSend, this, _1));
+
+  server
+    .buildHandler("/api/remotes/studio_meta")
+    .on(HTTP_GET, std::bind(&MiLightHttpServer::handleStudioMetaGet, this, _1))
+    .on(HTTP_POST, std::bind(&MiLightHttpServer::handleStudioMetaPost, this, _1))
+    .onSimple(HTTP_OPTIONS, [this](const UrlTokenBindings*) {
+      server.sendHeader("Access-Control-Allow-Origin", "*");
+      server.sendHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+      server.sendHeader("Access-Control-Allow-Headers", "Content-Type");
+      server.send(204, "text/plain", "");
+    });
+
+  server
+    .buildHandler("/api/remotes/custom_models")
+    .on(HTTP_GET, std::bind(&MiLightHttpServer::handleCustomModelsGet, this, _1))
+    .on(HTTP_POST, std::bind(&MiLightHttpServer::handleCustomModelsPost, this, _1))
+    .onSimple(HTTP_OPTIONS, [this](const UrlTokenBindings*) {
+      server.sendHeader("Access-Control-Allow-Origin", "*");
+      server.sendHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+      server.sendHeader("Access-Control-Allow-Headers", "Content-Type");
+      server.send(204, "text/plain", "");
+    });
+
+  server
+    .buildHandler("/api/remotes/custom_models/delete")
+    .on(HTTP_POST, std::bind(&MiLightHttpServer::handleCustomModelsDelete, this, _1))
+    .onSimple(HTTP_OPTIONS, [this](const UrlTokenBindings*) {
+      server.sendHeader("Access-Control-Allow-Origin", "*");
+      server.sendHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+      server.sendHeader("Access-Control-Allow-Headers", "Content-Type");
+      server.send(204, "text/plain", "");
+    });
 
   server
     .buildHandler(bundle_css_filename)
@@ -332,7 +433,12 @@ void MiLightHttpServer::handleFirmwareUpload() {
   HTTPUpload &upload = server.upload();
   if (upload.status == UPLOAD_FILE_START) {
     Serial.printf("Update: %s\n", upload.filename.c_str());
-    if (!Update.begin(UPDATE_SIZE_UNKNOWN)) { // start with max available size
+    #ifdef ESP32
+      extern volatile bool g_pauseCore0Radio;
+      g_pauseCore0Radio = true;
+      delay(25);
+#endif
+      if (!Update.begin(UPDATE_SIZE_UNKNOWN)) { // start with max available size
       Update.printError(Serial);
     }
   } else if (upload.status == UPLOAD_FILE_WRITE) {
@@ -658,31 +764,50 @@ void MiLightHttpServer::handleWsEvent(uint8_t num, WStype_t type, uint8_t *paylo
 }
 
 void MiLightHttpServer::handlePacketSent(uint8_t *packet, const MiLightRemoteConfig& config, const BulbId& bulbId, const JsonObject& result) {
-  if (numWsClients > 0) {
-    DynamicJsonDocument output(1024);
+  if (wsServer.connectedClients() > 0 || numWsClients > 0) {
+    // If this packet was sent on a ZoneBridge virtual target (e.g. virtual RGBW),
+    // map the WebSocket state broadcast back to the user's visible source zone (e.g. 0x125C fut089 grp 7)!
+    BulbId effectiveBulbId = bulbId;
+    for (size_t i = 0; i < settings.zoneBridges.size(); i++) {
+      const ZoneBridgeConfig& zb = settings.zoneBridges[i];
+      if (zb.targetDeviceId == bulbId.deviceId &&
+          zb.targetType == bulbId.deviceType &&
+          zb.targetGroup == bulbId.groupId) {
+        effectiveBulbId = BulbId(zb.sourceDeviceId, zb.sourceGroup, zb.sourceType);
+        break;
+      }
+    }
+
+    DynamicJsonDocument output(4096);
 
     output[F("t")] = F("packet");
-    output[F("u")].set(result);
+    JsonObject uObj = output.createNestedObject(F("u"));
+    for (JsonPair kv : result) {
+      if (strcmp(kv.key().c_str(), "v2_dec") != 0) {
+        uObj[kv.key()] = kv.value();
+      }
+    }
 
     JsonObject device = output.createNestedObject(F("d"));
-    device[F("di")] = bulbId.deviceId;
-    device[F("gi")] = bulbId.groupId;
-    device[F("rt")] = MiLightRemoteTypeHelpers::remoteTypeToString(bulbId.deviceType);
+    device[F("di")] = effectiveBulbId.deviceId;
+    device[F("gi")] = effectiveBulbId.groupId;
+    device[F("rt")] = MiLightRemoteTypeHelpers::remoteTypeToString(effectiveBulbId.deviceType);
 
     JsonArray responsePacket = output.createNestedArray(F("p"));
     for (size_t i = 0; i < config.packetFormatter->getPacketLength(); ++i) {
       responsePacket.add(packet[i]);
     }
 
-    const GroupState* bulbState = this->stateStore->get(bulbId);
+    const GroupState* bulbState = this->stateStore->get(effectiveBulbId);
     if (bulbState != nullptr) {
       JsonObject state = output.createNestedObject(F("s"));
-      bulbState->applyState(state, bulbId, NORMALIZED_GROUP_STATE_FIELDS);
+      bulbState->applyState(state, effectiveBulbId, NORMALIZED_GROUP_STATE_FIELDS);
     }
 
-    char responseBuffer[300];
-    serializeJson(output, responseBuffer);
-    wsServer.broadcastTXT(reinterpret_cast<uint8_t*>(responseBuffer));
+    String serialized;
+    serialized.reserve(384);
+    serializeJson(output, serialized);
+    wsServer.broadcastTXT(serialized);
   }
 }
 
@@ -690,8 +815,9 @@ void MiLightHttpServer::handleServe_P(const char* data, size_t length, const cha
   const size_t CHUNK_SIZE = 4096; 
 
   server.setContentLength(CONTENT_LENGTH_UNKNOWN);
+  server.sendHeader("Access-Control-Allow-Origin", "*");
   server.sendHeader("Content-Encoding", "gzip");
-  server.sendHeader("Cache-Control", "public, max-age=31536000");
+  server.sendHeader("Cache-Control", "no-cache");
   server.send(200, contentType);
 
   WiFiClient client = server.client();
@@ -1009,54 +1135,59 @@ void MiLightHttpServer::handleCreateBackup(RequestContext &request) {
 
 
 void MiLightHttpServer::handleListGroups() {
+  // ESP32_ATOMIC_LIST_GROUPS: avoid lwIP RST from server.client().stop() on chunked sockets
   this->stateStore->flush();
-
-  server.setContentLength(CONTENT_LENGTH_UNKNOWN);
-  server.send(200, "application/json");
-
-  StaticJsonDocument<1024> stateBuffer;
-  WiFiClient client = server.client();
-
-  // open array
-  server.sendContent("[");
-
-  bool firstGroup = true;
+#ifdef ESP32
+  DynamicJsonDocument outDoc(16384);
+  JsonArray arr = outDoc.to<JsonArray>();
   for (auto & group : settings.groupIdAliases) {
-    stateBuffer.clear();
-
-    JsonObject device = stateBuffer.createNestedObject(F("device"));
-
+    JsonObject item = arr.createNestedObject();
+    JsonObject device = item.createNestedObject(F("device"));
     device[F("alias")] = group.first;
     device[F("id")] = group.second.id;
     device[F("device_id")] = group.second.bulbId.deviceId;
     device[F("group_id")] = group.second.bulbId.groupId;
     device[F("device_type")] = MiLightRemoteTypeHelpers::remoteTypeToString(group.second.bulbId.deviceType);
-    
     GroupState* state = this->stateStore->get(group.second.bulbId);
-    JsonObject outputState = stateBuffer.createNestedObject(F("state"));
-
+    JsonObject outputState = item.createNestedObject(F("state"));
     if (state != nullptr) {
       state->applyState(outputState, group.second.bulbId, NORMALIZED_GROUP_STATE_FIELDS);
     }
-
-    client.printf("%zx\r\n", measureJson(stateBuffer)+(firstGroup ? 0 : 1));
-
-    if (!firstGroup) {
-      client.print(',');
+  }
+  String body;
+  serializeJson(arr, body);
+  server.send(200, "application/json", body);
+  return;
+#else
+  server.setContentLength(CONTENT_LENGTH_UNKNOWN);
+  server.send(200, "application/json");
+  StaticJsonDocument<1024> stateBuffer;
+  WiFiClient client = server.client();
+  server.sendContent("[");
+  bool firstGroup = true;
+  for (auto & group : settings.groupIdAliases) {
+    stateBuffer.clear();
+    JsonObject device = stateBuffer.createNestedObject(F("device"));
+    device[F("alias")] = group.first;
+    device[F("id")] = group.second.id;
+    device[F("device_id")] = group.second.bulbId.deviceId;
+    device[F("group_id")] = group.second.bulbId.groupId;
+    device[F("device_type")] = MiLightRemoteTypeHelpers::remoteTypeToString(group.second.bulbId.deviceType);
+    GroupState* state = this->stateStore->get(group.second.bulbId);
+    JsonObject outputState = stateBuffer.createNestedObject(F("state"));
+    if (state != nullptr) {
+      state->applyState(outputState, group.second.bulbId, NORMALIZED_GROUP_STATE_FIELDS);
     }
+    client.printf("%zx\r\n", measureJson(stateBuffer)+(firstGroup ? 0 : 1));
+    if (!firstGroup) client.print(',');
     serializeJson(stateBuffer, client);
     client.printf_P(PSTR("\r\n"));
-
     firstGroup = false;
     yield();
   }
-
-  // close array
   server.sendContent("]");
-
-  // stop chunked streaming
   server.sendContent("");
-  server.client().stop();
+#endif
 }
 
 void MiLightHttpServer::handleBatchUpdateGroups(RequestContext& request) {
@@ -1089,4 +1220,422 @@ void MiLightHttpServer::handleBatchUpdateGroups(RequestContext& request) {
   }
 
   request.response.json[F("success")] = true;
+}
+
+static const char* STUDIO_META_FILE = "/studio_meta.json";
+static const char* CUSTOM_MODELS_FILE = "/custom_models.json";
+
+static void loadCustomModelsDoc(DynamicJsonDocument& cmDoc) {
+  cmDoc.to<JsonArray>();
+  if (ProjectFS.exists(CUSTOM_MODELS_FILE)) {
+    File f = ProjectFS.open(CUSTOM_MODELS_FILE, "r");
+    if (f) {
+      DeserializationError err = deserializeJson(cmDoc, f);
+      f.close();
+      if (err || !cmDoc.is<JsonArray>()) {
+        cmDoc.clear();
+        cmDoc.to<JsonArray>();
+      }
+    }
+  }
+}
+
+static bool saveCustomModelsDoc(const DynamicJsonDocument& cmDoc) {
+  File f = ProjectFS.open(CUSTOM_MODELS_FILE, "w");
+  if (!f) return false;
+  serializeJson(cmDoc, f);
+  f.close();
+  return true;
+}
+
+static String normalizeHexKey(uint16_t devId, const char* rawHex = nullptr) {
+  if (devId > 0) {
+    char buf[10];
+    snprintf(buf, sizeof(buf), "0x%04X", devId);
+    return String(buf);
+  }
+  if (rawHex && rawHex[0]) {
+    uint32_t parsed = strtoul(rawHex, nullptr, 16);
+    if (parsed > 0 && parsed <= 0xFFFF) {
+      char buf[10];
+      snprintf(buf, sizeof(buf), "0x%04X", (uint16_t)parsed);
+      return String(buf);
+    }
+  }
+  return String("");
+}
+
+static void loadStudioMetaDoc(DynamicJsonDocument& metaDoc) {
+  metaDoc.to<JsonObject>();
+  if (ProjectFS.exists(STUDIO_META_FILE)) {
+    File f = ProjectFS.open(STUDIO_META_FILE, "r");
+    if (f) {
+      DeserializationError err = deserializeJson(metaDoc, f);
+      f.close();
+      if (err || !metaDoc.is<JsonObject>()) {
+        metaDoc.clear();
+        metaDoc.to<JsonObject>();
+      }
+    }
+  }
+}
+
+static bool saveStudioMetaDoc(const DynamicJsonDocument& metaDoc) {
+  File f = ProjectFS.open(STUDIO_META_FILE, "w");
+  if (!f) return false;
+  serializeJson(metaDoc, f);
+  f.close();
+  return true;
+}
+
+void MiLightHttpServer::handleListRemotes(RequestContext& request) {
+#ifdef ESP32
+  const size_t cap = std::max<size_t>(16384, RemoteRegistry::instance().remotes.size() * 1536 + 2048);
+#else
+  const size_t cap = 6144;
+#endif
+  DynamicJsonDocument doc(cap);
+  JsonArray arr = doc.to<JsonArray>();
+  RemoteRegistry::instance().serializeRemotes(arr);
+  String out;
+  out.reserve(RemoteRegistry::instance().remotes.size() * 900 + 64);
+  serializeJson(doc, out);
+  server.sendHeader("Access-Control-Allow-Origin", "*");
+  server.sendHeader("Cache-Control", "no-store");
+  server.sendHeader("Connection", "close");
+  server.send(200, APPLICATION_JSON, out.c_str());
+}
+
+void MiLightHttpServer::handleUpsertRemote(RequestContext& request) {
+  JsonObject body = request.getJsonBody().as<JsonObject>();
+  uint16_t devId = body["device_id"] | (body["id"] | 0);
+  if (devId == 0) {
+    const char* hxStr = body["hex_id"] | (body["hex"] | "");
+    if (hxStr && hxStr[0]) {
+      devId = (uint16_t)strtoul(hxStr, nullptr, 16);
+      if (devId > 0) body["device_id"] = devId;
+    }
+  }
+
+  RegisteredRemote item;
+  const RegisteredRemote* existing = nullptr;
+  for (const auto& r : RemoteRegistry::instance().remotes) {
+    if (r.deviceId == devId) { existing = &r; break; }
+  }
+  if (existing != nullptr) {
+    item = *existing; // Preserve existing gestures & touch_zones if caller only updates name/model!
+  }
+  RemoteRegistry::parseRemoteFromJson(body, item);
+  if (item.deviceId == 0 && devId > 0) item.deviceId = devId;
+
+  bool ok = RemoteRegistry::instance().upsert(item);
+
+  // Persist optional studio metadata (facia & calibration) alongside remote upsert
+  if (ok && (body.containsKey("facia") || body.containsKey("calibration"))) {
+    String hx = normalizeHexKey(item.deviceId);
+    if (hx.length() > 0) {
+      DynamicJsonDocument metaDoc(4096);
+      loadStudioMetaDoc(metaDoc);
+      JsonObject metaRoot = metaDoc.as<JsonObject>();
+      JsonObject entry = metaRoot.containsKey(hx) ? metaRoot[hx].as<JsonObject>() : metaRoot.createNestedObject(hx);
+      if (body.containsKey("facia")) {
+        if (body["facia"].isNull()) entry.remove("facia");
+        else entry["facia"] = body["facia"];
+      }
+      if (body.containsKey("calibration")) {
+        if (body["calibration"].isNull()) entry.remove("calibration");
+        else entry["calibration"] = body["calibration"];
+      }
+      saveStudioMetaDoc(metaDoc);
+    }
+  }
+
+  server.sendHeader("Access-Control-Allow-Origin", "*");
+  server.send(ok ? 200 : 400, APPLICATION_JSON, ok ? "{\"success\":true}" : "{\"success\":false}");
+}
+
+void MiLightHttpServer::handleDeleteRemote(RequestContext& request) {
+  JsonObject body = request.getJsonBody().as<JsonObject>();
+  uint16_t devId = body["device_id"] | 0;
+  if (devId == 0) {
+    const char* hxStr = body["hex_id"] | (body["hex"] | "");
+    if (hxStr && hxStr[0]) devId = (uint16_t)strtoul(hxStr, nullptr, 16);
+  }
+  bool ok = RemoteRegistry::instance().remove(devId);
+  if (devId > 0) {
+    String hx = normalizeHexKey(devId);
+    DynamicJsonDocument metaDoc(4096);
+    loadStudioMetaDoc(metaDoc);
+    JsonObject metaRoot = metaDoc.as<JsonObject>();
+    if (metaRoot.containsKey(hx)) {
+      metaRoot.remove(hx);
+      saveStudioMetaDoc(metaDoc);
+    }
+  }
+  server.sendHeader("Access-Control-Allow-Origin", "*");
+  server.send(200, APPLICATION_JSON, ok ? "{\"success\":true}" : "{\"success\":false}");
+}
+
+void MiLightHttpServer::handleStudioMetaGet(RequestContext& request) {
+  DynamicJsonDocument metaDoc(4096);
+  loadStudioMetaDoc(metaDoc);
+  String out;
+  serializeJson(metaDoc, out);
+  request.response.setCode(200);
+  server.sendHeader("Access-Control-Allow-Origin", "*");
+  server.send(200, APPLICATION_JSON, out.c_str());
+}
+
+
+static String normalizeShellBase(const String& modelId) {
+  if (modelId.endsWith("-B") && modelId.length() > 2) {
+    return modelId.substring(0, modelId.length() - 2);
+  }
+  return modelId;
+}
+
+static bool areShellsCompatibleServer(const String& customVisualModel, const DynamicJsonDocument& cmDoc, uint16_t physDevId) {
+  if (physDevId == 0) return true;
+  String reqBase = "";
+  if (customVisualModel == "CUST_B8_3D_ESTATE") reqBase = "B8";
+  else if (customVisualModel == "CUST_B0_3D_SUITE") reqBase = "B0";
+  else if (customVisualModel == "CUST_B4_3D_HYBRID") reqBase = "B4";
+  if (reqBase.length() == 0 && cmDoc.is<JsonArray>()) {
+    for (JsonObjectConst cm : cmDoc.as<JsonArrayConst>()) {
+      if (String(cm["id"] | "") == customVisualModel) {
+        reqBase = String(cm["base_model"] | "");
+        break;
+      }
+    }
+  }
+  if (reqBase.length() == 0) return true;
+  for (const auto& r : RemoteRegistry::instance().remotes) {
+    if (r.deviceId == physDevId) {
+      if (r.visualModel.startsWith("CUST_")) return false;
+      return normalizeShellBase(reqBase) == normalizeShellBase(r.visualModel);
+    }
+  }
+  return true;
+}
+
+void MiLightHttpServer::handleStudioMetaPost(RequestContext& request) {
+  JsonVariant bodyVar = request.getJsonBody();
+  DynamicJsonDocument metaDoc(4096);
+  loadStudioMetaDoc(metaDoc);
+  JsonObject metaRoot = metaDoc.as<JsonObject>();
+
+  if (bodyVar.is<JsonObject>()) {
+    JsonObject body = bodyVar.as<JsonObject>();
+    const char* singleHex = body["hex_id"] | (body["hex"] | "");
+    uint16_t devId = body["device_id"] | 0;
+    if ((singleHex && singleHex[0]) || devId > 0) {
+      String hx = normalizeHexKey(devId, singleHex);
+      if (hx.length() > 0) {
+        JsonObject entry = metaRoot.containsKey(hx) ? metaRoot[hx].as<JsonObject>() : metaRoot.createNestedObject(hx);
+        if (body.containsKey("facia")) {
+          if (body["facia"].isNull()) entry.remove("facia");
+          else entry["facia"] = body["facia"];
+        }
+        if (body.containsKey("calibration")) {
+          if (body["calibration"].isNull()) entry.remove("calibration");
+          else entry["calibration"] = body["calibration"];
+        }
+    if (body.containsKey("linked_device_id")) {
+      uint16_t linkId = body["linked_device_id"] | 0;
+      if (linkId == 0 || body["linked_device_id"].isNull()) {
+        entry.remove("linked_device_id");
+        entry.remove("linked_hex_id");
+      } else {
+        String cVis = "";
+        for (const auto& r : RemoteRegistry::instance().remotes) {
+          if (r.deviceId == devId || normalizeHexKey(r.deviceId, "") == hx) { cVis = r.visualModel; break; }
+        }
+        DynamicJsonDocument cmCheck(4096);
+        loadCustomModelsDoc(cmCheck);
+        if (!areShellsCompatibleServer(cVis, cmCheck, linkId)) {
+          server.sendHeader("Access-Control-Allow-Origin", "*");
+          server.send(400, APPLICATION_JSON, R"({"success":false,"error":"Incompatible physical remote shell for this custom stencil"})");
+          return;
+        }
+        entry["linked_device_id"] = linkId;
+        entry["linked_hex_id"] = String(body["linked_hex_id"] | "");
+      }
+    }
+      }
+    } else {
+      // Bulk map merge: { "0x4542": { "facia": ..., "calibration": ... } }
+      for (JsonPair kv : body) {
+        String hx = normalizeHexKey(0, kv.key().c_str());
+        if (hx.length() > 0 && kv.value().is<JsonObject>()) {
+          JsonObject src = kv.value().as<JsonObject>();
+          JsonObject entry = metaRoot.containsKey(hx) ? metaRoot[hx].as<JsonObject>() : metaRoot.createNestedObject(hx);
+          if (src.containsKey("facia")) {
+            if (src["facia"].isNull()) entry.remove("facia");
+            else entry["facia"] = src["facia"];
+          }
+          if (src.containsKey("calibration")) {
+            if (src["calibration"].isNull()) entry.remove("calibration");
+            else entry["calibration"] = src["calibration"];
+          }
+        }
+      }
+    }
+  }
+  bool ok = saveStudioMetaDoc(metaDoc);
+  server.sendHeader("Access-Control-Allow-Origin", "*");
+  server.send(ok ? 200 : 500, APPLICATION_JSON, ok ? "{\"success\":true}" : "{\"success\":false}");
+}
+
+void MiLightHttpServer::handleCustomModelsGet(RequestContext& request) {
+  DynamicJsonDocument cmDoc(4096);
+  loadCustomModelsDoc(cmDoc);
+  String out;
+  serializeJson(cmDoc, out);
+  request.response.setCode(200);
+  server.sendHeader("Access-Control-Allow-Origin", "*");
+  server.send(200, APPLICATION_JSON, out.c_str());
+}
+
+void MiLightHttpServer::handleCustomModelsPost(RequestContext& request) {
+  JsonObject body = request.getJsonBody().as<JsonObject>();
+  String id = String(body["id"] | "");
+  String baseModel = String(body["base_model"] | (body["baseModel"] | ""));
+  if (id.length() == 0 || baseModel.length() == 0 || !id.startsWith("CUST_")) {
+    server.sendHeader("Access-Control-Allow-Origin", "*");
+    server.send(400, APPLICATION_JSON, "{\"success\":false,\"error\":\"Custom model id must start with CUST_ and specify base_model\"}");
+    return;
+  }
+
+  DynamicJsonDocument cmDoc(4096);
+  loadCustomModelsDoc(cmDoc);
+  JsonArray arr = cmDoc.as<JsonArray>();
+
+  bool updated = false;
+  for (JsonObject item : arr) {
+    if (String(item["id"] | "") == id) {
+      item["name"] = body["name"] | id;
+      item["base_model"] = baseModel;
+      item["stencil_mode"] = body["stencil_mode"] | "full_panel";
+      if (body.containsKey("facia")) item["facia"] = body["facia"];
+      if (body.containsKey("touch_zones")) item["touch_zones"] = body["touch_zones"];
+      updated = true;
+      break;
+    }
+  }
+
+  if (!updated) {
+    JsonObject created = arr.createNestedObject();
+    created["id"] = id;
+    created["name"] = body["name"] | id;
+    created["base_model"] = baseModel;
+    created["stencil_mode"] = body["stencil_mode"] | "full_panel";
+    if (body.containsKey("facia")) created["facia"] = body["facia"];
+    if (body.containsKey("touch_zones")) created["touch_zones"] = body["touch_zones"];
+  }
+
+  bool ok = saveCustomModelsDoc(cmDoc);
+  server.sendHeader("Access-Control-Allow-Origin", "*");
+  server.send(ok ? 200 : 500, APPLICATION_JSON, ok ? "{\"success\":true}" : "{\"success\":false}");
+}
+
+void MiLightHttpServer::handleCustomModelsDelete(RequestContext& request) {
+  JsonObject body = request.getJsonBody().as<JsonObject>();
+  String id = String(body["id"] | "");
+  if (id.length() == 0 || !id.startsWith("CUST_")) {
+    server.sendHeader("Access-Control-Allow-Origin", "*");
+    server.send(400, APPLICATION_JSON, "{\"success\":false,\"error\":\"Default factory models are read-only\"}");
+    return;
+  }
+
+  DynamicJsonDocument cmDoc(4096);
+  loadCustomModelsDoc(cmDoc);
+  JsonArray arr = cmDoc.as<JsonArray>();
+
+  String fallbackBase = "B8";
+  bool removed = false;
+  for (size_t i = 0; i < arr.size(); i++) {
+    JsonObject item = arr[i].as<JsonObject>();
+    if (String(item["id"] | "") == id) {
+      fallbackBase = String(item["base_model"] | "B8");
+      arr.remove(i);
+      removed = true;
+      break;
+    }
+  }
+
+  if (removed) {
+    saveCustomModelsDoc(cmDoc);
+    // Safe Fallback: Revert any bound RegisteredRemote using this custom model back to its factory base_model!
+    bool regChanged = false;
+    for (auto& rem : RemoteRegistry::instance().remotes) {
+      if (rem.visualModel == id) {
+        rem.visualModel = fallbackBase;
+        regChanged = true;
+      }
+    }
+    if (regChanged) {
+      RemoteRegistry::instance().save();
+      RemoteRegistry::instance().publishDiscovery();
+    }
+  }
+
+  server.sendHeader("Access-Control-Allow-Origin", "*");
+  server.send(200, APPLICATION_JSON, removed ? "{\"success\":true}" : "{\"success\":false}");
+}
+
+void MiLightHttpServer::handleLastSeenRemote(RequestContext& request) {
+  StaticJsonDocument<2560> doc;
+  JsonObject obj = doc.to<JsonObject>();
+  RemoteRegistry::instance().serializeLastSeen(obj);
+  String out;
+  out.reserve(1024);
+  serializeJson(doc, out);
+  server.sendHeader("Access-Control-Allow-Origin", "*");
+  server.sendHeader("Cache-Control", "no-store");
+  server.sendHeader("Connection", "close");
+  server.send(200, APPLICATION_JSON, out.c_str());
+}
+
+void MiLightHttpServer::handleVirtualRemoteSend(RequestContext& request) {
+  JsonObject body = request.getJsonBody().as<JsonObject>();
+
+  uint16_t devId = 0x125C;
+  if (body.containsKey("device_id") && !body["device_id"].isNull()) {
+    if (body["device_id"].is<const char*>()) {
+      const char* s = body["device_id"];
+      devId = static_cast<uint16_t>(strtoul(s, nullptr, (strncmp(s, "0x", 2) == 0 || strncmp(s, "0X", 2) == 0) ? 16 : 10));
+    } else {
+      devId = body["device_id"].as<uint16_t>();
+    }
+  } else if (body.containsKey("hex") || body.containsKey("hex_id")) {
+    const char* hexStr = body["hex"] | (body["hex_id"] | "");
+    if (hexStr && hexStr[0] != '\0') {
+      devId = static_cast<uint16_t>(strtoul(hexStr, nullptr, 16));
+    }
+  }
+
+  String rType = "";
+  if (body.containsKey("remote_type")) rType = body["remote_type"].as<String>();
+  else if (body.containsKey("protocol")) rType = body["protocol"].as<String>();
+  else if (body.containsKey("type")) rType = body["type"].as<String>();
+
+  if (rType.length() == 0) {
+    const RegisteredRemote* reg = RemoteRegistry::instance().find(devId);
+    rType = (reg != nullptr && reg->remoteType.length() > 0) ? reg->remoteType : String("fut089");
+  }
+
+  uint8_t grp = 1;
+  if (body.containsKey("group_id") && !body["group_id"].isNull()) {
+    grp = body["group_id"].as<uint8_t>();
+  } else if (body.containsKey("zone") && !body["zone"].isNull()) {
+    grp = body["zone"].as<uint8_t>();
+  }
+
+  String action = body["action"] | (body["command"] | "on");
+  int32_t val = body["value"] | (body["arg"] | 0);
+
+  RemoteRegistry::instance().virtualSend(devId, rType, grp, action, val);
+  server.sendHeader("Access-Control-Allow-Origin", "*");
+  server.sendHeader("Connection", "close");
+  server.send(200, APPLICATION_JSON, "{\"success\":true}");
 }

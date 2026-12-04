@@ -23,7 +23,7 @@ extern "C" {
 #endif
 
 String AboutHelper::generateAboutString(bool abbreviated) {
-  DynamicJsonDocument buffer(1024);
+  DynamicJsonDocument buffer(4096);
 
   generateAboutObject(buffer, abbreviated);
 

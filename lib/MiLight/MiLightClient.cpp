@@ -78,10 +78,22 @@ MiLightClient::MiLightClient(
   , packetSender(packetSender)
   , transitions(transitions)
   , repeatsOverride(0)
+  , internalOriginFlag(false)
+  , bypassBridgeFlag(false)
+  , inMasterFanoutFlag(false)
+  , requestedRemote(nullptr)
+  , requestedDeviceId(0)
+  , requestedGroupId(0)
+  , activeBridge(nullptr)
+  , newPacketsEnqueuedAccum(0)
 { }
 
 void MiLightClient::setHeld(bool held) {
   currentRemote->packetFormatter->setHeld(held);
+}
+
+void MiLightClient::setBypassBridge(bool bypass) {
+  this->bypassBridgeFlag = bypass;
 }
 
 void MiLightClient::prepare(
@@ -89,6 +101,25 @@ void MiLightClient::prepare(
   const uint16_t deviceId,
   const uint8_t groupId
 ) {
+  this->requestedRemote = config;
+  this->requestedDeviceId = deviceId;
+  this->requestedGroupId = groupId;
+  this->activeBridge = nullptr;
+
+  if (!this->bypassBridgeFlag && config != nullptr && groupId > 0) {
+    const ZoneBridgeConfig* bridge = settings.findZoneBridge(deviceId, config->type, groupId);
+    if (bridge != nullptr) {
+      const MiLightRemoteConfig* targetCfg = MiLightRemoteConfig::fromType(bridge->targetType);
+      if (targetCfg != nullptr) {
+        this->activeBridge = bridge;
+        this->currentRemote = targetCfg;
+        this->currentRemote->packetFormatter->prepare(bridge->targetDeviceId, bridge->targetGroup);
+        this->currentState = stateStore->get(deviceId, groupId, config->type);
+        return;
+      }
+    }
+  }
+
   this->currentRemote = config;
 
   if (deviceId >= 0 && groupId >= 0) {
@@ -189,6 +220,12 @@ void MiLightClient::updateSaturation(const uint8_t value) {
 #ifdef DEBUG_CLIENT_COMMANDS
   Serial.printf_P(PSTR("MiLightClient::updateSaturation: Saturation %d\n"), value);
 #endif
+  if (activeBridge != nullptr && (activeBridge->targetType == REMOTE_TYPE_RGBW || activeBridge->targetType == REMOTE_TYPE_FUT020)) {
+    if (value < 18) {
+      this->updateColorWhite();
+    }
+    return;
+  }
   currentRemote->packetFormatter->updateSaturation(value);
   flushPacket();
 }
@@ -242,17 +279,23 @@ void MiLightClient::decreaseBrightness() {
 }
 
 void MiLightClient::increaseTemperature() {
-#ifdef DEBUG_CLIENT_COMMANDS
-  Serial.println(F("MiLightClient::increaseTemperature: Increase temperature"));
-#endif
+  if (activeBridge != nullptr && (!MiLightRemoteTypeHelpers::supportsColorTemp(activeBridge->targetType) || activeBridge->whiteMode == "pure_white_v2")) {
+    if (activeBridge->whiteMode != "ignore_cct") {
+      this->updateColorWhite();
+    }
+    return;
+  }
   currentRemote->packetFormatter->increaseTemperature();
   flushPacket();
 }
 
 void MiLightClient::decreaseTemperature() {
-#ifdef DEBUG_CLIENT_COMMANDS
-  Serial.println(F("MiLightClient::decreaseTemperature: Decrease temperature"));
-#endif
+  if (activeBridge != nullptr && (!MiLightRemoteTypeHelpers::supportsColorTemp(activeBridge->targetType) || activeBridge->whiteMode == "pure_white_v2")) {
+    if (activeBridge->whiteMode != "ignore_cct") {
+      this->updateColorWhite();
+    }
+    return;
+  }
   currentRemote->packetFormatter->decreaseTemperature();
   flushPacket();
 }
@@ -261,6 +304,12 @@ void MiLightClient::updateTemperature(const uint8_t temperature) {
 #ifdef DEBUG_CLIENT_COMMANDS
   Serial.printf_P(PSTR("MiLightClient::updateTemperature: Set temperature to %d\n"), temperature);
 #endif
+  if (activeBridge != nullptr && (!MiLightRemoteTypeHelpers::supportsColorTemp(activeBridge->targetType) || activeBridge->whiteMode == "pure_white_v2")) {
+    if (activeBridge->whiteMode != "ignore_cct") {
+      this->updateColorWhite();
+    }
+    return;
+  }
   currentRemote->packetFormatter->updateTemperature(temperature);
   flushPacket();
 }
@@ -302,6 +351,12 @@ void MiLightClient::updateColor(JsonVariant json) {
 }
 
 void MiLightClient::update(JsonObject request) {
+  const bool reqBypass = request.containsKey("bypass_bridge") && request["bypass_bridge"].as<bool>();
+  if (reqBypass && this->requestedRemote != nullptr) {
+    this->bypassBridgeFlag = true;
+    this->prepare(this->requestedRemote, this->requestedDeviceId, this->requestedGroupId);
+  }
+
   if (this->updateBeginHandler) {
     this->updateBeginHandler();
   }
@@ -338,7 +393,7 @@ void MiLightClient::update(JsonObject request) {
     // If the user wants to transition brightness, they can just specify a brightness in
     // the same command.  This avoids the need to make arbitrary calls on what the
     // behavior should be.
-    else if (!currentState->isSetState() || !currentState->isOn()) {
+    else if (currentState == nullptr || !currentState->isSetState() || !currentState->isOn()) {
       // If a brightness is defined, we'll want to transition to that.  Status
       // transitions only ramp up/down to the max/min.  Otherwise, just turn the bulb on
       // and let field transitions handle the rest.
@@ -370,7 +425,7 @@ void MiLightClient::update(JsonObject request) {
 
           if (   !GroupStateFieldHelpers::isBrightnessField(field)  // If field isn't brightness
                || parsedStatus == STATUS_UNDEFINED                  // or if there was not a status field
-               || currentState->isOn()                              // or if bulb was already on
+               || (currentState != nullptr && currentState->isOn()) // or if bulb was already on
           ) {
             handleTransition(field, value, transition);
           }
@@ -395,6 +450,25 @@ void MiLightClient::update(JsonObject request) {
 
   if (this->updateEndHandler) {
     this->updateEndHandler();
+  }
+
+  if (!reqBypass && !this->inMasterFanoutFlag && this->requestedRemote != nullptr && this->requestedGroupId == 0) {
+    const MiLightRemoteConfig* origRem = this->requestedRemote;
+    const uint16_t origDev = this->requestedDeviceId;
+    this->inMasterFanoutFlag = true;
+    for (size_t i = 0; i < settings.zoneBridges.size(); i++) {
+      const ZoneBridgeConfig& zb = settings.zoneBridges[i];
+      if (zb.sourceDeviceId == origDev && zb.sourceType == origRem->type) {
+        this->prepare(origRem, origDev, zb.sourceGroup);
+        this->update(request);
+      }
+    }
+    this->inMasterFanoutFlag = false;
+    this->prepare(origRem, origDev, 0);
+  }
+
+  if (reqBypass) {
+    this->bypassBridgeFlag = false;
   }
 }
 
@@ -422,7 +496,7 @@ void MiLightClient::handleCommand(JsonVariant command) {
     this->unpair();
   } else if (cmdName == MiLightCommandNames::PAIR) {
     this->pair();
-  } else if (cmdName == MiLightCommandNames::SET_WHITE) {
+  } else if (cmdName == MiLightCommandNames::SET_WHITE || cmdName == "white_mode") {
     this->updateColorWhite();
   } else if (cmdName == MiLightCommandNames::NIGHT_MODE) {
     this->enableNightMode();
@@ -651,11 +725,24 @@ void MiLightClient::clearRepeatsOverride() {
   this->repeatsOverride = PacketSender::DEFAULT_PACKET_SENDS_VALUE;
 }
 
+void MiLightClient::setInternalOrigin(bool internalOrigin) {
+  this->internalOriginFlag = internalOrigin;
+}
+
+size_t MiLightClient::takeLastNewPacketsEnqueued() {
+  size_t count = newPacketsEnqueuedAccum;
+  newPacketsEnqueuedAccum = 0;
+  return count;
+}
+
 void MiLightClient::flushPacket() {
   PacketStream& stream = currentRemote->packetFormatter->buildPackets();
 
   while (stream.hasNext()) {
-    packetSender.enqueue(stream.next(), currentRemote, repeatsOverride);
+    bool coalesced = packetSender.enqueue(stream.next(), currentRemote, repeatsOverride, internalOriginFlag);
+    if (!coalesced) {
+      newPacketsEnqueuedAccum++;
+    }
   }
 
   currentRemote->packetFormatter->reset();
