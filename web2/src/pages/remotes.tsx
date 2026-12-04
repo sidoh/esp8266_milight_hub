@@ -322,9 +322,23 @@ export default function RemotesPage() {
       const res = await fetch("/api/remotes");
       const data: RegisteredRemote[] = await res.json();
       if (Array.isArray(data)) {
-        setRemotes(data);
-        if (data.length > 0 && (selectedIdRef.current === null || !data.some((r) => r.device_id === selectedIdRef.current))) {
-          setSelectedId(data[0].device_id);
+        const safeData = data
+          .filter((r) => r && typeof r.device_id === "number")
+          .map((r) => {
+            const hexFallback = "0x" + Number(r.device_id || 0).toString(16).toUpperCase().padStart(4, "0");
+            return {
+              ...r,
+              hex_id: r.hex_id || hexFallback,
+              remote_type: r.remote_type || "fut089",
+              visual_model: r.visual_model || "FUT089",
+              name: r.name || `Remote ${r.hex_id || hexFallback}`,
+              topic_prefix: r.topic_prefix || `milight/actions/rem_${Number(r.device_id || 0).toString(16).toLowerCase().padStart(4, "0")}`,
+              num_zones: typeof r.num_zones === "number" ? r.num_zones : 8,
+            };
+          });
+        setRemotes(safeData);
+        if (safeData.length > 0 && (selectedIdRef.current === null || !safeData.some((r) => r.device_id === selectedIdRef.current))) {
+          setSelectedId(safeData[0].device_id);
         }
       }
     } catch (e) {
@@ -1301,14 +1315,14 @@ export default function RemotesPage() {
               {currentRemote && (() => {
                 const isCustomEntry = Boolean(
                   currentCatalogModel?.isCustom ||
-                    currentRemote.visual_model.startsWith("CUST_") ||
-                    currentRemote.name.includes("[Showcase]")
+                    (currentRemote.visual_model || "").startsWith("CUST_") ||
+                    (currentRemote.name || "").includes("[Showcase]")
                 );
                 const physicalRemotes = remotes.filter(
-                  (r) => !r.visual_model.startsWith("CUST_") && !r.name.includes("[Showcase]") && r.device_id !== currentRemote.device_id
+                  (r) => !(r.visual_model || "").startsWith("CUST_") && !(r.name || "").includes("[Showcase]") && r.device_id !== currentRemote.device_id
                 );
                 const customEntries = remotes.filter(
-                  (r) => (r.visual_model.startsWith("CUST_") || r.name.includes("[Showcase]")) && r.device_id !== currentRemote.device_id
+                  (r) => ((r.visual_model || "").startsWith("CUST_") || (r.name || "").includes("[Showcase]")) && r.device_id !== currentRemote.device_id
                 );
 
                 if (isCustomEntry) {
@@ -1363,7 +1377,7 @@ export default function RemotesPage() {
                         >
                           <option value="">{sortedPhys.length > 0 ? `Unlinked (Virtual ${currentRemote.hex_id} — Select ${baseId} Panel)` : `No ${baseId} Hardware Registered (Virtual ${currentRemote.hex_id} Only)`}</option>
                           {sortedPhys.map((p) => {
-                            const compat = p.visual_model === baseId || p.visual_model.startsWith(baseId);
+                            const compat = p.visual_model === baseId || (p.visual_model || "").startsWith(baseId);
                             return (
                               <option key={p.device_id} value={p.device_id}>
                                 {compat ? "★ " : ""}{p.name} ({p.hex_id} • {p.visual_model})

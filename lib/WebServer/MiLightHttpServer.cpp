@@ -1284,43 +1284,19 @@ static bool saveStudioMetaDoc(const DynamicJsonDocument& metaDoc) {
 }
 
 void MiLightHttpServer::handleListRemotes(RequestContext& request) {
-  DynamicJsonDocument doc(4096);
+#ifdef ESP32
+  const size_t cap = std::max<size_t>(16384, RemoteRegistry::instance().remotes.size() * 1536 + 2048);
+#else
+  const size_t cap = 6144;
+#endif
+  DynamicJsonDocument doc(cap);
   JsonArray arr = doc.to<JsonArray>();
   RemoteRegistry::instance().serializeRemotes(arr);
-
-  DynamicJsonDocument metaDoc(4096);
-  loadStudioMetaDoc(metaDoc);
-  JsonObject metaRoot = metaDoc.as<JsonObject>();
-
-  DynamicJsonDocument cmDoc(4096);
-  loadCustomModelsDoc(cmDoc);
-  JsonArray cmArr = cmDoc.as<JsonArray>();
-
-  for (JsonObject remObj : arr) {
-    uint16_t devId = remObj["device_id"] | 0;
-    String vm = String(remObj["visual_model"] | "");
-    for (JsonObject cm : cmArr) {
-      if (vm.length() > 0 && vm == String(cm["id"] | "")) {
-        remObj["base_model"] = cm["base_model"] | "B8";
-        remObj["is_custom_model"] = true;
-        if (cm.containsKey("facia")) remObj["facia"] = cm["facia"];
-        break;
-      }
-    }
-    String hx = normalizeHexKey(devId, remObj["hex_id"] | "");
-    if (hx.length() > 0 && metaRoot.containsKey(hx)) {
-      JsonObject m = metaRoot[hx].as<JsonObject>();
-      if (!remObj.containsKey("facia") && m.containsKey("facia")) remObj["facia"] = m["facia"];
-      if (m.containsKey("calibration")) remObj["calibration"] = m["calibration"];
-      if (m.containsKey("linked_device_id")) remObj["linked_device_id"] = m["linked_device_id"];
-      if (m.containsKey("linked_hex_id")) remObj["linked_hex_id"] = m["linked_hex_id"];
-    }
-  }
-
   String out;
+  out.reserve(RemoteRegistry::instance().remotes.size() * 900 + 64);
   serializeJson(doc, out);
-  request.response.setCode(200);
   server.sendHeader("Access-Control-Allow-Origin", "*");
+  server.sendHeader("Cache-Control", "no-store");
   server.sendHeader("Connection", "close");
   server.send(200, APPLICATION_JSON, out.c_str());
 }
