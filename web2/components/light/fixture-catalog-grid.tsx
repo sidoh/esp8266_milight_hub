@@ -72,13 +72,6 @@ export const FixtureCatalogGrid: React.FC<FixtureCatalogGridProps> = (props) => 
   const [category, setCategory] = useState('all');
   const [capFilter, setCapFilter] = useState<string | null>(null);
   const [detailItem, setDetailItem] = useState<EnrichedCatalogFixture | null>(null);
-  const detailModalRef = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
-    if (detailItem && detailModalRef.current) {
-      detailModalRef.current.scrollTop = 0;
-      detailModalRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-  }, [detailItem]);
   const [internalZoneKey, setInternalZoneKey] = useState<string>(() => zones[0]?.zoneKey ?? '');
 
   const effectiveZoneKey = props.targetZoneKey ?? props.selectedZoneKey ?? internalZoneKey ?? zones[0]?.zoneKey ?? '';
@@ -487,7 +480,7 @@ export const FixtureCatalogGrid: React.FC<FixtureCatalogGridProps> = (props) => 
 
       {/* Bilingual Technical Specification Modal */}
       {detailItem && (
-        <div ref={detailModalRef}
+        <div
           onClick={() => setDetailItem(null)}
           style={{
             position: 'fixed',
